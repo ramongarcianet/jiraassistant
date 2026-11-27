@@ -114,6 +114,19 @@ export default class ChromeBrowserService extends BrowserBase {
         window.open(url, name, opts);
     }
 
+    openPopup(url: string): Promise<void> {
+        return new Promise((resolve, reject) => {
+            this.chrome.windows.create({ url, type: 'popup', width: 1100, height: 800, focused: true }, () => {
+                const error = this.chrome.runtime.lastError;
+                if (error) {
+                    reject(new Error(error.message));
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+
     getAuthToken(options: any): Promise<string> {
         return new Promise((resolve, reject) => {
             this.chrome.identity.getAuthToken(options, (accessToken: string) => {

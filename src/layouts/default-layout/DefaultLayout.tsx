@@ -8,6 +8,7 @@ import defaultNavigation, { getDashboardMenu, type MenuItem, type MenuSection } 
 import { ContextMenuProvider } from '@/components/shared/ContextMenu';
 import { isPluginBuild, isQuickView, isWebBuild, redirectToRoute } from '@/constants/build-info';
 import { desktopMediaQuery, useMediaQuery } from '@/hooks';
+import { useLanguage } from '@/i18n';
 import { useWorklogStore } from '@/stores/worklog-store';
 
 import { inject } from '@services';
@@ -26,6 +27,7 @@ export default function DefaultLayout() {
     const { isSidebarCollapsed, toggleNavDrawer } = useNavigationStore();
     const isDesktop = useMediaQuery(desktopMediaQuery);
     const { loadTracker } = useWorklogStore();
+    const { language, t } = useLanguage();
     const [, forceUpdate] = useState(0);
 
     const { $dashboard, $session, $cache, $settings, $jaBrowserExtn } = inject(
@@ -75,12 +77,14 @@ export default function DefaultLayout() {
             const { items: sectionItems, ...sectionData } = section;
             const mappedSection: MenuSection = {
                 ...sectionData,
+                name: t(`nav.${section.name}`, section.name),
                 items: sectionItems.map((item: MenuItem) => {
+                    const translatedItem = { ...item, name: t(`nav.${item.id}`, item.name) };
                     if (item.external) {
-                        return item;
+                        return translatedItem;
                     }
                     return {
-                        ...item,
+                        ...translatedItem,
                         url: `/${userId}${item.url}`,
                     };
                 }),
@@ -92,12 +96,19 @@ export default function DefaultLayout() {
         if (currentDashboards?.length) {
             const dashboardSection = items.find((s: MenuSection) => s.isDashboard);
             if (dashboardSection) {
-                dashboardSection.items.splice(0, 1, ...currentDashboards.map((d: any, i: number) => getDashboardMenu(d, i, userId)));
+                dashboardSection.items.splice(
+                    0,
+                    1,
+                    ...currentDashboards.map((d: any, i: number) => {
+                        const item = getDashboardMenu(d, i, userId);
+                        return d?.name === 'Default' ? { ...item, name: t('nav.D-0', item.name) } : item;
+                    }),
+                );
             }
         }
 
         return items;
-    }, [userId, dashboards]);
+    }, [userId, dashboards, language, t]);
 
     const showNavigation = !isQuickView && !showHeaderMenu;
     const showSidebar = showNavigation && isDesktop;

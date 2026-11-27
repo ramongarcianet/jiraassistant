@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router';
 import { ExportHelper } from '@/common/export-helper';
 import { GadgetAlert } from '@/gadgets/shared';
 import { phoneMediaQuery, useMediaQuery } from '@/hooks';
+import { useLanguage } from '@/i18n';
 
 import { BlockLoading, Button, Modal } from '@components';
 
@@ -46,6 +47,7 @@ function parseView(value: string | undefined): PlannerView | null {
 }
 
 export default function SprintPlannerPage() {
+    const { t } = useLanguage();
     const { userId, boardIds, view: viewParam } = useParams();
     const navigate = useNavigate();
     const isPhone = useMediaQuery(phoneMediaQuery);
@@ -193,7 +195,7 @@ export default function SprintPlannerPage() {
             </div>
             <PlannerSettingsDrawer open={showSettings} onClose={() => setShowSettings(false)} />
             {showHelp && (
-                <Modal isOpen onClose={() => setShowHelp(false)} title="How to use the Sprint Planner" size="lg" footer={<Button label="Close" onClick={() => setShowHelp(false)} />}>
+                <Modal isOpen onClose={() => setShowHelp(false)} title={t('common.howToUseNamed').replace('{name}', 'Sprint Planner')} size="lg" footer={<Button label={t('common.close')} onClick={() => setShowHelp(false)} />}>
                     <SprintPlannerInfo />
                 </Modal>
             )}

@@ -8,6 +8,7 @@ import { FullContext, view } from '@forge/bridge';
 
 import { BlockLoading } from '@components';
 
+import { LanguageProvider } from './i18n';
 import { dashboardModuleKeys, type DashboardItemProps, setupDashboardHost } from './jcloud/dashboard-host';
 import { syncJiraTheme } from './jcloud/jira-theme';
 import { applyPokerDeepLink } from './pages/poker/deep-link.plugin';
@@ -54,7 +55,9 @@ const dashboardItems: Record<string, LazyExoticComponent<ComponentType<Dashboard
     const render = (element: React.ReactNode) => {
         root.render(
             <StrictMode>
-                <Suspense fallback={fallback}>{element}</Suspense>
+                <LanguageProvider>
+                    <Suspense fallback={fallback}>{element}</Suspense>
+                </LanguageProvider>
             </StrictMode>,
         );
     };

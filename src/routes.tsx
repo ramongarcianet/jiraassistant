@@ -27,6 +27,7 @@ const TimeInStatusComponent =
     config.modules.timeInStatus && React.lazy(() => import('./pages/reports/time-in-status/TimeInStatusReport'));
 const NewWorklogReportComponent =
     config.modules.worklogReport && React.lazy(() => import('./pages/reports/worklog-report/NewWorklogReport'));
+const JiraSynkComponent = config.modules.jiraSynk && React.lazy(() => import('./pages/jirasynk/JiraSynkPage'));
 
 // Settings
 const GeneralSettingsComponent = config.modules.generalSettings && React.lazy(() => import('./pages/settings/general/GeneralSettings'));
@@ -128,6 +129,10 @@ const sessionBasedRoute: RouteItem[] = [
     BulkImportIssueComponent && {
         path: '/import/issue',
         component: BulkImportIssueComponent,
+    },
+    JiraSynkComponent && {
+        path: '/jirasynk/:module',
+        component: JiraSynkComponent,
     },
     SprintPlannerComponent && {
         path: '/planning/sprint-planner/:boardIds?/:view?',

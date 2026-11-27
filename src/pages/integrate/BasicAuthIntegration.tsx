@@ -6,6 +6,7 @@ import { executeService } from '@/common/proxy';
 import { isExtnBuild, redirectToRoute } from '@/constants/build-info';
 import { ApiTokenHelpPage } from '@/constants/urls';
 import Link from '@/controls/Link';
+import { translate, useLanguage } from '@/i18n';
 import { useService } from '@/services/injector';
 import { clearEnd } from '@/utils/helpers';
 
@@ -15,13 +16,12 @@ import { Button, Password, TextInput } from '@components';
 
 import { getJiraUrlError, reportIntegrationFailure } from './integration-helpers';
 
-const unauthorizedMessage = 'You are not authenticated with Jira to integrate. Please verify your credentials.';
-
 interface BasicAuthIntegrationProps {
     setAuthType?: (authType: string) => void;
 }
 
 function BasicAuthIntegration({ setAuthType }: BasicAuthIntegrationProps) {
+    const { t } = useLanguage();
     const { store } = useParams<{ store?: string }>();
     const useExtn = store === '1';
     const authType = useExtn ? '1' : '2';
@@ -69,7 +69,12 @@ function BasicAuthIntegration({ setAuthType }: BasicAuthIntegrationProps) {
                 const id = await services.$jAuth.integrateWithCred(root, userId, password);
                 await openDashboard(id);
             } catch (err) {
-                reportIntegrationFailure(err, { root, $message: services.$message, retryWith: tryIntegrate, unauthorizedMessage });
+                reportIntegrationFailure(err, {
+                    root,
+                    $message: services.$message,
+                    retryWith: tryIntegrate,
+                    unauthorizedMessage: translate('integrate.basic.unauthorized'),
+                });
             } finally {
                 setIsLoading(false);
             }
@@ -81,7 +86,7 @@ function BasicAuthIntegration({ setAuthType }: BasicAuthIntegrationProps) {
         const root = clearEnd(clearEnd(jiraUrl.trim(), '/'), '\\');
         const urlError = getJiraUrlError(root);
         if (urlError) {
-            services.$message.warning(urlError, 'Invalid url');
+            services.$message.warning(urlError, translate('integrate.error.invalidUrl.title'));
             return;
         }
         tryIntegrate(root);
@@ -91,30 +96,29 @@ function BasicAuthIntegration({ setAuthType }: BasicAuthIntegrationProps) {
         <>
             <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mb-2">Jira Assistant</h1>
             <p className="text-(--text-secondary) mb-4 sm:mb-6">
-                <strong>Integrate</strong> with your Jira account
+                <strong>{t('common.integrate')}</strong> {t('integrate.subtitle')}
             </p>
 
             <div className="space-y-4 mb-4">
                 <TextInput
                     value={jiraUrl}
                     onChange={(e) => setJiraUrl(e.value)}
-                    placeholder="Jira root url (eg: https://jira.example.com)"
+                    placeholder={t('integrate.jiraUrl')}
                     leftIcon={<i className="fa fa-external-link text-[var(--text-tertiary)]" />}
                 />
                 <TextInput
                     value={userId}
                     onChange={(e) => setUserId(e.value)}
-                    placeholder="Your Jira login id"
+                    placeholder={t('integrate.loginId')}
                     leftIcon={<i className="fa fa-user text-[var(--text-tertiary)]" />}
                 />
-                <Password value={password} onChange={(e) => setPassword(e.value)} placeholder="Password / Rest API Token" />
+                <Password value={password} onChange={(e) => setPassword(e.value)} placeholder={t('integrate.password')} />
             </div>
 
             <p className="text-sm text-[var(--text-secondary)] mb-5">
-                <strong>Note:</strong> Credentials are stored in browser&apos;s cache storage. Use Jira Rest Api Token instead of password
-                for better security. Learn more about{' '}
+                {t('integrate.basic.note')}{' '}
                 <Link href={ApiTokenHelpPage} className="text-blue-600 hover:text-blue-800 underline">
-                    Rest Api Tokens
+                    {t('integrate.basic.tokens')}
                 </Link>
                 .
             </p>
@@ -127,7 +131,7 @@ function BasicAuthIntegration({ setAuthType }: BasicAuthIntegrationProps) {
                 onClick={integrate}
                 className="w-full"
             >
-                Integrate
+                {t('common.integrate')}
             </Button>
         </>
     );

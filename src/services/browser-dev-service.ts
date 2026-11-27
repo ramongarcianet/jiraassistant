@@ -31,6 +31,10 @@ export default class WebBrowserService extends BrowserBase {
         window.open(url, name, opts);
     }
 
+    async openPopup(url: string): Promise<void> {
+        window.open(url, 'JiraOktaLogin', 'popup=yes,width=1100,height=800,resizable=yes,scrollbars=yes');
+    }
+
     getAuthToken(options: any): Promise<string> {
         const REDIRECT_URL = (window as any)['browser'].identity.getRedirectURL();
         const CLIENT_ID = '692513716183-jm587gc534dvsere4qhnk5bj68pql3p9.apps.googleusercontent.com';

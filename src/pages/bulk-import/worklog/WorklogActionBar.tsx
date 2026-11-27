@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n';
+
 import { Button, Checkbox } from '@components';
 
 interface WorklogActionBarProps {
@@ -10,12 +12,15 @@ interface WorklogActionBarProps {
 }
 
 function WorklogActionBar({ autoUpload, isLoading, selectedCount, onAutoUploadChange, onClear, onImport }: WorklogActionBarProps) {
+    const { t } = useLanguage();
+    const count = selectedCount || 0;
+
     return (
         <div className="action-bar">
             <div className="action-bar-left">
                 <Checkbox
                     checked={autoUpload}
-                    label="Directly upload worklog to Jira"
+                    label={t('worklogImport.directUpload')}
                     disabled={isLoading}
                     onChange={(e) => onAutoUploadChange(e.value)}
                 />
@@ -24,7 +29,7 @@ function WorklogActionBar({ autoUpload, isLoading, selectedCount, onAutoUploadCh
                 <Button
                     variant="danger"
                     leftIcon={<i className="fa fa-trash" />}
-                    label="Clear"
+                    label={t('worklogImport.clear')}
                     disabled={isLoading}
                     onClick={onClear}
                 />
@@ -32,7 +37,7 @@ function WorklogActionBar({ autoUpload, isLoading, selectedCount, onAutoUploadCh
                     variant="primary"
                     leftIcon={<i className={autoUpload ? 'fa fa-upload' : 'fa fa-save'} />}
                     disabled={isLoading || !selectedCount}
-                    label={autoUpload ? `Upload ${selectedCount} worklogs` : `Import ${selectedCount} worklogs`}
+                    label={(autoUpload ? t('worklogImport.uploadCount') : t('worklogImport.importCount')).replace('{count}', String(count))}
                     onClick={onImport}
                 />
             </div>

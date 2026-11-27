@@ -23,6 +23,7 @@ function NavItem({ menu, pathname, isExpanded }: NavItemProps) {
                 'px-3': isExpanded,
                 'justify-center px-0': !isExpanded,
                 'jira-sidebar-item--active': isSelected,
+                'jira-sidebar-item--jirasynk': menu.id.startsWith('JS-'),
             })}
             data-testid={menu.id}
         >

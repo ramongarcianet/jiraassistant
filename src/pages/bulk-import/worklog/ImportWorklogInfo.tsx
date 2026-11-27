@@ -1,4 +1,8 @@
+import { useLanguage } from '@/i18n';
+
 function ImportWorklogInfo() {
+    const { language, t } = useLanguage();
+
     return (
         <div className="p-6 space-y-4">
             <details className="group rounded-xl border border-blue-200 dark:border-blue-800 overflow-hidden" open>
@@ -9,11 +13,21 @@ function ImportWorklogInfo() {
                     list-none [&::-webkit-details-marker]:hidden"
                 >
                     <i className="fa fa-info-circle" />
-                    <span>How to Use</span>
+                    <span>{t('common.howToUse')}</span>
                     <i className="fa fa-chevron-right text-xs ml-auto transition-transform group-open:rotate-90" />
                 </summary>
                 <div className="px-5 py-4 bg-blue-50/50 dark:bg-blue-950/20 border-t border-blue-200 dark:border-blue-800">
-                    <ul className="space-y-2 text-sm text-secondary">
+                    {language === 'es' && (
+                        <ul className="space-y-2 text-sm text-secondary">
+                            {Array.from({ length: 8 }, (_, index) => (
+                                <li key={index} className="flex gap-2">
+                                    <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
+                                    <span>{t(`worklogImport.step.${index + 1}`)}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    <ul className={language === 'es' ? 'hidden' : 'space-y-2 text-sm text-secondary'}>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>

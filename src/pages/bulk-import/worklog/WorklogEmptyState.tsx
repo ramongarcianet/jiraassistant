@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n';
+
 import { Button } from '@components';
 
 interface WorklogEmptyStateProps {
@@ -6,6 +8,8 @@ interface WorklogEmptyStateProps {
 }
 
 function WorklogEmptyState({ onDownloadTemplate, onUploadClick }: WorklogEmptyStateProps) {
+    const { language, t } = useLanguage();
+
     return (
         <div className="empty-state-layout">
             {/* Left panel — upload prompt */}
@@ -13,27 +17,25 @@ function WorklogEmptyState({ onDownloadTemplate, onUploadClick }: WorklogEmptySt
                 <div className="upload-panel-icon">
                     <i className="fa fa-file-csv" />
                 </div>
-                <h2 className="upload-panel-title">No Data Loaded</h2>
-                <p className="upload-panel-desc">
-                    Upload a CSV file containing your worklog entries. Download the template to see the expected column format.
-                </p>
+                <h2 className="upload-panel-title">{t('worklogImport.empty.title')}</h2>
+                <p className="upload-panel-desc">{t('worklogImport.empty.description')}</p>
                 <div className="upload-panel-actions">
                     <Button
                         variant="secondary"
                         leftIcon={<i className="fa fa-download" />}
-                        label="Download Template"
+                        label={t('common.downloadTemplate')}
                         onClick={onDownloadTemplate}
                     />
                     <Button
                         variant="primary"
                         leftIcon={<i className="fa fa-upload" />}
-                        label="Upload CSV File"
+                        label={t('common.uploadCsvFile')}
                         onClick={onUploadClick}
                     />
                 </div>
                 <div className="upload-drop-hint">
                     <i className="fa fa-info-circle" />
-                    Supported format: <strong>.csv</strong>
+                    {t('common.supportedFormat')} <strong>.csv</strong>
                 </div>
             </div>
 
@@ -47,11 +49,21 @@ function WorklogEmptyState({ onDownloadTemplate, onUploadClick }: WorklogEmptySt
                         list-none [&::-webkit-details-marker]:hidden"
                     >
                         <i className="fa fa-info-circle" />
-                        <span>How to Use</span>
+                        <span>{t('common.howToUse')}</span>
                         <i className="fa fa-chevron-right text-xs ml-auto transition-transform group-open:rotate-90" />
                     </summary>
                     <div className="px-5 py-4 bg-blue-50/50 dark:bg-blue-950/20 border-t border-blue-200 dark:border-blue-800">
-                        <ul className="space-y-2 text-sm text-secondary">
+                        {language === 'es' && (
+                            <ul className="space-y-2 text-sm text-secondary">
+                                {Array.from({ length: 8 }, (_, index) => (
+                                    <li key={index} className="flex gap-2">
+                                        <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
+                                        <span>{t(`worklogImport.step.${index + 1}`)}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <ul className={language === 'es' ? 'hidden' : 'space-y-2 text-sm text-secondary'}>
                             <li className="flex gap-2">
                                 <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                                 <span>

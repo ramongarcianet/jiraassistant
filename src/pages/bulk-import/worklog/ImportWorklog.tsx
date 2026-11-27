@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Papa from 'papaparse';
 
+import { translate, useLanguage, type AppLanguage } from '@/i18n';
+
 import { inject } from '@services';
 
 import { Checkbox, Column, NoDataRow, ScrollableTable, TBody, THead, TRow } from '@components';
@@ -19,14 +21,9 @@ import WorklogTableRow from './WorklogTableRow';
 
 import './ImportWorklog.css';
 
-const msgTicketNotFound = 'Ticket does not exist in Jira or you do not have access to it';
-const msgUploadFailed = 'Unable to upload the worklog';
-const msgSaveFailed = 'Unable to save the worklog';
-const msgLookupFailed = 'Unable to look up the tickets in Jira';
-
 type RawWorklog = Record<string, string | undefined>;
 
-function buildWorklogRow(raw: RawWorklog, order: ImportDateOrder): WorklogRow {
+function buildWorklogRow(raw: RawWorklog, order: ImportDateOrder, language: AppLanguage): WorklogRow {
     const ticketNo = (raw.ticketNo || '').trim();
     const dateText = (raw.startDate || '').trim();
     const timeText = (raw.timespent || '').trim();
@@ -36,28 +33,28 @@ function buildWorklogRow(raw: RawWorklog, order: ImportDateOrder): WorklogRow {
     let timespent: number | string = timeText;
 
     if (!ticketNo) {
-        errors.push('Ticket No is required');
+        errors.push(translate('worklogImport.error.ticketRequired', undefined, language));
     }
 
     if (!dateText) {
-        errors.push('Log Date is required');
+        errors.push(translate('worklogImport.error.dateRequired', undefined, language));
     } else {
         const { date, ambiguous } = parseImportDate(dateText, order);
         if (date) {
             startDate = date;
         } else {
-            errors.push(ambiguous ? 'Log Date is ambiguous. Select the date format of the file' : 'Log Date is invalid');
+            errors.push(translate(ambiguous ? 'worklogImport.error.dateAmbiguous' : 'worklogImport.error.dateInvalid', undefined, language));
         }
     }
 
     if (!timeText) {
-        errors.push('Timespent is required');
+        errors.push(translate('worklogImport.error.timeRequired', undefined, language));
     } else {
         const seconds = parseTimespent(timeText);
         if (seconds > 0) {
             timespent = seconds;
         } else {
-            errors.push('Timespent is invalid');
+            errors.push(translate('worklogImport.error.timeInvalid', undefined, language));
         }
     }
 
@@ -75,6 +72,7 @@ function buildWorklogRow(raw: RawWorklog, order: ImportDateOrder): WorklogRow {
 }
 
 export default function ImportWorklogPage() {
+    const { language, t } = useLanguage();
     const fileSelectorRef = useRef<HTMLInputElement>(null);
 
     const { $utils, $userutils, $ticket, $q, $worklog, $session, $message } = useMemo(
@@ -94,13 +92,13 @@ export default function ImportWorklogPage() {
 
     useEffect(() => {
         const uploadCompleted = () => {
-            $message.info('Worklog upload completed');
+            $message.info(t('worklogImport.message.uploadCompleted'));
             setIsLoading(false);
             setSelectedCount('');
         };
         $q.on('completed', uploadCompleted);
         return () => $q.off('completed', uploadCompleted);
-    }, [$q, $message]);
+    }, [$q, $message, t]);
 
     const transformHeader = useCallback((c: string) => {
         if (!c) {
@@ -113,7 +111,7 @@ export default function ImportWorklogPage() {
 
     const processData = useCallback(
         (data: RawWorklog[], order: ImportDateOrder) => {
-            const worklogData = data.map((raw) => buildWorklogRow(raw, order));
+            const worklogData = data.map((raw) => buildWorklogRow(raw, order, language));
 
             const selectedWorklogs = getSelectedLogs(worklogData);
             const ticketList = Array.from(new Set(selectedWorklogs.map((w) => w.ticketNo)));
@@ -139,7 +137,7 @@ export default function ImportWorklogPage() {
                         w.selected = false;
                         w.disabled = true;
                         w.status = wlStatusInvalid;
-                        w.error = msgTicketNotFound;
+                        w.error = t('worklogImport.error.ticketNotFound');
                     });
                 setWorklogData([...worklogData]);
                 setSelectedCount(getSelectedLogs(worklogData).length || '');
@@ -147,8 +145,8 @@ export default function ImportWorklogPage() {
                 if (loadId !== loadIdRef.current) {
                     return;
                 }
-                const message = getErrorMessage(err, msgLookupFailed);
-                $message.error(message, 'Bulk Import');
+                const message = getErrorMessage(err, t('worklogImport.error.lookupFailed'));
+                $message.error(message, t('worklogImport.message.bulkImport'));
                 setTicketSummary({});
                 worklogData
                     .filter((w) => w.selected)
@@ -164,7 +162,7 @@ export default function ImportWorklogPage() {
 
             const initialSummary = ticketList.reduce(
                 (obj, t) => {
-                    obj[t] = { summary: 'Loading...' };
+                    obj[t] = { summary: language === 'es' ? 'Cargando...' : 'Loading...' };
                     return obj;
                 },
                 {} as Record<string, TicketSummary>,
@@ -175,7 +173,7 @@ export default function ImportWorklogPage() {
             setSelectAll(true);
             setSelectedCount(selectedWorklogs.length || '');
         },
-        [getSelectedLogs, $ticket, $message],
+        [getSelectedLogs, $ticket, $message, language, t],
     );
 
     const fileSelected = useCallback(() => {
@@ -185,7 +183,7 @@ export default function ImportWorklogPage() {
         const file = selector.files?.[0];
         if (file) {
             if (!file.name.toLowerCase().endsWith('.csv')) {
-                $message.warning('Unknown file selected to import. Select a valid file to import');
+                $message.warning(t('worklogImport.message.invalidFile'));
                 selector.value = '';
                 return;
             }
@@ -197,7 +195,7 @@ export default function ImportWorklogPage() {
                 complete: (result) => {
                     const { data } = result;
                     if (!data || !data.length) {
-                        $message.warning('No rows found to import', 'No records exists');
+                        $message.warning(t('worklogImport.message.noRows'), t('worklogImport.message.noRecords'));
                     }
                     rawRowsRef.current = data;
                     processData(data, dateOrder);
@@ -205,7 +203,7 @@ export default function ImportWorklogPage() {
             });
         }
         selector.value = '';
-    }, [transformHeader, processData, $message, dateOrder]);
+    }, [transformHeader, processData, $message, dateOrder, t]);
 
     const dateOrderChanged = useCallback(
         (order: ImportDateOrder) => {
@@ -234,10 +232,10 @@ export default function ImportWorklogPage() {
             log.disabled = true;
             log.selected = false;
             log.status = wlStatusError;
-            log.error = getErrorMessage(err, msgUploadFailed);
+            log.error = getErrorMessage(err, t('worklogImport.error.uploadFailed'));
             setWorklogData((prev) => (prev ? [...prev] : null));
         }
-    }, [$worklog, $utils]);
+    }, [$worklog, $utils, t]);
 
     const uploadSelectedWorklogs = useCallback(
         (selectedWorklogs: WorklogRow[]) => {
@@ -295,19 +293,19 @@ export default function ImportWorklogPage() {
                     },
                     (err: unknown) => {
                         wl.status = wlStatusError;
-                        wl.error = getErrorMessage(err, msgSaveFailed);
+                        wl.error = getErrorMessage(err, t('worklogImport.error.saveFailed'));
                     },
                 );
             });
 
             Promise.all(savedWorklogs).then(() => {
-                $message.info('Worklog import completed. Upload it to Jira from Calendar or Worklog gadget.');
+                $message.info(t('worklogImport.message.importCompleted'));
                 setWorklogData((prev) => (prev ? [...prev] : null));
                 setSelectedCount('');
                 setIsLoading(false);
             });
         }
-    }, [worklogData, autoUpload, uploadSelectedWorklogs, $worklog, $message]);
+    }, [worklogData, autoUpload, uploadSelectedWorklogs, $worklog, $message, t]);
 
     const toggleAllRows = useCallback(() => {
         if (!worklogData) return;
@@ -404,20 +402,20 @@ export default function ImportWorklogPage() {
                                     <Column className="w-10 min-w-10" noExport>
                                         <Checkbox checked={selectAll} onChange={toggleAllRows} />
                                     </Column>
-                                    <Column sortBy="ticketNo">Ticket No</Column>
-                                    <Column>Issue Type</Column>
-                                    <Column>Summary</Column>
-                                    <Column sortBy="startDate">Log Date</Column>
-                                    <Column sortBy="timespent">Timespent</Column>
-                                    <Column>Comment</Column>
-                                    <Column>Assignee</Column>
-                                    <Column sortBy="status">Status</Column>
+                                    <Column sortBy="ticketNo">{t('worklogImport.column.ticket')}</Column>
+                                    <Column>{t('worklogImport.column.issueType')}</Column>
+                                    <Column>{t('worklogImport.column.summary')}</Column>
+                                    <Column sortBy="startDate">{t('worklogImport.column.logDate')}</Column>
+                                    <Column sortBy="timespent">{t('worklogImport.column.timespent')}</Column>
+                                    <Column>{t('worklogImport.column.comment')}</Column>
+                                    <Column>{t('worklogImport.column.assignee')}</Column>
+                                    <Column sortBy="status">{t('worklogImport.column.status')}</Column>
                                 </TRow>
                             </THead>
                             <TBody>
                                 {(row: WorklogRow, i: number) => {
                                     const rawTicket = ticketSummary[row.ticketNo] || null;
-                                    const ticket = rawTicket || { summary: 'Unavailable' };
+                                    const ticket = rawTicket || { summary: t('worklogImport.status.unavailable') };
 
                                     return (
                                         <WorklogTableRow
@@ -436,11 +434,11 @@ export default function ImportWorklogPage() {
                                 }}
                             </TBody>
                             <NoDataRow span={9}>
-                                Upload the list of worklogs by clicking the (<i className="fa fa-upload" />) icon in top right corner. Click{' '}
+                                {t('worklogImport.noData.before')} (<i className="fa fa-upload" />){' '}
                                 <span className="text-blue-600 cursor-pointer hover:underline" onClick={downloadTemplate}>
-                                    here
+                                    {t('worklogImport.noData.link')}
                                 </span>{' '}
-                                to download a sample template.
+                                {t('worklogImport.noData.after')}
                             </NoDataRow>
                         </ScrollableTable>
                     </div>

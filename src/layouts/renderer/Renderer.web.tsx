@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 
 import type { RendererProps } from './types';
 
@@ -19,6 +19,10 @@ export default function Renderer({ initValue, authInfo, authTypeChosen }: Render
 
     return (
         <Routes>
+            <Route
+                path="/"
+                element={<Navigate to={authType && userId ? `/${userId}/dashboard/0` : '/integrate'} replace />}
+            />
             <Route
                 path="/integrate"
                 element={

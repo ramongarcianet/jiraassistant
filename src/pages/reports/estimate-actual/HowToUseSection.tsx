@@ -1,4 +1,8 @@
+import { useLanguage } from '@/i18n';
+
 function HowToUseSection() {
+    const { t } = useLanguage();
+
     return (
         <details className="group rounded-xl border border-blue-200 dark:border-blue-800 overflow-hidden">
             <summary
@@ -8,7 +12,7 @@ function HowToUseSection() {
                 list-none [&::-webkit-details-marker]:hidden"
             >
                 <i className="fa fa-info-circle" />
-                <span>How to Use</span>
+                <span>{t('common.howToUse')}</span>
                 <i className="fa fa-chevron-right text-xs ml-auto transition-transform group-open:rotate-90" />
             </summary>
             <div className="px-5 py-4 bg-blue-50/50 dark:bg-blue-950/20 border-t border-blue-200 dark:border-blue-800">

@@ -49,7 +49,6 @@ const {
     importWorklog,
     importIssues,
     planningPoker,
-    sprintPlanner,
     piPlanner,
 
     // Reports
@@ -59,19 +58,19 @@ const {
     pivotReport,
     reportBuilder,
     workloadHeatmap,
-    timeInStatus,
     sayDoRatioReport,
 
     // Settings
     userGroups,
     generalSettings,
     advancedSettings,
+    jiraSynk,
 
     // Menu groups
-    activitiesGroup = calendar || importWorklog || importIssues,
-    planningGroup = sprintPlanner || piPlanner || (planningPoker && !isAppBuild),
-    reportsGroup = worklogReport || workloadHeatmap || timeInStatus || sayDoRatioReport || sprintReport || pivotReport || reportBuilder || estimateVsActual,
-    settingsGroup = userGroups || generalSettings || advancedSettings,
+    activitiesGroup = calendar || importWorklog || importIssues || jiraSynk,
+    planningGroup = piPlanner || (planningPoker && !isAppBuild),
+    reportsGroup = worklogReport || workloadHeatmap || sayDoRatioReport || sprintReport || pivotReport || reportBuilder || estimateVsActual || jiraSynk,
+    settingsGroup = userGroups || generalSettings || advancedSettings || jiraSynk,
 } = config.modules as any;
 
 const navigation: MenuSection[] = [
@@ -111,22 +110,15 @@ const navigation: MenuSection[] = [
                 url: '/import/issue',
                 icon: 'fa fa-ticket',
             },
+            jiraSynk && { name: 'Registro masivo', id: 'JS-BULK', url: '/jirasynk/bulk-worklog', icon: 'fa fa-file-excel' },
+            jiraSynk && { name: 'Registro manual', id: 'JS-MANUAL', url: '/jirasynk/manual-worklog', icon: 'fa fa-calendar-plus' },
+            jiraSynk && { name: 'Eliminar worklogs', id: 'JS-DELETE', url: '/jirasynk/delete-worklog', icon: 'fa fa-trash-can' },
         ].filter(Boolean),
     },
     planningGroup && {
         title: true,
         name: 'Planning',
         items: [
-            sprintPlanner && {
-                name: 'Sprint Planner',
-                id: 'SPR',
-                url: '/planning/sprint-planner',
-                icon: 'fa fa-columns',
-                badge: {
-                    variant: 'success',
-                    text: 'BETA',
-                },
-            },
             piPlanner && {
                 name: 'Program Planner',
                 id: 'PIP',
@@ -157,21 +149,16 @@ const navigation: MenuSection[] = [
                 url: '/reports/worklog',
                 icon: 'fa fa-users',
             },
+            jiraSynk && { name: 'Reporte diario', id: 'JS-DAILY', url: '/jirasynk/daily-report', icon: 'fa fa-calendar-day' },
+            jiraSynk && { name: 'Reporte por rango', id: 'JS-RANGE', url: '/jirasynk/range-report', icon: 'fa fa-calendar-days' },
+            jiraSynk && { name: 'Cargabilidad', id: 'JS-CAPACITY', url: '/jirasynk/capacity-report', icon: 'fa fa-chart-gantt' },
+            jiraSynk && { name: 'Vacaciones y festivos', id: 'JS-VACATION', url: '/jirasynk/vacation-report', icon: 'fa fa-umbrella-beach' },
+            jiraSynk && { name: 'Tareas no operativas', id: 'JS-NONOP', url: '/jirasynk/non-operational-report', icon: 'fa fa-ban' },
             workloadHeatmap && {
                 name: 'Workload Heatmap',
                 id: 'R-WH',
                 url: '/reports/workload-heatmap',
                 icon: 'fa fa-th',
-                badge: {
-                    variant: 'success',
-                    text: 'NEW',
-                },
-            },
-            timeInStatus && {
-                name: 'Time in Status',
-                id: 'R-TIS',
-                url: '/reports/time-in-status',
-                icon: 'fa fa-hourglass-half',
                 badge: {
                     variant: 'success',
                     text: 'NEW',
@@ -235,6 +222,7 @@ const navigation: MenuSection[] = [
                 url: '/settings/global',
                 icon: 'fa fa-cogs',
             },
+            jiraSynk && { name: 'Excel y correo', id: 'JS-EXPORT', url: '/jirasynk/export-mail', icon: 'fa fa-envelope-open-text' },
         ].filter(Boolean),
     },
 ].filter(Boolean);

@@ -44,7 +44,15 @@
     },
     "web_accessible_resources": ["api-pollyfill.js", "index.html", "/assets/*", "/jira_cs.js", "/jira_cs.css"],
     "content_security_policy": "script-src 'self' ; object-src 'self'; frame-src https://app.jiraassistant.com;",
-    "permissions": ["tabs", "activeTab", "identity", "https://*.atlassian.net/", "idle", "scripting"],
+    "permissions": [
+        "tabs",
+        "activeTab",
+        "identity",
+        "https://*.atlassian.net/",
+        "https://umane.emeal.nttdata.com/*",
+        "idle",
+        "scripting"
+    ],
     "optional_permissions": ["http://*/", "https://*/"],
     "browser_specific_settings": {
         "gecko": {

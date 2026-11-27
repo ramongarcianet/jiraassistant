@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { useLanguage } from '@/i18n';
+
 const settingsMenuItems = [
-    { label: 'Import Settings', icon: 'fa fa-upload', testId: 'integrate-import-settings' },
-    { label: 'Options', icon: 'fa fa-cogs', testId: 'integrate-options' },
+    { label: 'integrate.settings.import', icon: 'fa fa-upload', testId: 'integrate-import-settings' },
+    { label: 'integrate.settings.options', icon: 'fa fa-cogs', testId: 'integrate-options' },
     { separator: true },
-    { label: 'Use Jira OAuth', icon: 'fa fa-external-link', testId: 'integrate-oauth' },
-    { label: 'Use Basic Auth', icon: 'fa fa-user', testId: 'integrate-basic' },
+    { label: 'integrate.settings.oauth', icon: 'fa fa-external-link', testId: 'integrate-oauth' },
+    { label: 'integrate.settings.basic', icon: 'fa fa-user', testId: 'integrate-basic' },
 ] as const;
 
 function SettingsMenu({ onItemClick }: { onItemClick: (index: number) => void }) {
+    const { t } = useLanguage();
     const [open, setOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
@@ -32,7 +35,7 @@ function SettingsMenu({ onItemClick }: { onItemClick: (index: number) => void })
             <button
                 className="text-blue-600 hover:text-blue-800 text-lg cursor-pointer p-1 transition-colors"
                 onClick={() => setOpen(!open)}
-                title="Click to show more options"
+                title={t('integrate.settings.more')}
                 data-test-id="integrate-settings"
             >
                 <i className="fa fa-cogs" />
@@ -53,7 +56,7 @@ function SettingsMenu({ onItemClick }: { onItemClick: (index: number) => void })
                                 }}
                             >
                                 <i className={`${item.icon} w-4 text-center`} />
-                                {item.label}
+                                {t(item.label)}
                             </button>
                         ),
                     )}

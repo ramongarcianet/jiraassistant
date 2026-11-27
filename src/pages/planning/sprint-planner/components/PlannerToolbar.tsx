@@ -1,5 +1,7 @@
 import classNames from 'classnames';
 
+import { useLanguage } from '@/i18n';
+
 import { Button, InputSwitch } from '@components';
 
 import BoardSwitcher from '../../shared/components/board-switcher/BoardSwitcher';
@@ -49,6 +51,7 @@ export default function PlannerToolbar({
     onHelp,
     onExport,
 }: PlannerToolbarProps) {
+    const { t } = useLanguage();
     const views = plannerViews.filter((v) => !(boardType === 'kanban' && v.needsSprints));
 
     return (
@@ -80,7 +83,7 @@ export default function PlannerToolbar({
                     disabled={!boardId || isLoading}
                 />
                 <Button layout="outlined" size="sm" leftIcon={<i className="fa fa-cog" />} title="Planner settings" ariaLabel="Settings" onClick={onSettings} />
-                <Button layout="outlined" size="sm" leftIcon={<i className="fa fa-question-circle" />} title="How to use the planner" ariaLabel="Help" onClick={onHelp} />
+                <Button layout="outlined" size="sm" leftIcon={<i className="fa fa-question-circle" />} title={t('common.howToUseNamed').replace('{name}', 'Sprint Planner')} ariaLabel={t('common.help')} onClick={onHelp} />
             </div>
             <nav className="-mb-2 flex gap-1 overflow-x-auto" aria-label="Planner views">
                 {views.map((v) => (

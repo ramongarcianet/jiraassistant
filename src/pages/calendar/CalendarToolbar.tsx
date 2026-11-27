@@ -13,6 +13,7 @@ interface CalendarToolbarProps {
     fullView?: boolean;
     zoomIn?: boolean;
     isGadget: boolean;
+    readOnly?: boolean;
     suggestionsShown?: boolean;
     onToggleSuggestions?: () => void;
     onToggleDisplayHours: () => void;
@@ -31,6 +32,7 @@ export default function CalendarToolbar({
     fullView,
     zoomIn,
     isGadget,
+    readOnly,
     suggestionsShown,
     onToggleSuggestions,
     onToggleDisplayHours,
@@ -90,12 +92,14 @@ export default function CalendarToolbar({
                 </Button>
             )}
 
-            <PendingUploadButton
-                pendingWorklogCount={pendingWorklogCount}
-                uploading={uploading}
-                isLoading={isLoading}
-                onUploadAll={onUploadAll}
-            />
+            {!readOnly && (
+                <PendingUploadButton
+                    pendingWorklogCount={pendingWorklogCount}
+                    uploading={uploading}
+                    isLoading={isLoading}
+                    onUploadAll={onUploadAll}
+                />
+            )}
 
             <Button layout="plain" size="sm" disabled={isLoading || uploading} onClick={onRefresh} title="Refresh meetings and worklogs">
                 <i className={isLoading ? 'fa fa-refresh fa-spin' : 'fa fa-refresh'} />

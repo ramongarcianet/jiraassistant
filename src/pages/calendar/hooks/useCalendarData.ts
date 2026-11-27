@@ -9,7 +9,7 @@ import type { MeetingCalendarEntry, WorklogCalendarEntry } from '@types';
 import { createInfoEvent, createMeetingEvent, createWorklogEvent, filterEvents, groupWorklogsByDate } from '../calendar-utils';
 import type { CalendarEvent, CalendarSettings } from '../types';
 
-export function useCalendarData(settings: CalendarSettings, currentUser: any) {
+export function useCalendarData(settings: CalendarSettings, currentUser: any, selectedUserName?: string) {
     const [events, setEvents] = useState<CalendarEvent[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const loadedRangesRef = useRef<Array<{ start: number; end: number }>>([]);
@@ -36,9 +36,9 @@ export function useCalendarData(settings: CalendarSettings, currentUser: any) {
             setIsLoading(true);
 
             try {
-                const requests: Promise<any>[] = [$worklog.getWorklogsEntry(startDate, endDate, ['worklog', 'summary'])];
+                const requests: Promise<any>[] = [$worklog.getWorklogsEntry(startDate, endDate, ['worklog', 'summary'], selectedUserName)];
 
-                if (currentUser.googleIntegration && currentUser.hasGoogleCredentials && settingsToUse.showMeetings) {
+                if (!selectedUserName && currentUser.googleIntegration && currentUser.hasGoogleCredentials && settingsToUse.showMeetings) {
                     requests.push(
                         $calendar.getEvents(startDate, endDate).catch((err: any) => {
                             let msg = 'Unable to fetch Google meetings!';
@@ -51,7 +51,7 @@ export function useCalendarData(settings: CalendarSettings, currentUser: any) {
                     );
                 }
 
-                if (currentUser.outlookIntegration && currentUser.hasOutlookCredentials && settingsToUse.showMeetings) {
+                if (!selectedUserName && currentUser.outlookIntegration && currentUser.hasOutlookCredentials && settingsToUse.showMeetings) {
                     requests.push(
                         $outlook.getEvents(startDate, endDate).catch((err: any) => {
                             let msg = 'Unable to fetch Outlook meetings!';
@@ -109,7 +109,7 @@ export function useCalendarData(settings: CalendarSettings, currentUser: any) {
                 setIsLoading(false);
             }
         },
-        [settings, currentUser, $worklog, $calendar, $outlook, $message],
+        [settings, currentUser, selectedUserName, $worklog, $calendar, $outlook, $message],
     );
 
     const updateEvents = useCallback((newEvents: CalendarEvent[]) => {

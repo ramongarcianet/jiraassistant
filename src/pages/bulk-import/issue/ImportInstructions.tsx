@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import classNames from 'classnames';
 
+import { useLanguage } from '@/i18n';
+
 interface SectionProps {
     title: string;
     icon: string;
@@ -173,9 +175,11 @@ function Example({ title, description, headers, rows }: ExampleProps) {
 }
 
 function ImportInstructions() {
+    const { t } = useLanguage();
+
     return (
         <div className="flex flex-col gap-3">
-            <Section title="How to use" icon="fa-info-circle" open>
+            <Section title={t('common.howToUse')} icon="fa-info-circle" open>
                 <ol className="list-decimal pl-5 space-y-1.5">
                     <li>
                         Click <strong>Download Template</strong> and fill one issue per line. You can also export a list from Excel or
@@ -220,7 +224,7 @@ function ImportInstructions() {
                 </ul>
             </Section>
 
-            <Section title="How to write values" icon="fa-pen-to-square">
+            <Section title={t('common.howToWriteValues')} icon="fa-pen-to-square">
                 <RuleList items={valueRules} />
             </Section>
 

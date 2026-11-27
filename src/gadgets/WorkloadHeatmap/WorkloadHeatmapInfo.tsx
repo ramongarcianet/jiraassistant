@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { useLanguage } from '@/i18n';
+
 import { ReportInfoNote, ReportInfoSection } from '../shared';
 
 import { howItWorks } from './constants';
@@ -20,10 +22,18 @@ const howToUseItems = [
 ];
 
 export default function WorkloadHeatmapInfo({ note }: WorkloadHeatmapInfoProps) {
+    const { language, t } = useLanguage();
+    const localizedItems = language === 'es' ? [
+        'Selecciona el icono de usuarios para elegir las personas y grupos cuya carga de trabajo deseas consultar.',
+        'Abre la configuración para usar un JQL personalizado, cambiar el intervalo de fechas o modificar la semana laboral.',
+        'Coloca el cursor sobre una celda para consultar las incidencias planificadas para esa persona y ese día.',
+        'El color de cada celda representa la carga planificada respecto de la capacidad disponible.',
+    ] : howToUseItems;
+
     return (
         <div className="min-h-0 flex-1 overflow-auto p-6 space-y-4 widget:p-0">
             {note && <ReportInfoNote>{note}</ReportInfoNote>}
-            <ReportInfoSection title="How to Use" icon="fa-info-circle" items={howToUseItems} defaultOpen />
+            <ReportInfoSection title={t('common.howToUse')} icon="fa-info-circle" items={localizedItems} defaultOpen />
         </div>
     );
 }

@@ -86,6 +86,10 @@ export default class FirefoxBrowserService extends BrowserBase {
         }
     }
 
+    async openPopup(url: string): Promise<void> {
+        await this.browser.windows.create({ url, type: 'popup', width: 1100, height: 800 });
+    }
+
     getAuthToken(options: any): Promise<string> {
         return this.browser.identity
             .launchWebAuthFlow({

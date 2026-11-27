@@ -471,8 +471,27 @@ export default class WorklogService {
         return modProm;
     }
 
-    async getWorklogsEntry(start: Date, end: Date, fields?: string[]): Promise<WorklogCalendarEntry[]> {
-        const worklogs = await this.getWorklogs({ fromDate: start, toDate: end }, fields);
+    async getWorklogsEntry(start: Date, end: Date, fields?: string[], userName?: string): Promise<WorklogCalendarEntry[]> {
+        let worklogs: any[];
+        if (userName) {
+            const uploaded = await this.getUploadedWorklogs(start, end, [userName], fields);
+            worklogs = (uploaded[0]?.logData || []).map((log: any) => ({
+                createdBy: userName,
+                dateStarted: log.logTime,
+                description: log.comment,
+                id: DummyWLId,
+                isUploaded: true,
+                timeSpent: log.totalHours,
+                totalSecs: log.totalSecs,
+                totalMins: log.totalMins,
+                ticketNo: log.ticketNo,
+                worklogId: log.worklogId,
+                summary: log.summary,
+                author: log.author,
+            }));
+        } else {
+            worklogs = await this.getWorklogs({ fromDate: start, toDate: end }, fields);
+        }
         const result = worklogs.map((w: any) => this.getWLCalendarEntry(w));
         return result;
     }

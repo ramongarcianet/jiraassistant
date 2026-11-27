@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n';
+
 import { Checkbox } from '@components';
 
 import { Link } from '@controls';
@@ -45,6 +47,18 @@ function WorklogTableRow({
     formattedTimespent,
     onToggle,
 }: WorklogTableRowProps) {
+    const { t } = useLanguage();
+    const statusKey: Record<string, string> = {
+        'Will Import': 'worklogImport.status.willImport',
+        Invalid: 'worklogImport.status.invalid',
+        Error: 'worklogImport.status.error',
+        Excluded: 'worklogImport.status.excluded',
+        'Uploading...': 'worklogImport.status.uploading',
+        Uploaded: 'worklogImport.status.uploaded',
+        'Imported. Not Uploaded': 'worklogImport.status.imported',
+    };
+    const displayStatus = statusKey[row.status] ? t(statusKey[row.status]) : row.status;
+
     return (
         <tr key={index} className={row.error ? 'row-error' : ''}>
             <td>
@@ -66,14 +80,14 @@ function WorklogTableRow({
             <td>{row.comment}</td>
             <td>{ticket.assignee}</td>
             {row.worklogId && (
-                <td title="Worklog uploaded successfully">
-                    <Link href={worklogUrl}>{row.status}</Link>
+                <td title={t('worklogImport.uploadSuccess')}>
+                    <Link href={worklogUrl}>{displayStatus}</Link>
                 </td>
             )}
             {!row.worklogId && (
                 <td title={row.error}>
                     {row.error && <i className="fa fa-exclamation-triangle text-red-600 mr-1" />}
-                    {row.status}
+                    {displayStatus}
                 </td>
             )}
         </tr>

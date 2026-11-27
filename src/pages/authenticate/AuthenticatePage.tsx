@@ -7,6 +7,7 @@ import { buildMode, isAppBuild, isWebBuild } from '@/constants/build-info';
 import { getJiraCloudOAuthAuthorizeUrl } from '@/constants/oauth';
 import { StoreUrls, WebSiteUrl } from '@/constants/urls';
 import { Dialog } from '@/dialogs';
+import { useLanguage } from '@/i18n';
 import { BROWSER_NAME } from '@/utils/browsers';
 
 import AuthFooter from './AuthFooter';
@@ -16,16 +17,6 @@ import type { AuthenticatePageProps, ExtensionState } from './types';
 
 const storeUrl = StoreUrls[BROWSER_NAME as keyof typeof StoreUrls] || WebSiteUrl;
 
-const oauthConfirmMessage = (
-    <span>
-        You will be redirected to Jira Cloud where you can Authorize Jira Assistant to access Jira API&apos;s.
-        <br />
-        <br />
-        This is a one time activity and the authorization code would be stored in your browser cache which would be used in future for
-        accessing Jira.
-    </span>
-);
-
 export default function AuthenticatePage({
     isExtnValid: propExtnValid,
     extnUnavailable: propExtnUnavailable,
@@ -34,6 +25,7 @@ export default function AuthenticatePage({
     onAuthTypeChosen,
 }: AuthenticatePageProps) {
     const navigate = useNavigate();
+    const { t } = useLanguage();
     const hasRendererProps = propExtnValid !== undefined || propExtnUnavailable !== undefined;
 
     const [extnState, setExtnState] = useState<ExtensionState>({
@@ -103,13 +95,21 @@ export default function AuthenticatePage({
     }, [navigate]);
 
     const oAuthSelected = useCallback(() => {
-        Dialog.yesNo(oauthConfirmMessage, 'Jira Cloud - OAuth2 Integration').then(() => {
+        const message = (
+            <span>
+                {t('auth.oauth.confirm.intro')}
+                <br />
+                <br />
+                {t('auth.oauth.confirm.details')}
+            </span>
+        );
+        Dialog.yesNo(message, t('auth.oauth.confirm.title')).then(() => {
             document.location.href = getJiraCloudOAuthAuthorizeUrl({
                 initSource: buildMode,
                 authType: '2',
             });
         });
-    }, []);
+    }, [t]);
 
     const allowExtn = !extnState.extnUnavailable && extnState.isExtnValid && !extnState.extnAccessDeniedReason;
 
@@ -120,9 +120,9 @@ export default function AuthenticatePage({
                 e.stopPropagation();
                 navigateToStore();
             }}
-            title="Click to visit webstore and install the extension"
+            title={t('auth.install.title')}
         >
-            Install
+            {t('auth.install')}
         </button>
     ) : !extnState.isExtnValid ? (
         <button
@@ -131,9 +131,9 @@ export default function AuthenticatePage({
                 e.stopPropagation();
                 navigateToStore();
             }}
-            title="Click to visit webstore and update the extension"
+            title={t('auth.update.title')}
         >
-            Update
+            {t('auth.update')}
         </button>
     ) : null;
 
@@ -153,14 +153,14 @@ export default function AuthenticatePage({
                             </div>
                             <div>
                                 <h1 className="text-2xl font-bold text-[var(--text-primary)] leading-tight">Jira Assistant</h1>
-                                <p className="text-sm text-[var(--text-secondary)]">Choose your integration method</p>
+                                <p className="text-sm text-[var(--text-secondary)]">{t('auth.chooseMethod')}</p>
                             </div>
                         </div>
 
                         <div className="space-y-0">
                             {!isAppBuild && !extnState.loading && (
                                 <AuthTypeCard
-                                    title="Browser Extension"
+                                    title={t('auth.browserExtension')}
                                     icon={<i className="fa fa-puzzle-piece text-lg" />}
                                     onClick={extnSelected}
                                     disabled={!allowExtn}
@@ -178,8 +178,8 @@ export default function AuthenticatePage({
                             )}
 
                             <AuthTypeCard
-                                title="OAuth2 Integration"
-                                description="Securely authorize Jira Assistant to access your Jira Cloud instance without storing credentials. Recommended for Jira Cloud users."
+                                title={t('auth.oauth')}
+                                description={t('auth.oauth.description')}
                                 icon={<i className="fa fa-shield text-lg" />}
                                 onClick={oAuthSelected}
                                 testId="o-auth"
@@ -187,8 +187,8 @@ export default function AuthenticatePage({
                             />
 
                             <AuthTypeCard
-                                title="User ID &amp; Password"
-                                description="Authenticate using your Jira credentials or API token. Works with both Jira Cloud and self-hosted instances."
+                                title={t('auth.basic')}
+                                description={t('auth.basic.description')}
                                 icon={<i className="fa fa-key text-lg" />}
                                 onClick={basicAuthSelected}
                                 testId="basic-auth"

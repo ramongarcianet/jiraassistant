@@ -61,6 +61,37 @@ body {
     overflow-x: hidden !important;
 }
 
+.jira-sidebar-jirasynk {
+    --js-nav-bg: #071b33;
+    --js-nav-text: #b9c9dc;
+    --js-nav-hover: #102b4b;
+    --js-nav-active: #0b3e73;
+    --js-nav-accent: #09a8e8;
+    background: var(--js-nav-bg);
+    border: 1px solid #1b3858;
+    border-radius: 10px;
+    padding: 2px;
+}
+
+.jira-sidebar-jirasynk .jira-sidebar-section,
+.jira-sidebar-jirasynk .jira-sidebar-item--jirasynk {
+    color: var(--js-nav-text);
+}
+
+.jira-sidebar-jirasynk .jira-sidebar-link:hover .jira-sidebar-item--jirasynk:not(.jira-sidebar-item--active) {
+    color: #ffffff;
+    background: var(--js-nav-hover);
+}
+
+.jira-sidebar-jirasynk .jira-sidebar-item--jirasynk.jira-sidebar-item--active {
+    color: #ffffff;
+    background: var(--js-nav-active);
+}
+
+.jira-sidebar-jirasynk .jira-sidebar-item--jirasynk.jira-sidebar-item--active::before {
+    background: var(--js-nav-accent);
+}
+
 .mode-light,
 body:not(.mode-dark) {
     --bg-primary: #ffffff;

@@ -180,6 +180,14 @@ export default class JiraService {
         const fieldsToUse = fields || defaultJiraFields;
         const { worklogStartDate, worklogEndDate } = opts || {};
 
+        // The enhanced /rest/api/3/search/jql endpoint is a Jira Cloud API.
+        // Data Center/Server instances must use the v2 search endpoint. Going
+        // through the Cloud endpoint first can end in an Okta/reverse-proxy 404
+        // instead of a useful Jira response.
+        if (this.$session.CurrentUser?.isAtlasCloud !== true) {
+            return this.searchTicketsFallback_V2(jql, fieldsToUse, undefined, opts);
+        }
+
         try {
             const postData: any = {
                 jql,
@@ -280,7 +288,10 @@ export default class JiraService {
         }
 
         try {
-            const result = await this.$ajax.get(prepareUrlWithQueryString(ApiUrls.searchLegacyV2, postData));
+            // POST is supported by Jira Server/Data Center and keeps large JQL,
+            // field lists and properties out of the URL. Corporate proxies may
+            // return 404 when the equivalent GET query exceeds their URL limit.
+            const result = await this.$ajax.post(ApiUrls.searchLegacyV2, postData);
             const issues = result.issues || [];
             const total = result.total;
 

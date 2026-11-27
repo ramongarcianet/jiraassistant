@@ -14,6 +14,8 @@
     "private": true,
     "license": "MIT",
     "scripts": {
+        "test": "vitest run",
+        "test:jirasynk": "vitest run src/pages/jirasynk/__tests__",
         "start": "cross-env VITE_BUILD_MODE=WEB vite --host --force",
         "start-extn": "cross-env VITE_BUILD_MODE=EXTN vite",
         "start-app": "concurrently -k npm:app:*",
@@ -89,6 +91,7 @@
         "vite-plugin-mkcert": "^2.1.0",
         "vite-plugin-svgr": "^5.2.0",
         "vite-plugin-webfont-dl": "^3.14.1",
+        "vitest": "^5.1.2",
         "wait-on": "^9.5.1"
     }
 }

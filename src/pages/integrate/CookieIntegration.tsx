@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useNavigate } from 'react-router';
 
@@ -8,6 +8,7 @@ import { ApiUrls } from '@/constants/api-urls';
 import { buildMode, isExtnBuild, isQuickView, isWebBuild, redirectToRoute } from '@/constants/build-info';
 import { getJiraCloudOAuthAuthorizeUrl } from '@/constants/oauth';
 import config from '@/customize';
+import { translate, useLanguage } from '@/i18n';
 import BackupImporter from '@/layouts/default-layout/BackupImporter';
 import { useService } from '@/services/injector';
 import { BROWSER_NAME } from '@/utils/browsers';
@@ -20,11 +21,6 @@ import { getJiraUrlError, reportIntegrationFailure } from './integration-helpers
 import SettingsMenu from './SettingsMenu';
 
 const isFirefox = BROWSER_NAME === 'firefox';
-const unauthorizedMessage = 'You are not authenticated with Jira to integrate. Login to Jira in browser and then retry.';
-const permissionDeniedMessage = isWebBuild
-    ? 'Permission denied to access this Url. Try integrating directly from extension using JA icon or manually grant permission and retry.'
-    : 'Permission denied to access this Url. Manually grant permission and then retry. For more details, visit #214 in GitHub issue tracker.';
-
 function getJiraRootUrl(url: string): string {
     return url.replace(/^(.*\/\/[^/?#]*).*$/, '$1');
 }
@@ -35,10 +31,26 @@ interface CookieIntegrationProps {
 
 function CookieIntegration({ setAuthType }: CookieIntegrationProps) {
     const navigate = useNavigate();
+    const { t } = useLanguage();
     const [jiraUrl, setJiraUrl] = useState(config.settings.defaultIntegrateUrl || '');
     const [isLoading, setIsLoading] = useState(false);
+    const autoIntegrationStarted = useRef(false);
+    const waitingForJiraLogin = useRef(false);
 
     const services = useService('AjaxService', 'MessageService', 'SessionService', 'SettingsService', 'UserService', 'AppBrowserService');
+
+    const openJiraLogin = useCallback(
+        async (root: string) => {
+            waitingForJiraLogin.current = true;
+            try {
+                await services.$jaBrowserExtn.openPopup(root);
+            } catch (err) {
+                console.error('Unable to open Jira/Okta login popup:', err);
+                services.$jaBrowserExtn.openTab(root, 'JiraOktaLogin');
+            }
+        },
+        [services],
+    );
 
     useEffect(() => {
         if (isExtnBuild && !jiraUrl) {
@@ -82,7 +94,7 @@ function CookieIntegration({ setAuthType }: CookieIntegrationProps) {
     );
 
     const handleDBError = useCallback(() => {
-        services.$message.error('Unable to save the changes. Verify if you have sufficient free space in your drive', 'Allocation failed');
+        services.$message.error(translate('integrate.storage.message'), translate('integrate.storage.title'));
         return -1;
     }, [services]);
 
@@ -101,8 +113,11 @@ function CookieIntegration({ setAuthType }: CookieIntegrationProps) {
                     root,
                     $message: services.$message,
                     retryWith,
-                    unauthorizedMessage,
-                    permissionDeniedMessage: hasPermission ? undefined : permissionDeniedMessage,
+                    unauthorizedMessage: translate('integrate.cookie.unauthorized'),
+                    permissionDeniedMessage: hasPermission
+                        ? undefined
+                        : translate(isWebBuild ? 'integrate.permission.web' : 'integrate.permission.extension'),
+                    onUnauthorized: () => void openJiraLogin(root),
                 });
                 return;
             }
@@ -118,7 +133,7 @@ function CookieIntegration({ setAuthType }: CookieIntegrationProps) {
                 handleDBError();
             }
         },
-        [services, openDashboard, handleDBError],
+        [services, openDashboard, handleDBError, openJiraLogin],
     );
 
     const tryIntegrate = useCallback(
@@ -131,10 +146,10 @@ function CookieIntegration({ setAuthType }: CookieIntegrationProps) {
                 await integrateWith(root, tryIntegrate);
             } catch (err) {
                 if (isExtnAccessDenied(err)) {
-                    services.$message.error(err.message, 'Extension access denied');
+                    services.$message.error(err.message, translate('integrate.error.extensionDenied'));
                 } else {
                     console.error('JA: Integration failed:', err);
-                    services.$message.error('Unable to integrate with Jira. Check browser console for more details.', 'Integration failed');
+                    services.$message.error(translate('integrate.error.failed'), translate('integrate.error.failed.title'));
                 }
             } finally {
                 setIsLoading(false);
@@ -147,11 +162,35 @@ function CookieIntegration({ setAuthType }: CookieIntegrationProps) {
         const root = clearEnd(clearEnd(jiraUrl.trim(), '/'), '\\');
         const urlError = getJiraUrlError(root);
         if (urlError) {
-            services.$message.warning(urlError, 'Invalid url');
+            services.$message.warning(urlError, translate('integrate.error.invalidUrl.title'));
             return;
         }
         tryIntegrate(root);
     }, [jiraUrl, tryIntegrate, services]);
+
+    useEffect(() => {
+        const defaultUrl = config.settings.defaultIntegrateUrl;
+        if (!defaultUrl || autoIntegrationStarted.current) {
+            return;
+        }
+
+        autoIntegrationStarted.current = true;
+        void tryIntegrate(defaultUrl);
+    }, [tryIntegrate]);
+
+    useEffect(() => {
+        const retryAfterLogin = () => {
+            if (!waitingForJiraLogin.current || isLoading) {
+                return;
+            }
+
+            waitingForJiraLogin.current = false;
+            void tryIntegrate(jiraUrl);
+        };
+
+        window.addEventListener('focus', retryAfterLogin);
+        return () => window.removeEventListener('focus', retryAfterLogin);
+    }, [isLoading, jiraUrl, tryIntegrate]);
 
     const startOAuth = useCallback(() => {
         const url = getJiraCloudOAuthAuthorizeUrl({
@@ -210,7 +249,7 @@ function CookieIntegration({ setAuthType }: CookieIntegrationProps) {
                         <button
                             className="text-blue-600 hover:text-blue-800 text-lg cursor-pointer p-1 transition-colors"
                             onClick={() => services.$jaBrowserExtn.openTab('/index.html')}
-                            title="Click to open in new tab and see more integration options"
+                            title={t('integrate.openNewTab')}
                         >
                             <i className="fa fa-external-link" />
                         </button>
@@ -223,21 +262,20 @@ function CookieIntegration({ setAuthType }: CookieIntegrationProps) {
                 </div>
             </div>
             <p className="text-(--text-secondary) mb-4 sm:mb-6">
-                <strong>Integrate</strong> with your Jira account
+                <strong>{t('common.integrate')}</strong> {t('integrate.subtitle')}
             </p>
 
             <div className="mb-4">
                 <TextInput
                     value={jiraUrl}
                     onChange={(e) => setJiraUrl(e.value)}
-                    placeholder="Jira root url (eg: https://jira.example.com)"
+                    placeholder={t('integrate.jiraUrl')}
                     leftIcon={<i className="fa fa-external-link text-[var(--text-tertiary)]" />}
                 />
             </div>
 
             <p className="text-sm text-(--text-secondary) mb-4 sm:mb-5">
-                Login to your Jira in current tab or provide the Url of your Jira server to integrate. Ensure you have already been
-                authenticated in Jira before you click on Integrate button.
+                {t('integrate.cookie.instructions')}
             </p>
 
             <Button
@@ -249,7 +287,7 @@ function CookieIntegration({ setAuthType }: CookieIntegrationProps) {
                 data-test-id="cookie-integrate"
                 className="w-full"
             >
-                Integrate
+                {t('common.integrate')}
             </Button>
         </>
     );

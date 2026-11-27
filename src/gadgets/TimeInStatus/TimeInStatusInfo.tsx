@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { useLanguage } from '@/i18n';
+
 import { ReportInfoNote, ReportInfoSection } from '../shared';
 
 interface TimeInStatusInfoProps {
@@ -38,11 +40,28 @@ const whatsNewItems = [
 ];
 
 export default function TimeInStatusInfo({ note, noteTitle }: TimeInStatusInfoProps) {
+    const { language, t } = useLanguage();
+    const localizedHowToUseItems = language === 'es' ? [
+        'Abre la configuración para elegir las incidencias mediante un JQL personalizado o los miembros de tus grupos de usuarios.',
+        'Elige el periodo en la barra de herramientas. Se incluyen las incidencias que estuvieron abiertas en algún momento del periodo.',
+        'La vista Cuellos de botella muestra el tiempo promedio, mediano y máximo en cada estado. Selecciona un estado para ver sus incidencias.',
+        'La vista Incidencias muestra el historial de estados de cada incidencia, junto con su tiempo de entrega y tiempo de ciclo.',
+        'Agrupa los cuellos de botella por proyecto, tipo de incidencia, responsable, grupo de usuarios u otro campo.',
+        'Activa Contar solo horas laborables para usar los días y horarios definidos en Configuración → General.',
+    ] : howToUseItems;
+    const localizedWhatsNewItems = language === 'es' ? [
+        'Vista de cuellos de botella que destaca el estado en curso donde las incidencias esperan más tiempo.',
+        'Tiempo de entrega y ciclo calculados con las categorías de estado de Jira.',
+        'Cronología de estados con el tiempo exacto que cada incidencia pasó en cada estado.',
+        'Opción para excluir de las duraciones los días y horas no laborables.',
+        'El historial se guarda en este dispositivo y solo vuelve a solicitarse para incidencias actualizadas.',
+    ] : whatsNewItems;
+
     return (
         <div className="min-h-0 flex-1 overflow-auto p-6 space-y-4 widget:p-0">
             {note && <ReportInfoNote title={noteTitle}>{note}</ReportInfoNote>}
-            <ReportInfoSection title="How to Use" icon="fa-info-circle" items={howToUseItems} defaultOpen />
-            <ReportInfoSection title="What's New" icon="fa-star" variant="new" items={whatsNewItems} />
+            <ReportInfoSection title={t('common.howToUse')} icon="fa-info-circle" items={localizedHowToUseItems} defaultOpen />
+            <ReportInfoSection title={language === 'es' ? 'Novedades' : "What's New"} icon="fa-star" variant="new" items={localizedWhatsNewItems} />
         </div>
     );
 }

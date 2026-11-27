@@ -249,7 +249,7 @@ export default function GlobalSettingsTable({ users, intgUsers, formatDate, setV
                                     <Checkbox
                                         checked={users[0].allowLocalJAOrigin === true}
                                         onChange={(e) => setValue(e.value, 'allowLocalJAOrigin', users[0])}
-                                        label="Allow https://local.jiraassistant.com to use this extension"
+                                        label="Allow local Jira Assistant development sites to use this extension"
                                     />
                                     <p className="text-xs text-(--text-secondary) mt-1 ml-6">
                                         Only for developers running Jira Assistant locally. Keep this turned off otherwise.

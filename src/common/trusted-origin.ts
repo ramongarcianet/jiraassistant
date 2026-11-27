@@ -1,6 +1,6 @@
 const jaRootDomain = 'jiraassistant.com';
 const jaWebAppOrigin = 'https://app.jiraassistant.com';
-const jaLocalWebAppOrigin = 'https://local.jiraassistant.com';
+const jaLocalWebAppOrigins = new Set(['https://local.jiraassistant.com', 'https://localhost:5173']);
 
 function parseOrigin(origin: string | null | undefined): URL | null {
     if (!origin) {
@@ -33,7 +33,7 @@ export function isJAWebAppOrigin(origin: string | null | undefined, allowLocalOr
         return false;
     }
     const normalizedOrigin = parsed.origin.toLowerCase();
-    return normalizedOrigin === jaWebAppOrigin || (allowLocalOrigin && normalizedOrigin === jaLocalWebAppOrigin);
+    return normalizedOrigin === jaWebAppOrigin || (allowLocalOrigin && jaLocalWebAppOrigins.has(normalizedOrigin));
 }
 
 export function getSenderOrigin(sender: { origin?: string; url?: string }): string | null {

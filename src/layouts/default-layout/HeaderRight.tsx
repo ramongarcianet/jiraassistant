@@ -4,6 +4,7 @@ import { isAppBuild, isPluginBuild } from '@/constants/build-info';
 import config from '@/customize';
 
 import JiraUpdates from './JiraUpdates';
+import LanguagePicker from './LanguagePicker';
 import LaunchWeb from './LaunchWeb';
 import Notifications from './Notifications';
 import SkinPicker from './SkinPicker';
@@ -30,6 +31,11 @@ function HeaderRight(props: HeaderRightProps) {
 
     return (
         <ul className="flex items-center gap-0.5 list-none m-0 p-0">
+            {!isQuickView && (
+                <li className="list-none mr-1">
+                    <LanguagePicker />
+                </li>
+            )}
             {allowWebVersion && !isAppBuild && !isQuickView && <LaunchWeb />}
             {!!version && (
                 <li className="list-none mr-1">

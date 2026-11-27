@@ -21,7 +21,8 @@ export default class UserGroupService {
 
     getUserGroups = async (): Promise<any[]> => {
         const currentUser = this.$session.CurrentUser;
-        const groups = await this.$settings.getGeneralSetting(currentUser.userId!, 'groups');
+        const ownerUserId = currentUser.userId || this.$session.userId || (await this.$session.getCurrentUserId());
+        const groups = await this.$settings.getGeneralSetting(ownerUserId, 'groups');
 
         const jiraGroups = groups?.filter((g: any) => g.isJiraGroup);
 

@@ -29,7 +29,7 @@
         }
     },
     "externally_connectable": {
-        "matches": ["https://*.jiraassistant.com/*", "https://*.atlassian.net/*"]
+        "matches": ["https://*.jiraassistant.com/*", "https://*.atlassian.net/*", "https://localhost/*"]
     },
     "options_page": "index.html#/options",
     "background": {
@@ -38,7 +38,7 @@
     "web_accessible_resources": [
         {
             "resources": ["index.html"],
-            "matches": ["https://*.jiraassistant.com/*"]
+            "matches": ["https://*.jiraassistant.com/*", "https://localhost/*"]
         }
     ],
     "oauth2": {
@@ -51,7 +51,7 @@
     "offline_enabled": true,
     "permissions": ["activeTab", "tabs", "idle", "scripting"],
     "optional_permissions": ["identity"],
-    "host_permissions": ["https://*.atlassian.net/"],
+    "host_permissions": ["https://*.atlassian.net/", "https://umane.emeal.nttdata.com/*"],
     "optional_host_permissions": ["http://*/", "https://*/"],
     "author": "Shridhar",
     "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqubtoyFP8J36QWUHoe0K3rsvSc347uAaMaxjwhPj9Hu68BEH85tuqp4LM92MVu7TPXx30JCBUBqDpo4PUaQqVwSmIAjnlDrJ7ZB8+jw5Sm7vLTztex/24wcF6Qtbsz9bXj8yLtVKHi2claEENLItrTx/uJH0c8KzDPu0Vr3f3H7xAzh2i+6GJhyNDI4l0SNjJ3n/CyGvuo6aNs8Q4zxoGPsqZrWH4eG98ozvPgGMrxTa0oDgpah/LPrKulMDQmYRnwpgTw4lSyznrC6ydvcarkGebi6YajInmKm5dieL6rS8YPMyHBySu2l22ANIHz7jqHrbXaChw1ykMd7Er6slYQIDAQAB"

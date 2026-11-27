@@ -29,7 +29,7 @@
         }
     },
     "externally_connectable": {
-        "matches": ["https://*.jiraassistant.com/*", "https://*.atlassian.net/*"]
+        "matches": ["https://*.jiraassistant.com/*", "https://*.atlassian.net/*", "https://localhost/*"]
     },
     "options_page": "/index.html#/options",
     "background": {
@@ -38,7 +38,7 @@
     "web_accessible_resources": [
         {
             "resources": ["index.html"],
-            "matches": ["https://*.jiraassistant.com/*"]
+            "matches": ["https://*.jiraassistant.com/*", "https://localhost/*"]
         }
     ],
     "oauth2": {
@@ -50,7 +50,7 @@
     },
     "offline_enabled": true,
     "permissions": ["tabs", "identity", "activeTab", "idle", "scripting"],
-    "host_permissions": ["https://*.atlassian.net/*"],
+    "host_permissions": ["https://*.atlassian.net/*", "https://umane.emeal.nttdata.com/*"],
     "optional_host_permissions": ["http://*/", "https://*/"],
     "author": "Shridhar"
 }

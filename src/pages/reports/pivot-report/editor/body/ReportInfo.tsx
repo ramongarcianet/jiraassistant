@@ -1,8 +1,12 @@
+import { useLanguage } from '@/i18n';
+
 import { GITHUB_HOME_URL, WebSiteUrl } from '@constants/urls';
 
 import { Link } from '@controls';
 
 export default function ReportInfo() {
+    const { t } = useLanguage();
+
     return (
         <div className="p-6 space-y-4">
             <details className="group rounded-xl border border-blue-200 dark:border-blue-800 overflow-hidden" open>
@@ -13,7 +17,7 @@ export default function ReportInfo() {
                     list-none [&::-webkit-details-marker]:hidden"
                 >
                     <i className="fa fa-info-circle" />
-                    <span>How to Use</span>
+                    <span>{t('common.howToUse')}</span>
                     <i className="fa fa-chevron-right text-xs ml-auto transition-transform group-open:rotate-90" />
                 </summary>
                 <div className="px-5 py-4 bg-blue-50/50 dark:bg-blue-950/20 border-t border-blue-200 dark:border-blue-800">

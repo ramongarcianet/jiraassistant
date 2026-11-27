@@ -76,6 +76,12 @@ export const navigation: MenuSection[] = [
                 url: '/reports/sprint',
                 icon: 'fa fa-line-chart',
             },
+            {
+                name: 'Time in Status',
+                id: 'R-TIS',
+                url: '/reports/time-in-status',
+                icon: 'fa fa-hourglass-half',
+            },
         ],
     },
     {

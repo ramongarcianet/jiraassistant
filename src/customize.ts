@@ -19,6 +19,7 @@ const config = {
         estimateVsActual: true,
         workloadHeatmap: true,
         timeInStatus: true,
+        jiraSynk: true,
 
         userGroups: true,
         generalSettings: true,
@@ -48,7 +49,7 @@ const config = {
         },
     },
     settings: {
-        defaultIntegrateUrl: '',
+        defaultIntegrateUrl: 'https://umane.emeal.nttdata.com/jiraito',
     },
 };
 

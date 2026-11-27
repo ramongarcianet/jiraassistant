@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, HashRouter } from 'react-router';
 
 import { isQuickView, isWebBuild } from '@/constants/build-info';
+import { LanguageProvider } from '@/i18n';
 
 import App from './App.tsx';
 import './index.css';
@@ -17,8 +18,10 @@ if (isQuickView) {
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
-        <Router>
-            <App />
-        </Router>
+        <LanguageProvider>
+            <Router>
+                <App />
+            </Router>
+        </LanguageProvider>
     </StrictMode>,
 );

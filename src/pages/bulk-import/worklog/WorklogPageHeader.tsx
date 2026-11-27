@@ -1,13 +1,9 @@
+import { useLanguage } from '@/i18n';
+
 import { Button, Dropdown } from '@components';
 
 import type { ImportDateOrder } from '@utils';
 
-
-const dateOrderOptions: { value: ImportDateOrder; label: string }[] = [
-    { value: 'auto', label: 'Date format: Auto detect' },
-    { value: 'dmy', label: 'Date format: DD/MM/YYYY' },
-    { value: 'mdy', label: 'Date format: MM/DD/YYYY' },
-];
 
 interface WorklogPageHeaderProps {
     isLoading: boolean;
@@ -19,14 +15,21 @@ interface WorklogPageHeaderProps {
 }
 
 function WorklogPageHeader({ isLoading, dateOrder, onDateOrderChange, onDownloadTemplate, onUploadClick, fileSelectorProps }: WorklogPageHeaderProps) {
+    const { t } = useLanguage();
+    const dateOrderOptions: { value: ImportDateOrder; label: string }[] = [
+        { value: 'auto', label: t('worklogImport.date.auto') },
+        { value: 'dmy', label: t('worklogImport.date.dmy') },
+        { value: 'mdy', label: t('worklogImport.date.mdy') },
+    ];
+
     return (
         <div className="flex flex-col lg:flex-row lg:items-center gap-3 justify-between p-4 sm:px-6 bg-(--bg-secondary) border-b border-(--border-secondary)">
             <div className="min-w-0">
                 <h1 className="text-xl sm:text-2xl font-semibold text-(--text-primary) flex items-center gap-2">
                     <i className="fa fa-clock text-(--color-primary-600)" />
-                    Bulk Import - Worklog
+                    {t('worklogImport.title')}
                 </h1>
-                <p className="text-sm text-(--text-secondary)">Import multiple worklogs from a CSV file directly into Jira</p>
+                <p className="text-sm text-(--text-secondary)">{t('worklogImport.subtitle')}</p>
             </div>
             <div className="header-actions flex flex-wrap items-center gap-2">
                 <div className="w-56">
@@ -40,13 +43,13 @@ function WorklogPageHeader({ isLoading, dateOrder, onDateOrderChange, onDownload
                 <Button
                     variant="secondary"
                     leftIcon={<i className="fa fa-download" />}
-                    label="Download Template"
+                    label={t('common.downloadTemplate')}
                     onClick={onDownloadTemplate}
                 />
                 <Button
                     variant="primary"
                     leftIcon={<i className="fa fa-upload" />}
-                    label="Upload CSV"
+                    label={t('worklogImport.uploadCsv')}
                     onClick={onUploadClick}
                     disabled={isLoading}
                 />

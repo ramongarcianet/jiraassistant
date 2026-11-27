@@ -45,7 +45,7 @@ function NavSection({ section, pathname, isExpanded }: NavSectionProps) {
     const toggleExpand = useCallback(() => setExpanded((x: boolean) => !x), []);
 
     return (
-        <div className="mb-2">
+        <div className={section.name === 'JiraSynk' ? 'mb-2 jira-sidebar-jirasynk' : 'mb-2'}>
             {isExpanded ? (
                 <div
                     className="jira-sidebar-section flex items-center justify-between px-3 py-1.5 cursor-pointer text-[10.5px] font-semibold uppercase tracking-[0.08em] group/section select-none"

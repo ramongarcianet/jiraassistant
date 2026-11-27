@@ -23,6 +23,12 @@ export default class AppBrowserService {
         }
     }
 
+    async openPopup(url: string): Promise<void> {
+        if (typeof window !== 'undefined') {
+            window.open(url, 'JiraOktaLogin', 'popup=yes,width=1100,height=800,resizable=yes,scrollbars=yes');
+        }
+    }
+
     getAuthToken(_options: any): Promise<string | null> {
         return Promise.resolve(null);
     }

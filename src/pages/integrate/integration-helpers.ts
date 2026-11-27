@@ -1,5 +1,6 @@
 import { isExtnAccessDenied } from '@/common/proxy-helper';
 import { Dialog } from '@/dialogs';
+import { formatTranslation, translate } from '@/i18n';
 import type MessageService from '@/services/message-service';
 import { clearEnd, getOriginFromUrl, isInvalidJiraProfileError } from '@/utils';
 
@@ -9,20 +10,21 @@ export interface IntegrationFailureOptions {
     retryWith: (root: string) => void;
     unauthorizedMessage: string;
     permissionDeniedMessage?: string;
+    onUnauthorized?: () => void;
 }
 
-const invalidUrlMessage = 'Provide a valid Jira root url (eg: https://jira.example.com or https://your-site.atlassian.net).';
+const invalidUrlMessage = () => translate('integrate.error.invalidUrl');
 
 export function getJiraUrlError(url: string): string | undefined {
     let parsed: URL;
     try {
         parsed = new URL(url);
     } catch {
-        return invalidUrlMessage;
+        return invalidUrlMessage();
     }
 
     if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || !parsed.hostname) {
-        return invalidUrlMessage;
+        return invalidUrlMessage();
     }
 
     return undefined;
@@ -38,44 +40,60 @@ function getHttpStatus(error: unknown): number | undefined {
 }
 
 export function reportIntegrationFailure(error: unknown, options: IntegrationFailureOptions): void {
-    const { root, $message, retryWith, unauthorizedMessage, permissionDeniedMessage } = options;
+    const { root, $message, retryWith, unauthorizedMessage, permissionDeniedMessage, onUnauthorized } = options;
     const status = getHttpStatus(error);
     const isInvalidProfile = isInvalidJiraProfileError(error);
 
     if (isExtnAccessDenied(error)) {
-        $message.error(error.message, 'Extension access denied');
+        $message.error(error.message, translate('integrate.error.extensionDenied'));
+        return;
+    }
+
+    // Corporate Jira instances commonly redirect an unauthenticated request to
+    // Okta. Depending on the browser, that redirect is exposed either as HTML
+    // instead of a Jira profile or as a status-0 network response. Both mean
+    // that the user must complete the interactive Jira login first.
+    if (isInvalidProfile && onUnauthorized) {
+        onUnauthorized();
+        $message.warning(unauthorizedMessage, translate('integrate.error.unauthorized'));
         return;
     }
 
     if (!isInvalidProfile && status === undefined) {
         console.error('JA: Integration failed:', error);
-        $message.error('Unable to integrate with Jira. Check browser console for more details.', 'Integration failed');
+        $message.error(translate('integrate.error.failed'), translate('integrate.error.failed.title'));
         return;
     }
 
     if (status === 401) {
-        $message.warning(unauthorizedMessage, 'Unauthorized');
+        onUnauthorized?.();
+        $message.warning(unauthorizedMessage, translate('integrate.error.unauthorized'));
         return;
     }
 
     if (status === 403) {
         $message.error(
-            'Jira denied access to your profile. Login to Jira in browser, complete any CAPTCHA or verification prompted and then retry.',
-            'Access denied',
+            translate('integrate.error.accessDenied'),
+            translate('integrate.error.accessDenied.title'),
         );
         return;
     }
 
     if (status !== undefined && status >= 500) {
-        $message.error(`Jira server responded with an error (HTTP ${status}). Retry after some time.`, 'Server error');
+        $message.error(formatTranslation('integrate.error.server', { status }), translate('integrate.error.server.title'));
         return;
     }
 
     if (status === 0) {
+        if (onUnauthorized) {
+            onUnauthorized();
+            $message.warning(unauthorizedMessage, translate('integrate.error.unauthorized'));
+            return;
+        }
         if (permissionDeniedMessage) {
-            $message.error(permissionDeniedMessage, 'Permission Denied');
+            $message.error(permissionDeniedMessage, translate('integrate.error.permission.title'));
         } else {
-            $message.error(`Unable to connect to "${root}". Verify the url and your network connectivity.`, 'Unable to connect');
+            $message.error(formatTranslation('integrate.error.connect', { root }), translate('integrate.error.connect.title'));
         }
         return;
     }
@@ -84,11 +102,14 @@ export function reportIntegrationFailure(error: unknown, options: IntegrationFai
     const cleanOrigin = origin ? clearEnd(origin, '/') : '';
     if (cleanOrigin && cleanOrigin !== root) {
         Dialog.yesNo(
-            `"${root}" is not a valid Jira Api base path. Would you like to try with "${cleanOrigin}" instead?`,
-            'Change URL',
+            formatTranslation('integrate.error.changeUrl', { root, origin: cleanOrigin }),
+            translate('integrate.error.changeUrl.title'),
         ).then(() => retryWith(cleanOrigin));
         return;
     }
 
-    $message.error(`"${root}" is not a Jira server. ${invalidUrlMessage}`, 'Not a Jira server');
+    $message.error(
+        formatTranslation('integrate.error.notJira', { root, details: invalidUrlMessage() }),
+        translate('integrate.error.notJira.title'),
+    );
 }

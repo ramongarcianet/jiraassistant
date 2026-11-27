@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { WeekDaysSelector } from '@/controls';
+import { useLanguage, type AppLanguage } from '@/i18n';
 
 import { inject } from '@services';
 
@@ -12,14 +13,14 @@ import { dateFormats, timeFormats } from '@constants/settings';
 
 
 const weekDaysArray = [
-    { val: 0, label: 'Default' },
-    { val: 1, label: 'Sunday' },
-    { val: 2, label: 'Monday' },
-    { val: 3, label: 'Tuesday' },
-    { val: 4, label: 'Wednesday' },
-    { val: 5, label: 'Thursday' },
-    { val: 6, label: 'Friday' },
-    { val: 7, label: 'Saturday' },
+    { val: 0, key: 'day.default' },
+    { val: 1, key: 'day.sunday' },
+    { val: 2, key: 'day.monday' },
+    { val: 3, key: 'day.tuesday' },
+    { val: 4, key: 'day.wednesday' },
+    { val: 5, key: 'day.thursday' },
+    { val: 6, key: 'day.friday' },
+    { val: 7, key: 'day.saturday' },
 ];
 
 interface GeneralTabProps {
@@ -29,6 +30,7 @@ interface GeneralTabProps {
 
 export default function GeneralTab({ settings, onSave }: GeneralTabProps) {
     const { $utils } = inject('UtilsService');
+    const { language, setLanguage, t } = useLanguage();
 
     const dateFormatOptions = useMemo(() => {
         const curDate = new Date();
@@ -49,11 +51,25 @@ export default function GeneralTab({ settings, onSave }: GeneralTabProps) {
     return (
         <div className="divide-y divide-(--border-primary)">
             <div className="pb-5">
-                <div className="text-sm font-semibold text-(--text-primary) mb-1">Date & Time Format</div>
-                <p className="text-xs text-(--text-secondary) mb-3">Choose how dates and times are displayed throughout the application</p>
+                <div className="text-sm font-semibold text-(--text-primary) mb-1">{t('language.label')}</div>
+                <p className="text-xs text-(--text-secondary) mb-3">{t('general.language.description')}</p>
+                <Dropdown
+                    className="w-48"
+                    options={[
+                        { value: 'es', label: t('language.spanish') },
+                        { value: 'en', label: t('language.english') },
+                    ]}
+                    value={language}
+                    onChange={(e) => setLanguage(e.value as AppLanguage)}
+                />
+            </div>
+
+            <div className="pb-5">
+                <div className="text-sm font-semibold text-(--text-primary) mb-1">{t('general.dateTime.title')}</div>
+                <p className="text-xs text-(--text-secondary) mb-3">{t('general.dateTime.description')}</p>
                 <div className="flex gap-3 items-start flex-wrap">
                     <div>
-                        <label className="block text-xs font-medium text-(--text-secondary) mb-1">Date format</label>
+                        <label className="block text-xs font-medium text-(--text-secondary) mb-1">{t('general.dateFormat')}</label>
                         <Dropdown
                             className="w-48"
                             options={dateFormatOptions.map((f) => ({ value: f.format, label: f.text }))}
@@ -62,7 +78,7 @@ export default function GeneralTab({ settings, onSave }: GeneralTabProps) {
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-(--text-secondary) mb-1">Time format</label>
+                        <label className="block text-xs font-medium text-(--text-secondary) mb-1">{t('general.timeFormat')}</label>
                         <Dropdown
                             className="w-44"
                             options={timeFormatOptions.map((f) => ({ value: f.format, label: f.text }))}
@@ -74,13 +90,11 @@ export default function GeneralTab({ settings, onSave }: GeneralTabProps) {
             </div>
 
             <div className="py-5">
-                <div className="text-sm font-semibold text-(--text-primary) mb-1">Displayed Hours</div>
-                <p className="text-xs text-(--text-secondary) mb-3">
-                    Set the visible hours range for your calendar view (24-hour format, 00:00 to 23:00)
-                </p>
+                <div className="text-sm font-semibold text-(--text-primary) mb-1">{t('general.displayedHours')}</div>
+                <p className="text-xs text-(--text-secondary) mb-3">{t('general.displayedHours.description')}</p>
                 <div className="flex gap-3 items-center flex-wrap">
                     <div>
-                        <label className="block text-xs font-medium text-(--text-secondary) mb-1">From</label>
+                        <label className="block text-xs font-medium text-(--text-secondary) mb-1">{t('general.from')}</label>
                         <MaskedInput
                             mask="99:99"
                             value={settings.startOfDayDisp}
@@ -88,9 +102,9 @@ export default function GeneralTab({ settings, onSave }: GeneralTabProps) {
                             className="w-28"
                         />
                     </div>
-                    <span className="text-(--text-secondary) mt-5">to</span>
+                    <span className="text-(--text-secondary) mt-5">{t('general.to')}</span>
                     <div>
-                        <label className="block text-xs font-medium text-(--text-secondary) mb-1">Until</label>
+                        <label className="block text-xs font-medium text-(--text-secondary) mb-1">{t('general.until')}</label>
                         <MaskedInput
                             mask="99:99"
                             value={settings.endOfDayDisp}
@@ -102,11 +116,11 @@ export default function GeneralTab({ settings, onSave }: GeneralTabProps) {
             </div>
 
             <div className="py-5">
-                <div className="text-sm font-semibold text-(--text-primary) mb-1">Working Hours</div>
-                <p className="text-xs text-(--text-secondary) mb-3">Define your standard working hours range (24-hour format)</p>
+                <div className="text-sm font-semibold text-(--text-primary) mb-1">{t('general.workingHours')}</div>
+                <p className="text-xs text-(--text-secondary) mb-3">{t('general.workingHours.description')}</p>
                 <div className="flex gap-3 items-center flex-wrap">
                     <div>
-                        <label className="block text-xs font-medium text-(--text-secondary) mb-1">Start</label>
+                        <label className="block text-xs font-medium text-(--text-secondary) mb-1">{t('general.start')}</label>
                         <MaskedInput
                             mask="99:99"
                             value={settings.startOfDay}
@@ -114,9 +128,9 @@ export default function GeneralTab({ settings, onSave }: GeneralTabProps) {
                             className="w-28"
                         />
                     </div>
-                    <span className="text-(--text-secondary) mt-5">to</span>
+                    <span className="text-(--text-secondary) mt-5">{t('general.to')}</span>
                     <div>
-                        <label className="block text-xs font-medium text-(--text-secondary) mb-1">End</label>
+                        <label className="block text-xs font-medium text-(--text-secondary) mb-1">{t('general.end')}</label>
                         <MaskedInput
                             mask="99:99"
                             value={settings.endOfDay}
@@ -128,18 +142,16 @@ export default function GeneralTab({ settings, onSave }: GeneralTabProps) {
             </div>
 
             <div className="py-5">
-                <div className="text-sm font-semibold text-(--text-primary) mb-1">Working Days</div>
-                <p className="text-xs text-(--text-secondary) mb-3">Select the days of the week you typically work</p>
+                <div className="text-sm font-semibold text-(--text-primary) mb-1">{t('general.workingDays')}</div>
+                <p className="text-xs text-(--text-secondary) mb-3">{t('general.workingDays.description')}</p>
                 <WeekDaysSelector value={settings.workingDays} field="workingDays" onChange={onSave} />
             </div>
 
             <div className="py-5">
-                <div className="text-sm font-semibold text-(--text-primary) mb-1">Start of Week</div>
-                <p className="text-xs text-(--text-secondary) mb-3">
-                    Choose which day your week starts on. Default uses your locale setting
-                </p>
+                <div className="text-sm font-semibold text-(--text-primary) mb-1">{t('general.startOfWeek')}</div>
+                <p className="text-xs text-(--text-secondary) mb-3">{t('general.startOfWeek.description')}</p>
                 <Dropdown
-                    options={weekDaysArray.map((d) => ({ value: d.val, label: d.label }))}
+                    options={weekDaysArray.map((d) => ({ value: d.val, label: t(d.key) }))}
                     className="w-48"
                     value={settings.startOfWeek}
                     onChange={(e) => handleStartOfWeek(e.value, 'startOfWeek')}

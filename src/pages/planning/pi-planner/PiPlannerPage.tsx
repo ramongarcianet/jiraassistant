@@ -6,6 +6,7 @@ import classNames from 'classnames';
 
 import { ExportHelper } from '@/common/export-helper';
 import { GadgetAlert } from '@/gadgets/shared';
+import { useLanguage } from '@/i18n';
 
 import { BlockLoading, Button, EmptyState, Modal } from '@components';
 
@@ -82,6 +83,7 @@ function TabLink({ to, active, icon, label }: { to: string; active: boolean; ico
 }
 
 export default function PiPlannerPage() {
+    const { t } = useLanguage();
     const { userId, piId: piParam, view: viewParam, artId: artParam, artView: artViewParam } = useParams();
     const navigate = useNavigate();
     const contentRef = useRef<HTMLDivElement>(null);
@@ -313,7 +315,7 @@ export default function PiPlannerPage() {
                         <Button size="sm" layout="outlined" leftIcon={<i className={classNames('fa fa-refresh', { 'fa-spin': isLoading })} />} ariaLabel="Refresh" title="Reload from Jira" onClick={() => reloadPlanData()} />
                     )}
                     {settings && canEdit && <Button size="sm" layout="outlined" leftIcon={<i className="fa fa-cog" />} ariaLabel="Settings" title="Program settings" onClick={() => setShowSettings(true)} />}
-                    <Button size="sm" layout="outlined" leftIcon={<i className="fa fa-question-circle" />} ariaLabel="Help" title={`How to use ${lowerTerm(terms.plans)}`} onClick={() => setShowHelp(true)} />
+                    <Button size="sm" layout="outlined" leftIcon={<i className="fa fa-question-circle" />} ariaLabel={t('common.help')} title={t('common.howToUseNamed').replace('{name}', lowerTerm(terms.plans))} onClick={() => setShowHelp(true)} />
                 </div>
                 {piId && (
                     <nav className="-mb-2 flex gap-1 overflow-x-auto" aria-label="Plan views">
@@ -366,7 +368,7 @@ export default function PiPlannerPage() {
             )}
             {showSettings && settings && <PiSettingsDialog settings={settings} onHide={() => setShowSettings(false)} />}
             {showHelp && (
-                <Modal isOpen onClose={() => setShowHelp(false)} title={`How to use ${lowerTerm(terms.plans)}`} size="lg" footer={<Button label="Close" onClick={() => setShowHelp(false)} />}>
+                <Modal isOpen onClose={() => setShowHelp(false)} title={t('common.howToUseNamed').replace('{name}', lowerTerm(terms.plans))} size="lg" footer={<Button label={t('common.close')} onClick={() => setShowHelp(false)} />}>
                     <PiPlannerInfo terms={terms} />
                 </Modal>
             )}

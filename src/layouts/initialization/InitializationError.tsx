@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n';
+
 import { Button } from '@components';
 
 interface InitializationErrorProps {
@@ -6,6 +8,7 @@ interface InitializationErrorProps {
 }
 
 export default function InitializationError({ message, retry }: InitializationErrorProps) {
+    const { t } = useLanguage();
     return (
         <div className="min-h-screen flex items-center justify-center bg-(--bg-secondary) p-4">
             <div className="w-full max-w-md rounded-2xl border border-(--border-color) bg-(--bg-primary) shadow-xl overflow-hidden">
@@ -13,12 +16,12 @@ export default function InitializationError({ message, retry }: InitializationEr
                     <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400">
                         <i className="fa fa-exclamation-triangle text-3xl" />
                     </div>
-                    <h2 className="mt-5 text-lg font-semibold text-(--text-primary)">Unable to load Jira Assistant</h2>
+                    <h2 className="mt-5 text-lg font-semibold text-(--text-primary)">{t('initialization.title')}</h2>
                 </div>
 
                 <div className="px-6 sm:px-8 pb-6">
                     <p className="text-sm leading-relaxed text-(--text-secondary) text-center">
-                        An error occurred while starting Jira Assistant. Resolve the issue mentioned below and try again.
+                        {t('initialization.description')}
                     </p>
                     <p
                         className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 break-words dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
@@ -28,7 +31,7 @@ export default function InitializationError({ message, retry }: InitializationEr
                     </p>
 
                     <div className="mt-6">
-                        <Button variant="primary" leftIcon={<i className="fa fa-refresh" />} label="Try Again" onClick={retry} fullWidth />
+                        <Button variant="primary" leftIcon={<i className="fa fa-refresh" />} label={t('common.tryAgain')} onClick={retry} fullWidth />
                     </div>
                 </div>
             </div>

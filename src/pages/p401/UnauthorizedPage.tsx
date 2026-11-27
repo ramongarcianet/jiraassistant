@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import config from '@/customize';
+import { useLanguage } from '@/i18n';
 
 import { inject } from '@services';
 
@@ -15,16 +18,47 @@ interface UnauthorizedPageProps {
 
 export default function UnauthorizedPage({ jiraUrl, validate }: UnauthorizedPageProps) {
     const { $jaBrowserExtn, $session } = inject('AppBrowserService', 'SessionService');
+    const { t } = useLanguage();
 
     const effectiveUrl = useMemo(() => jiraUrl || $session.rootUrl || '', [jiraUrl, $session.rootUrl]);
 
     const [hasPermission, setHasPermission] = useState(!!effectiveUrl);
+    const loginPopupOpened = useRef(false);
+    const loginUrl = config.settings.defaultIntegrateUrl || effectiveUrl;
+
+    const openJiraLogin = useCallback(async () => {
+        if (!loginUrl) return;
+        loginPopupOpened.current = true;
+        try {
+            await $jaBrowserExtn.openPopup(loginUrl);
+        } catch (err) {
+            console.error('Unable to open Jira/Okta login popup:', err);
+            $jaBrowserExtn.openTab(loginUrl, 'JiraOktaLogin');
+        }
+    }, [$jaBrowserExtn, loginUrl]);
 
     useEffect(() => {
         if (effectiveUrl) {
             $jaBrowserExtn.requestPermission(null, effectiveUrl).then(setHasPermission);
         }
     }, [effectiveUrl, $jaBrowserExtn]);
+
+    useEffect(() => {
+        if (hasPermission && loginUrl && !loginPopupOpened.current) {
+            void openJiraLogin();
+        }
+    }, [hasPermission, loginUrl, openJiraLogin]);
+
+    useEffect(() => {
+        const retryAfterLogin = () => {
+            if (loginPopupOpened.current) {
+                loginPopupOpened.current = false;
+                validate();
+            }
+        };
+        window.addEventListener('focus', retryAfterLogin);
+        return () => window.removeEventListener('focus', retryAfterLogin);
+    }, [validate]);
 
     const grantPermission = async () => {
         if (!effectiveUrl) return;
@@ -52,26 +86,25 @@ export default function UnauthorizedPage({ jiraUrl, validate }: UnauthorizedPage
                         <i className="fa fa-lock text-3xl" />
                     </div>
                     <h1 className="mt-5 text-5xl font-extrabold tracking-tight text-[var(--text-primary)]">401</h1>
-                    <h2 className="mt-1 text-lg font-semibold text-[var(--text-secondary)]">Unauthenticated</h2>
+                    <h2 className="mt-1 text-lg font-semibold text-[var(--text-secondary)]">{t('unauthorized.title')}</h2>
                 </div>
 
                 <div className="px-6 sm:px-8 pb-6">
                     <p className="text-sm leading-relaxed text-[var(--text-secondary)] text-center">
                         {hasPermission ? (
                             <>
-                                You are not authenticated in Jira. Before you start using Jira Assistant, please login to Jira and then come
-                                back to the dashboard. If the issue persists, see {issueLink} for more details.
+                                {t('unauthorized.signedOut.before')} {issueLink} {t('unauthorized.signedOut.after')}
                             </>
                         ) : (
                             <>
-                                Jira Assistant has not been granted permission to access{' '}
+                                {t('unauthorized.permission.before')}{' '}
                                 {effectiveUrl ? (
                                     <span className="font-medium text-[var(--text-primary)] break-all">{effectiveUrl}</span>
                                 ) : (
-                                    'your Jira instance'
+                                    t('unauthorized.permission.instance')
                                 )}
-                                . Please {isWebBuild ? 'open the Jira Assistant extension and ' : ''}grant permission before trying again. More
-                                details available in issue {issueLink}.
+                                . {isWebBuild ? t('unauthorized.permission.openExtension') : ''}
+                                {t('unauthorized.permission.after')} {issueLink}.
                             </>
                         )}
                     </p>
@@ -81,7 +114,7 @@ export default function UnauthorizedPage({ jiraUrl, validate }: UnauthorizedPage
                             <Button
                                 variant="warning"
                                 leftIcon={<i className="fa fa-unlock" />}
-                                label="Grant permission"
+                                label={t('unauthorized.grantPermission')}
                                 fullWidth
                                 onClick={grantPermission}
                             />
@@ -91,17 +124,16 @@ export default function UnauthorizedPage({ jiraUrl, validate }: UnauthorizedPage
                                 variant="secondary"
                                 layout="outlined"
                                 leftIcon={<i className="fa fa-refresh" />}
-                                label="Try Again"
+                                label={t('common.tryAgain')}
                                 onClick={validate}
                                 fullWidth
                             />
                             <Button
                                 variant="success"
                                 leftIcon={<i className="fa fa-external-link" />}
-                                label="Open Jira"
-                                href={effectiveUrl || undefined}
-                                newTab
-                                disabled={!effectiveUrl}
+                                label={t('unauthorized.openJira')}
+                                onClick={() => void openJiraLogin()}
+                                disabled={!loginUrl}
                                 fullWidth
                             />
                         </div>

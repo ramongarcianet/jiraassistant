@@ -19,6 +19,7 @@ interface CalendarEventContentProps {
     onUploadWorklog: (id: number) => void;
     onCloneWorklog: (worklog: Worklog) => void;
     onCreateWorklog: (event: React.MouseEvent, meeting: Meeting, ticket?: string) => void;
+    readOnly?: boolean;
 }
 
 export default function CalendarEventContent({
@@ -32,6 +33,7 @@ export default function CalendarEventContent({
     onUploadWorklog,
     onCloneWorklog,
     onCreateWorklog,
+    readOnly,
 }: CalendarEventContentProps) {
     const { view } = context;
     const data = (entry.data || entry.originalEntry?.data) as unknown as CalendarEntryData;
@@ -53,7 +55,7 @@ export default function CalendarEventContent({
     let subTitle = '';
     let title = '';
 
-    if (entryType === 1) {
+    if (entryType === 1 && !readOnly) {
         const wl = srcObj as Worklog;
         const { detailsMode } = settings;
 
@@ -122,7 +124,7 @@ export default function CalendarEventContent({
 
         return (
             <div className="cal-entry-content pt-1" title={title} data-jira-key={wl?.ticketNo} data-jira-wl-id={wl?.worklogId}>
-                {entryType === 1 && wl && <WorklogOptions worklog={wl} onUpload={onUploadWorklog} onClone={onCloneWorklog} />}
+                {entryType === 1 && wl && !readOnly && <WorklogOptions worklog={wl} onUpload={onUploadWorklog} onClone={onCloneWorklog} />}
                 {leftIcon}
                 {!entry.allDay && (
                     <div className="cal-entry-time">

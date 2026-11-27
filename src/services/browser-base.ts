@@ -32,7 +32,7 @@ export interface PermissionObj {
 class BrowserBase {
     static availableMethods =
         'getCurrentUrl,getCurrentTab,hasPermission,requestPermission,getPermissionObj,' +
-        'replaceTabUrl,getAuthToken,getRedirectUrl,getLaunchUrl,' +
+        'replaceTabUrl,openPopup,getAuthToken,getRedirectUrl,getLaunchUrl,' +
         'launchWebAuthFlow,removeAuthToken,extractAccessToken';
 
     async requestPermission(_permissions: any, ..._urls: string[]): Promise<boolean> {

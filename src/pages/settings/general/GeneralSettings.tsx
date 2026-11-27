@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { isPluginBuild, isWebBuild } from '@/constants/build-info';
 import config from '@/customize';
+import { useLanguage } from '@/i18n';
 
 import { inject } from '@services';
 
@@ -18,6 +19,7 @@ const showMeetingsTab = config.features.integrations.googleCalendar || config.fe
 
 export default function GeneralSettings() {
     const { $settings, $session } = inject('SettingsService', 'SessionService');
+    const { t } = useLanguage();
 
     const userId = $session.userId;
     const isAtlasCloud = ($session.CurrentUser as any)?.isAtlasCloud;
@@ -65,39 +67,39 @@ export default function GeneralSettings() {
         <div className="min-h-full p-4 md:p-5 lg:p-6 bg-(--bg-secondary)">
             <div className="max-w-6xl mx-auto">
                 <div className="mb-4">
-                    <h1 className="text-xl font-semibold text-primary">Settings</h1>
-                    <p className="text-[12px] mt-0.5 text-secondary">Configure your preferences for Jira Assistant</p>
+                    <h1 className="text-xl font-semibold text-primary">{t('settings.title')}</h1>
+                    <p className="text-[12px] mt-0.5 text-secondary">{t('settings.subtitle')}</p>
                 </div>
 
                 <div className="rounded-lg overflow-hidden bg-(--bg-primary) border border-(--border-primary) shadow-(--shadow-sm)">
                     {!settings ? (
                         <div className="flex items-center justify-center gap-2 py-16 text-sm text-(--text-secondary)">
-                            <i className="fa fa-spinner fa-spin" /> Loading settings...
+                            <i className="fa fa-spinner fa-spin" /> {t('settings.loading')}
                         </div>
                     ) : (
                     <TabView activeIndex={activeTab} onTabChange={(e) => setActiveTab(e.index)}>
-                        <TabPage header="General">
+                        <TabPage header={t('settings.tab.general')}>
                             <div className="p-4">
                                 <GeneralTab settings={settings} onSave={saveSetting} />
                             </div>
                         </TabPage>
-                        <TabPage header="Time Tracker">
+                        <TabPage header={t('settings.tab.timeTracker')}>
                             <div className="p-4">
                                 <TimeTrackerTab />
                             </div>
                         </TabPage>
-                        <TabPage header="Worklog">
+                        <TabPage header={t('settings.tab.worklog')}>
                             <div className="p-4">
                                 <WorklogTab settings={settings} isAtlasCloud={isAtlasCloud} onSave={saveSetting} />
                             </div>
                         </TabPage>
-                        <TabPage header="Default Values">
+                        <TabPage header={t('settings.tab.defaultValues')}>
                             <div className="p-4">
                                 <DefaultValuesTab settings={settings} onSave={saveSetting} />
                             </div>
                         </TabPage>
                         {showMeetingsTab && (
-                            <TabPage header="Meetings">
+                            <TabPage header={t('settings.tab.meetings')}>
                                 <div className="p-4">
                                     <MeetingsTab
                                         settings={settings}
@@ -111,7 +113,7 @@ export default function GeneralSettings() {
                             </TabPage>
                         )}
                         {showMenuOptionsTab && (
-                            <TabPage header="Menu Options">
+                            <TabPage header={t('settings.tab.menuOptions')}>
                                 <div className="p-4">
                                     <MenuOptionsTab settings={settings} onSave={saveSetting} />
                                 </div>

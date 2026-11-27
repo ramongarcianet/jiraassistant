@@ -21,7 +21,8 @@ import { useWorklogStore } from '@/stores/worklog-store';
 
 import { CalendarNavigation, ChangeTracker, Modal } from '@components';
 
-import type { Meeting, Worklog } from '@types';
+import type { JiraUser, Meeting, Worklog } from '@types';
+import { getUserName } from '@utils/helpers';
 
 import { useWorklogMerge } from '@hooks';
 
@@ -49,6 +50,7 @@ interface CalendarProps {
     onWorklogChange?: (actionType: GadgetActionTypeValue) => void;
     headerSlotEl?: HTMLElement | null;
     onTitleChange?: (title: string) => void;
+    selectedUser?: JiraUser;
 }
 
 export default function Calendar({
@@ -59,6 +61,7 @@ export default function Calendar({
     onWorklogChange,
     headerSlotEl,
     onTitleChange,
+    selectedUser,
 }: CalendarProps) {
     const apiRef = useRef<CalendarApi | null>(null);
     const dateRangeRef = useRef<DateRange | null>(null);
@@ -78,6 +81,8 @@ export default function Calendar({
     );
 
     const currentUser = $session.CurrentUser;
+    const selectedUserName = selectedUser ? getUserName(selectedUser) || undefined : undefined;
+    const isViewingCollaborator = !!selectedUserName;
     const pageSettings = $session.pageSettings?.calendar;
 
     const [settings, setSettings] = useState<CalendarSettings>(() => {
@@ -89,7 +94,7 @@ export default function Calendar({
         resolveViewMode(propViewMode) || settings.viewMode || 'timeGridWeek',
     );
 
-    const { events, setEvents, isLoading, fetchEvents } = useCalendarData(settings, currentUser);
+    const { events, setEvents, isLoading, fetchEvents } = useCalendarData(settings, currentUser, selectedUserName);
     const timerKey = useWorklogStore((s) => s.timerEntry?.key);
     const timerNeedsReload = useWorklogStore((s) => s.needReload);
 
@@ -114,7 +119,7 @@ export default function Calendar({
 
     const notifyWorklogModified = useCallback(() => onWorklogChange?.(GadgetActionType.WorklogModified), [onWorklogChange]);
 
-    const suggestionsEnabled = !isGadget && !!currentUser.isAtlasCloud && currentUser.suggestWorklogs !== false;
+    const suggestionsEnabled = !isGadget && !isViewingCollaborator && !!currentUser.isAtlasCloud && currentUser.suggestWorklogs !== false;
     const { suggestionEvents, busyIds, loadRange, dismiss, acceptSuggestion, reviewSuggestion, acceptAll } = useWorklogSuggestions(
         suggestionsEnabled,
         events,
@@ -269,6 +274,7 @@ export default function Calendar({
     // Entry creation handler (user drags on empty time slot or double-clicks)
     const handleEntryCreate = useCallback(
         (info: EntryCreateInfo) => {
+            if (isViewingCollaborator) return;
             const isMonthMode = info.view === 'dayGridMonth' && !isGadget;
 
             if (!isMonthMode && info.allDay) {
@@ -291,11 +297,12 @@ export default function Calendar({
             setWorklogItem(worklogObj);
             setShowAddWorklogPopup(true);
         },
-        [isGadget, $analytics, currentUser.startOfDay],
+        [isViewingCollaborator, isGadget, $analytics, currentUser.startOfDay],
     );
 
     const handleEntryClick = useCallback(
         (entry: ResolvedCalendarEntry, event: React.MouseEvent) => {
+            if (isViewingCollaborator) return;
             if ((event.target as HTMLElement).hasAttribute('data-event-icon')) {
                 return;
             }
@@ -312,21 +319,23 @@ export default function Calendar({
                 reviewSuggestion(data.sourceObject as WorklogSuggestion);
             }
         },
-        [showMeetingDetailsPopup, reviewSuggestion],
+        [isViewingCollaborator, showMeetingDetailsPopup, reviewSuggestion],
     );
 
     const handleEntryContextMenu = useCallback(
         (entry: ResolvedCalendarEntry, event: React.MouseEvent) => {
+            if (isViewingCollaborator) return;
             const data = (entry.data || entry.originalEntry?.data) as unknown as CalendarEntryData;
             if (data.entryType === 1 || data.entryType === 2) {
                 handleContextMenu(event, data.sourceObject as Worklog | Meeting, data.entryType);
             }
         },
-        [handleContextMenu],
+        [isViewingCollaborator, handleContextMenu],
     );
 
     const handleEntryDrop = useCallback(
         async (info: DragInfo) => {
+            if (isViewingCollaborator) return;
             const entry = info.entry.originalEntry || info.entry;
             const data = entry.data as unknown as CalendarEntryData;
             if (data?.entryType === 1) {
@@ -339,11 +348,12 @@ export default function Calendar({
                 onWorklogChange?.(GadgetActionType.WorklogModified);
             }
         },
-        [handleWorklogDrop, zoomIn, onWorklogChange],
+        [isViewingCollaborator, handleWorklogDrop, zoomIn, onWorklogChange],
     );
 
     const handleEntryResize = useCallback(
         async (info: ResizeInfo) => {
+            if (isViewingCollaborator) return;
             const entry = info.entry.originalEntry || info.entry;
             const data = entry.data as unknown as CalendarEntryData;
             if (data?.entryType === 1) {
@@ -355,7 +365,7 @@ export default function Calendar({
                 onWorklogChange?.(GadgetActionType.WorklogModified);
             }
         },
-        [handleWorklogResize, zoomIn, onWorklogChange],
+        [isViewingCollaborator, handleWorklogResize, zoomIn, onWorklogChange],
     );
 
     const handleDateRangeChange = useCallback(
@@ -490,6 +500,7 @@ export default function Calendar({
                         e.preventDefault();
                         createWorklogFromMeeting(meeting, ticket);
                     }}
+                    readOnly={isViewingCollaborator}
                 />
             );
         },
@@ -507,6 +518,7 @@ export default function Calendar({
             acceptSuggestion,
             acceptAll,
             dismiss,
+            isViewingCollaborator,
         ],
     );
 
@@ -522,6 +534,7 @@ export default function Calendar({
                 fullView={fullView}
                 zoomIn={zoomIn}
                 isGadget={isGadget}
+                readOnly={isViewingCollaborator}
                 suggestionsShown={suggestionsShown}
                 onToggleSuggestions={canToggleSuggestions ? toggleSuggestions : undefined}
                 onToggleDisplayHours={() => setFullView(!fullView)}
@@ -540,6 +553,7 @@ export default function Calendar({
             fullView,
             zoomIn,
             isGadget,
+            isViewingCollaborator,
             handleUploadAll,
             reloadCalendar,
             suggestionsShown,
@@ -631,9 +645,9 @@ export default function Calendar({
                     entries={calendarEntries}
                     initialView={currentViewMode}
                     height="100%"
-                    editable
-                    selectable
-                    creatable
+                    editable={!isViewingCollaborator}
+                    selectable={!isViewingCollaborator}
+                    creatable={!isViewingCollaborator}
                     nowIndicator
                     navLinks
                     showNavigationPicker={!isGadget}

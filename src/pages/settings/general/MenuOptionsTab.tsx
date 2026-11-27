@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { useLanguage } from '@/i18n';
+
 import { inject } from '@services';
 
 import { Checkbox, Dropdown, ListBox, RadioButton } from '@components';
@@ -34,6 +36,7 @@ interface MenuOptionsTabProps {
 
 export default function MenuOptionsTab({ settings, onSave }: MenuOptionsTabProps) {
     const { $dashboard, $settings } = inject('DashboardService', 'SettingsService');
+    const { language, t } = useLanguage();
 
     const [menuAction, setMenuAction] = useState<number>(1);
     const [selectedLaunchPage, setSelectedLaunchPage] = useState<string>('');
@@ -62,7 +65,7 @@ export default function MenuOptionsTab({ settings, onSave }: MenuOptionsTabProps
 
         const launchMenusList: LaunchMenuGroup[] = navigation.map((group: any) => {
             const { id, name } = group;
-            const mnuObj: MenuOption = { id, name, isHead: true };
+            const mnuObj: MenuOption = { id, name: t(`nav.${name}`, name), isHead: true };
             if (group.isDashboard) {
                 menusList.splice(0, 0, mnuObj);
             } else {
@@ -75,16 +78,16 @@ export default function MenuOptionsTab({ settings, onSave }: MenuOptionsTabProps
                       menusList.push({
                           id: menu.id,
                           isHead: menu.title,
-                          name: menu.name,
+                          name: t(`nav.${menu.id}`, menu.name),
                           icon: menu.icon,
                           url: menu.url,
                           selected: selMenus.indexOf(menu.id) > -1,
                       });
 
-                      return { value: menu.id, label: menu.name, icon: menu.icon };
+                      return { value: menu.id, label: t(`nav.${menu.id}`, menu.name), icon: menu.icon };
                   });
 
-            return { label: name, items };
+            return { label: t(`nav.${name}`, name), items };
         });
 
         menusRef.current = menusList;
@@ -107,7 +110,7 @@ export default function MenuOptionsTab({ settings, onSave }: MenuOptionsTabProps
 
         fillMenus(launchAction);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [language]);
 
     const doSaveSettings = (currentMenuAction: number, currentSelectedMenu: string[], currentLaunchPage: string, currentDashboard: string, currentMenus: MenuOption[]) => {
         const setting: any = { action: parseInt(currentMenuAction as any) };
@@ -225,30 +228,30 @@ export default function MenuOptionsTab({ settings, onSave }: MenuOptionsTabProps
         <div className="divide-y divide-(--border-primary)">
             <div className="pb-5">
                 <p className="text-sm text-(--text-secondary) mb-4">
-                    Configure what happens when you click the Jira Assistant icon in your browser
+                    {t('menuOptions.intro')}
                 </p>
 
-                <div className="text-sm font-semibold text-(--text-primary) mb-3">Click Action</div>
+                <div className="text-sm font-semibold text-(--text-primary) mb-3">{t('menuOptions.clickAction')}</div>
                 <div className="space-y-2">
                     <label className="flex items-center gap-3 p-3 rounded-lg border border-(--border-primary) cursor-pointer hover:bg-(--bg-hover) transition-colors">
                         <RadioButton checked={menuAction === 1} onChange={menuOptionSelected.bind(null, menus)} />
                         <div>
-                            <div className="text-sm font-medium text-(--text-primary)">Show menus</div>
-                            <div className="text-xs text-(--text-secondary)">Display a popup with selected menu items</div>
+                            <div className="text-sm font-medium text-(--text-primary)">{t('menuOptions.showMenus')}</div>
+                            <div className="text-xs text-(--text-secondary)">{t('menuOptions.showMenus.description')}</div>
                         </div>
                     </label>
                     <label className="flex items-center gap-3 p-3 rounded-lg border border-(--border-primary) cursor-pointer hover:bg-(--bg-hover) transition-colors">
                         <RadioButton checked={menuAction === 2} onChange={autoLaunchOptionSelected} />
                         <div>
-                            <div className="text-sm font-medium text-(--text-primary)">Auto launch page</div>
-                            <div className="text-xs text-(--text-secondary)">Open a specific page directly</div>
+                            <div className="text-sm font-medium text-(--text-primary)">{t('menuOptions.autoLaunch')}</div>
+                            <div className="text-xs text-(--text-secondary)">{t('menuOptions.autoLaunch.description')}</div>
                         </div>
                     </label>
                     <label className="flex items-center gap-3 p-3 rounded-lg border border-(--border-primary) cursor-pointer hover:bg-(--bg-hover) transition-colors">
                         <RadioButton checked={menuAction === 3} onChange={quickViewOptionSelected} />
                         <div>
-                            <div className="text-sm font-medium text-(--text-primary)">Quick view dashboard</div>
-                            <div className="text-xs text-(--text-secondary)">Show a dashboard as a compact popup</div>
+                            <div className="text-sm font-medium text-(--text-primary)">{t('menuOptions.quickView')}</div>
+                            <div className="text-xs text-(--text-secondary)">{t('menuOptions.quickView.description')}</div>
                         </div>
                     </label>
                 </div>
@@ -256,8 +259,8 @@ export default function MenuOptionsTab({ settings, onSave }: MenuOptionsTabProps
 
             {menuAction === 1 && (
                 <div className="pt-5">
-                    <div className="text-sm font-semibold text-(--text-primary) mb-1">Visible Menus</div>
-                    <p className="text-xs text-(--text-secondary) mb-3">Select which menu items appear in the popup</p>
+                    <div className="text-sm font-semibold text-(--text-primary) mb-1">{t('menuOptions.visibleMenus')}</div>
+                    <p className="text-xs text-(--text-secondary) mb-3">{t('menuOptions.visibleMenus.description')}</p>
                     <ListBox
                         options={menus.map((m) => ({ id: m.id, label: m.name, value: m }))}
                         multiple={true}
@@ -270,28 +273,28 @@ export default function MenuOptionsTab({ settings, onSave }: MenuOptionsTabProps
 
             {menuAction === 2 && (
                 <div className="pt-5">
-                    <div className="text-sm font-semibold text-(--text-primary) mb-1">Launch Page</div>
-                    <p className="text-xs text-(--text-secondary) mb-3">Choose which page opens when clicking the icon</p>
+                    <div className="text-sm font-semibold text-(--text-primary) mb-1">{t('menuOptions.launchPage')}</div>
+                    <p className="text-xs text-(--text-secondary) mb-3">{t('menuOptions.launchPage.description')}</p>
                     <Dropdown
                         options={launchMenus.flatMap((g) => g.items.map((i) => ({ value: i.value, label: i.label })))}
                         value={selectedLaunchPage}
                         onChange={(e) => handleLaunchPageChanged(e.value)}
                         className="w-64"
-                        placeholder="Select a page"
+                        placeholder={t('menuOptions.selectPage')}
                     />
                 </div>
             )}
 
             {menuAction === 3 && (
                 <div className="pt-5">
-                    <div className="text-sm font-semibold text-(--text-primary) mb-1">Dashboard</div>
-                    <p className="text-xs text-(--text-secondary) mb-3">Choose which dashboard is displayed as quick view</p>
+                    <div className="text-sm font-semibold text-(--text-primary) mb-1">{t('menuOptions.dashboard')}</div>
+                    <p className="text-xs text-(--text-secondary) mb-3">{t('menuOptions.dashboard.description')}</p>
                     <Dropdown
                         options={dashboardMenus.map((m) => ({ value: m.value, label: m.label }))}
                         value={selectedDashboard}
                         onChange={(e) => handleDashboardChanged(e.value)}
                         className="w-64"
-                        placeholder="Select a dashboard"
+                        placeholder={t('menuOptions.selectDashboard')}
                     />
                 </div>
             )}
