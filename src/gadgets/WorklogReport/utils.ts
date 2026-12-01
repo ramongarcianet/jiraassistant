@@ -8,8 +8,20 @@ function stringifyComment(comment: any): string {
 
 function getUserName(user: any, includeEmail?: boolean): string {
     if (!user) return '';
-    const name = user.name || user.emailAddress || user.displayName || '';
+    const name = user.name || user.accountId || user.emailAddress || user.displayName || '';
     return includeEmail && user.emailAddress ? user.emailAddress : name;
+}
+
+export function getWorklogUserIdentity(user: any): string {
+    return String(user?.accountId || user?.name || user?.key || user?.emailAddress || user?.displayName || '').trim().toLowerCase();
+}
+
+export function getSelectedUserGroups({ userGroups = [], worklogUserIds }: any): any[] {
+    if (!Array.isArray(worklogUserIds)) return userGroups;
+    const selected = new Set(worklogUserIds.map((id: string) => id.toLowerCase()));
+    return userGroups
+        .map((group: any) => ({ ...group, users: (group.users || []).filter((user: any) => selected.has(getWorklogUserIdentity(user))) }))
+        .filter((group: any) => group.users.length);
 }
 
 export function getFieldsToFetch(state: any, epicNameField?: string, options?: any) {
@@ -145,13 +157,13 @@ export function getProjectKeys({ projects, userListMode }: any, ignoreSettings?:
 }
 
 export function getUniqueUsersFromGroup(state: any, ignoreSettings?: boolean) {
-    const { userGroups, userListMode } = state;
+    const { userListMode } = state;
     if (!ignoreSettings && userListMode !== '2' && userListMode !== '4') {
         return;
     }
 
     const userList: any[] = [];
-    userGroups.forEach((grps: any) => {
+    getSelectedUserGroups(state).forEach((grps: any) => {
         grps.users.forEach((gu: any) => {
             gu.groupName = grps.name;
             userList.push(gu);

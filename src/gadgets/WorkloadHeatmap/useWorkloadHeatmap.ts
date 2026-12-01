@@ -34,6 +34,16 @@ export interface WorkloadHeatmapState {
 }
 
 const pendingSprintKey = 'pending';
+const rangeTimeoutMs = 15000;
+const dataTimeoutMs = 30000;
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
+    let timer: ReturnType<typeof setTimeout>;
+    const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(message)), timeoutMs);
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
 
 function getRangeInputKey({ rangeMode, board, sprintId }: WorkloadHeatmapSettings, offset: number): string {
     return rangeMode === 'sprint' ? `sprint:${board?.id}:${sprintId ?? ''}` : `${rangeMode}:${offset}`;
@@ -97,7 +107,11 @@ export default function useWorkloadHeatmap(settings: WorkloadHeatmapSettings): W
             return;
         }
 
-        loadHeatmapDataset(settingsRef.current, sprintFilterKey ? Number(sprintFilterKey) : null)
+        withTimeout(
+            loadHeatmapDataset(settingsRef.current, sprintFilterKey ? Number(sprintFilterKey) : null),
+            dataTimeoutMs,
+            'Timed out while loading workload heatmap data.',
+        )
             .then((result) => {
                 if (requestId === requestIdRef.current) {
                     setDataset(result);
@@ -128,7 +142,7 @@ export default function useWorkloadHeatmap(settings: WorkloadHeatmapSettings): W
             }
         }
 
-        resolveDateRange(rangeMode, board, sprintId, offset)
+        withTimeout(resolveDateRange(rangeMode, board, sprintId, offset), rangeTimeoutMs, 'Timed out while resolving the workload heatmap date range.')
             .then((result) => {
                 if (!cancelled) {
                     setRangeState(result);

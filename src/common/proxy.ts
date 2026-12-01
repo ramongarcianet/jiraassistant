@@ -34,13 +34,21 @@ const validationTimeoutMs = 20000;
 const extnNoResponseMessage =
     'Jira Assistant extension did not respond. Restart the browser or disable and re-enable the extension, and then try again.';
 
-const chr = typeof chrome !== 'undefined' ? chrome : typeof browser !== 'undefined' ? browser : {};
-
 const extnUnavailableMessage = 'Unable to connect to extension. Ensure if Jira Assistant extension is installed and not disabled!';
 
 // Opera users may have installed the extension either from Opera add-ons or from Chrome web store.
 const operaExtnIdCandidates = [extensionId.opera, extensionId.chrome];
 let operaExtnId: Promise<string> | undefined;
+
+function getRuntime(): any {
+    if (typeof chrome !== 'undefined' && chrome?.runtime) {
+        return chrome.runtime;
+    }
+    if (typeof browser !== 'undefined' && browser?.runtime) {
+        return browser.runtime;
+    }
+    return undefined;
+}
 
 function hasInjection(): boolean {
     return typeof (window as any)._executeJASvc === 'function';
@@ -49,8 +57,13 @@ function hasInjection(): boolean {
 function isExtnReachable(id: string): Promise<boolean> {
     return new Promise((resolve) => {
         try {
-            chr.runtime.sendMessage(id, { svcName: 'SELF', action: 'VERSION' }, (response: unknown) => {
-                resolve(!chr.runtime.lastError && response !== undefined && response !== null);
+            const runtime = getRuntime();
+            if (!runtime) {
+                resolve(false);
+                return;
+            }
+            runtime.sendMessage(id, { svcName: 'SELF', action: 'VERSION' }, (response: unknown) => {
+                resolve(!runtime.lastError && response !== undefined && response !== null);
             });
         } catch {
             resolve(false);
@@ -77,7 +90,8 @@ function getOperaExtnId(): Promise<string> {
 
 export function executeService(svcName: string, action: string, args?: any[], $message?: any): Promise<any> {
     const injected = hasInjection();
-    if (!injected && !chr?.runtime) {
+    const runtime = getRuntime();
+    if (!injected && !runtime) {
         throw new Error(extnUnavailableMessage);
     }
     if (!isAppBuild && !isPluginBuild && args) {
@@ -89,7 +103,7 @@ export function executeService(svcName: string, action: string, args?: any[], $m
                 ? resolve
                 : (response: any) => {
                       if (response === undefined || response === null) {
-                          const lastError = chr.runtime?.lastError?.message;
+                          const lastError = runtime?.lastError?.message;
                           reject(new Error(lastError ? `No response from extension: ${lastError}` : 'No response from extension'));
                           return;
                       }
@@ -100,11 +114,11 @@ export function executeService(svcName: string, action: string, args?: any[], $m
             if (injected) {
                 (window as any)._executeJASvc(extnId, { svcName, action, args }, responder, reject);
             } else if (!isWebBuild && browserInfo.isFirefox) {
-                chr.runtime.sendMessage({ svcName, action, args }, responder);
+                runtime.sendMessage({ svcName, action, args }, responder);
             } else if (browserInfo.isOpera) {
-                getOperaExtnId().then((id) => chr.runtime.sendMessage(id, { svcName, action, args }, responder), reject);
+                getOperaExtnId().then((id) => runtime.sendMessage(id, { svcName, action, args }, responder), reject);
             } else {
-                chr.runtime.sendMessage(extnId, { svcName, action, args }, responder);
+                runtime.sendMessage(extnId, { svcName, action, args }, responder);
             }
         } catch (err) {
             reject(err);
@@ -134,7 +148,7 @@ export async function validateIfWebApp(state: WebAppState): Promise<WebAppState 
         state.extnUnavailable = true;
         state.isExtnValid = false;
 
-        if (!(window as any).chrome && !(window as any).browser && !hasInjection()) {
+        if (!getRuntime() && !hasInjection()) {
             return state;
         }
 

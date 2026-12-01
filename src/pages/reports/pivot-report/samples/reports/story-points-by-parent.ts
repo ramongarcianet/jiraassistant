@@ -11,7 +11,7 @@ const sample: PivotSampleReport = {
     icon: 'fa-sitemap',
     definition: {
         dataSourceType: jqlDataSource,
-        jql: `${projectsJql} AND parent is not EMPTY`,
+        jql: projectsJql,
         fields: [
             field('parent', { enableGrouping: true, format: 'PT_BT_ST' }),
             issueCount(),

@@ -14,7 +14,10 @@ export function validateProjectKey(projectKey?: string): string {
 }
 
 export function getJiraUserId(user: JiraSynkUser): string {
-    return user.accountId || user.name || user.key || user.emailAddress || user.displayName || '';
+    // Jira Server/Data Center expects the legacy username while Jira Cloud
+    // expects the accountId. Prefer name when both are present; callers can
+    // retry the remaining compatible identifiers when a search has no rows.
+    return user.name || user.accountId || user.key || user.emailAddress || user.displayName || '';
 }
 
 function quoted(value: string): string {
@@ -37,24 +40,36 @@ function requireUser(user: JiraSynkUser): string {
     return id;
 }
 
-export function buildDailyJql(filters: JiraSynkFilters, user: JiraSynkUser): string {
+function requireUsers(users: JiraSynkUser | JiraSynkUser[], field: 'assignee' | 'worklogAuthor' = 'worklogAuthor'): string {
+    const identifiers = [...new Set((Array.isArray(users) ? users : [users]).map(requireUser))];
+    if (!identifiers.length) throw new Error('Selecciona al menos un usuario en User Groups.');
+    return `${field} in (${identifiers.map(quoted).join(', ')})`;
+}
+
+export function buildDailyJql(filters: JiraSynkFilters, users: JiraSynkUser | JiraSynkUser[]): string {
     const date = requireDate(filters.startDate, 'La fecha');
-    return `${projectPrefix(filters.projectKey)}worklogAuthor = ${quoted(requireUser(user))} AND worklogDate = ${quoted(date)}`;
+    return `${projectPrefix(filters.projectKey)}${requireUsers(users)} AND worklogDate = ${quoted(date)}`;
 }
 
-export function buildRangeJql(filters: JiraSynkFilters, user: JiraSynkUser): string {
+export function buildRangeJql(filters: JiraSynkFilters, users: JiraSynkUser | JiraSynkUser[]): string {
     const start = requireDate(filters.startDate, 'La fecha inicial');
     const end = requireDate(filters.endDate, 'La fecha final');
-    return `${projectPrefix(filters.projectKey)}worklogAuthor = ${quoted(requireUser(user))} AND worklogDate >= ${quoted(start)} AND worklogDate <= ${quoted(end)}`;
+    return `${projectPrefix(filters.projectKey)}${requireUsers(users)} AND worklogDate >= ${quoted(start)} AND worklogDate <= ${quoted(end)}`;
 }
 
-export function buildCapacityJql(filters: JiraSynkFilters, user: JiraSynkUser): string {
-    const minDate = requireDate(filters.capacityMinCreated || '2025-01-01', 'La fecha mínima');
-    return `${projectPrefix(filters.projectKey)}assignee = ${quoted(requireUser(user))} AND statusCategory != Done AND created >= ${quoted(minDate)} ORDER BY key ASC`;
-}
-
-export function buildVacationJql(filters: JiraSynkFilters, user: JiraSynkUser): string {
+export function buildNonOperationalJql(filters: JiraSynkFilters, users: JiraSynkUser | JiraSynkUser[]): string {
     const start = requireDate(filters.startDate, 'La fecha inicial');
     const end = requireDate(filters.endDate, 'La fecha final');
-    return `${projectPrefix(filters.projectKey)}issuetype = ${quoted('Sub-Absence')} AND worklogAuthor = ${quoted(requireUser(user))} AND worklogDate >= ${quoted(start)} AND worklogDate <= ${quoted(end)} ORDER BY key ASC`;
+    return `${projectPrefix(filters.projectKey)}issuetype = ${quoted('No Operativa')} AND ${requireUsers(users)} AND worklogDate >= ${quoted(start)} AND worklogDate <= ${quoted(end)}`;
+}
+
+export function buildCapacityJql(filters: JiraSynkFilters, users: JiraSynkUser | JiraSynkUser[]): string {
+    const minDate = requireDate(filters.capacityMinCreated, 'La fecha mínima de creación');
+    return `${projectPrefix(filters.projectKey)}${requireUsers(users, 'assignee')} AND statusCategory != Done AND created >= ${quoted(minDate)} ORDER BY key ASC`;
+}
+
+export function buildVacationJql(filters: JiraSynkFilters, users: JiraSynkUser | JiraSynkUser[]): string {
+    const start = requireDate(filters.startDate, 'La fecha inicial');
+    const end = requireDate(filters.endDate, 'La fecha final');
+    return `${projectPrefix(filters.projectKey)}${requireUsers(users)} AND issuetype = ${quoted('Sub-Absence')} AND worklogDate >= ${quoted(start)} AND worklogDate <= ${quoted(end)} ORDER BY key ASC`;
 }

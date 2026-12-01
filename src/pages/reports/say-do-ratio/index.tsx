@@ -1,8 +1,12 @@
 import { useCallback, useState } from 'react';
 
 import { GadgetContainer, useBaseGadget } from '@/gadgets/BaseGadget';
+import { useLanguage } from '@/i18n';
+import { inject } from '@/services';
 
 import { Button } from '@components';
+
+import { getErrorMessage } from '@utils';
 
 import { getSettings, getSprintWiseSayDoRatio } from './helper';
 import ReportData from './ReportData';
@@ -13,11 +17,13 @@ import type { BoardData, ReportSettings } from './types';
 import './SayDoRatioReport.css';
 
 function SayDoRatioReport() {
+    const { t } = useLanguage();
+    const { $message } = inject('MessageService');
     const [progress, setProgress] = useState<number>();
     const [editMode, toggleEdit] = useState(true);
     const [settings, updateSettings] = useState<ReportSettings>(getSettings);
     const [reportData, setReportData] = useState<BoardData[]>([]);
-    const gadgetHook = useBaseGadget({ isGadget: false }, { title: 'Say Do Ratio Report', className: 'say-do-report-gadget' });
+    const gadgetHook = useBaseGadget({ isGadget: false }, { title: t('sayDo.title'), className: 'say-do-report-gadget' });
     const { setIsLoading } = gadgetHook;
 
     const loadReportData = useCallback(async (reportSettings: ReportSettings) => {
@@ -34,11 +40,12 @@ function SayDoRatioReport() {
             setReportData(reportData);
         } catch (err) {
             console.error('Failed to load say-do ratio report data:', err);
+            $message.error(getErrorMessage(err, t('sayDo.error.generate')), t('sayDo.title'));
         } finally {
             setIsLoading(false);
             setProgress(undefined);
         }
-    }, [setIsLoading]);
+    }, [$message, setIsLoading, t]);
 
     const refreshReport = useCallback(() => loadReportData(settings), [loadReportData, settings]);
 
@@ -56,7 +63,7 @@ function SayDoRatioReport() {
             layout="plain"
             leftIcon={<i className="fa fa-edit" />}
             onClick={() => toggleEdit(true)}
-            title="Edit report configuration"
+            title={t('sayDo.editConfiguration')}
             size="sm"
         />
     );

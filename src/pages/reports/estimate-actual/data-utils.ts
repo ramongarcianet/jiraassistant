@@ -15,6 +15,7 @@ interface RefreshParams {
     ticketsList: string;
     estimationField: string;
     storyPointHour: number | null;
+    noMatchingDataLabel: string;
 }
 
 interface RefreshResult {
@@ -136,24 +137,43 @@ export async function fetchEstimateActualData(params: RefreshParams): Promise<Re
     }
 
     if (hasTickets) {
-        flatData
-            .filter((t: FlatWorklogData) => !!ticketOf(t))
-            .groupBy((t: FlatWorklogData) => ticketOf(t)!)
-            .forEach((ticket: { key: string; values: FlatWorklogData[] }) => {
-                const totals = userList.map((u: string) => getUserTotals(ticket.values, u));
-                datasets.push({
-                    label: `${ticket.key} (estimate)`,
-                    data: totals.map((t) => t.estimate || null),
-                    backgroundColor: '',
-                    borderColor: '',
-                });
-                datasets.push({
-                    label: `${ticket.key} (spent)`,
-                    data: totals.map((t) => t.actual || null),
-                    backgroundColor: '',
-                    borderColor: '',
-                });
+        const ticketData = new Map<string, FlatWorklogData[]>();
+        flatData.forEach((row) => {
+            const ticketKey = ticketOf(row);
+            if (!ticketKey) return;
+            ticketData.set(ticketKey, [...(ticketData.get(ticketKey) || []), row]);
+        });
+
+        const ticketKeys = new Set([...custTicketsList, ...ticketData.keys()]);
+        ticketKeys.forEach((ticketKey) => {
+            const totals = userList.map((u: string) => getUserTotals(ticketData.get(ticketKey) || [], u));
+            datasets.push({
+                label: `${ticketKey} (estimate)`,
+                data: totals.map((t) => t.estimate),
+                backgroundColor: '',
+                borderColor: '',
             });
+            datasets.push({
+                label: `${ticketKey} (spent)`,
+                data: totals.map((t) => t.actual),
+                backgroundColor: '',
+                borderColor: '',
+            });
+        });
+    }
+
+    if (!datasets.length && userList.length) {
+        const zeroes = userList.map(() => 0);
+        datasets.push({
+            label: `${params.noMatchingDataLabel} (estimate)`,
+            data: zeroes,
+            ...chartColours[0],
+        });
+        datasets.push({
+            label: `${params.noMatchingDataLabel} (spent)`,
+            data: [...zeroes],
+            ...chartColours[1],
+        });
     }
 
     return {

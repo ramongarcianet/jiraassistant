@@ -7,8 +7,7 @@ export type JiraSynkModule =
     | 'capacity-report'
     | 'vacation-report'
     | 'non-operational-report'
-    | 'teams'
-    | 'export-mail';
+    | 'teams';
 
 export interface JiraSynkUser {
     accountId?: string;
@@ -100,6 +99,7 @@ export interface VacationRow {
     workingDay: boolean;
     jiraStatus: string;
     type: string;
+    absenceTypology: string;
     usable: boolean;
     issueUrl?: string;
 }
@@ -125,4 +125,5 @@ export interface WorklogDeleteMatch extends WorklogDraftRow {
 export interface CustomFieldDiscovery {
     requestFieldId?: string;
     expectedDateFieldId?: string;
+    absenceTypologyFieldId?: string;
 }

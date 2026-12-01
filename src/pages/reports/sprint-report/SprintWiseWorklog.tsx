@@ -1,5 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 
+import { useLanguage } from '@/i18n';
+
 import { Checkbox, ScrollableTable, TBody, THead } from '@components';
 
 import { distinct, getUserName, groupBy, parseISOString, union } from '@utils';
@@ -8,7 +10,7 @@ import type { IssueFields } from '@types';
 
 import { convertSecs } from '../../../services/utils-service';
 
-import { getCommonEstimateUnit, roundEstimate } from './estimate-unit';
+import { getCommonEstimateUnit, getLocalizedEstimateUnit, roundEstimate } from './estimate-unit';
 
 interface WorklogDateRange {
     start: number;
@@ -32,6 +34,7 @@ interface SprintWiseWorklogProps {
 }
 
 function SprintWiseWorklog({ groups, ticketDetails, sprintDetails }: SprintWiseWorklogProps) {
+    const { t } = useLanguage();
     const [showSubtask, setShowSubtask] = useState(false);
     const [showIncomplete, setShowIncomplete] = useState(false);
     const [excludeNonSprintHrs, setExcludeNonSprintHrs] = useState(false);
@@ -262,6 +265,7 @@ function SprintWiseWorklog({ groups, ticketDetails, sprintDetails }: SprintWiseW
     );
 
     const commonUnit = sprintDetails ? getCommonEstimateUnit(sprintDetails) : undefined;
+    const boardEstimateHeader = commonUnit ? getLocalizedEstimateUnit(commonUnit, t).shortLabel : t('sprint.worklog.boardEstimate');
 
     const toggleUserSelection = useCallback(
         (user: any, chk: boolean) => {
@@ -275,16 +279,16 @@ function SprintWiseWorklog({ groups, ticketDetails, sprintDetails }: SprintWiseW
     return (
         <>
             <div className="flex flex-wrap items-center gap-4 p-4 bg-(--bg-secondary)/30 border-b border-(--border-color)">
-                <Checkbox checked={showSubtask} onChange={(e) => setShowSubtask(e.value)} label="Show subtask breakup" />
-                <Checkbox checked={showIncomplete} onChange={(e) => setShowIncomplete(e.value)} label="Include in-complete stories" />
+                <Checkbox checked={showSubtask} onChange={(e) => setShowSubtask(e.value)} label={t('sprint.worklog.showSubtasks')} />
+                <Checkbox checked={showIncomplete} onChange={(e) => setShowIncomplete(e.value)} label={t('sprint.worklog.includeIncomplete')} />
                 <Checkbox
                     checked={excludeNonSprintHrs}
                     onChange={(e) => setExcludeNonSprintHrs(e.value)}
-                    label="Exclude hours logged out of sprint"
+                    label={t('sprint.worklog.excludeOutside')}
                 />
             </div>
 
-            <ScrollableTable dataset={reportData} className="text-xs" exportSheetName="Worklog details">
+            <ScrollableTable dataset={reportData} className="text-xs" exportSheetName={t('sprint.tab.worklogs')}>
                 <THead>
                     <tr>
                         <th
@@ -292,31 +296,31 @@ function SprintWiseWorklog({ groups, ticketDetails, sprintDetails }: SprintWiseW
                             colSpan={2}
                             className="px-3 py-2 text-left font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 min-w-[120px]"
                         >
-                            Ticket number
+                            {t('sprint.worklog.ticketNumber')}
                         </th>
                         <th
                             rowSpan={3}
                             className="px-3 py-2 text-left font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 min-w-[300px]"
                         >
-                            Summary
+                            {t('sprint.worklog.summary')}
                         </th>
                         <th
                             rowSpan={3}
                             className="px-3 py-2 text-center font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 min-w-[90px]"
                         >
-                            Sprint status
+                            {t('sprint.worklog.sprintStatus')}
                         </th>
                         <th
                             rowSpan={3}
                             className="px-3 py-2 text-center font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 min-w-[60px]"
                         >
-                            {commonUnit?.shortLabel ?? 'Board estimate'}
+                            {boardEstimateHeader}
                         </th>
                         <th
                             rowSpan={3}
                             className="px-3 py-2 text-center font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 min-w-[60px]"
                         >
-                            Estimate
+                            {t('sprint.worklog.estimate')}
                         </th>
                         {localGroups.map((grp, g) => (
                             <th
@@ -331,7 +335,7 @@ function SprintWiseWorklog({ groups, ticketDetails, sprintDetails }: SprintWiseW
                             rowSpan={3}
                             className="px-3 py-2 text-center font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 min-w-[70px]"
                         >
-                            Grand total
+                            {t('sprint.worklog.grandTotal')}
                         </th>
                     </tr>
                     <tr>
@@ -349,7 +353,7 @@ function SprintWiseWorklog({ groups, ticketDetails, sprintDetails }: SprintWiseW
                                     rowSpan={2}
                                     className="px-2 py-1 text-center font-medium border-b border-(--border-color) bg-(--bg-secondary) w-[70px] text-secondary"
                                 >
-                                    Group total
+                                    {t('sprint.worklog.groupTotal')}
                                 </th>
                             </Fragment>
                         ))}
@@ -523,12 +527,16 @@ interface SprintWorklogDetailsProps {
 }
 
 function SprintWorklogDetails({ groups, sprint, showUnit, showIncomplete, showSubtask }: SprintWorklogDetailsProps) {
+    const { t } = useLanguage();
+
     return (
         <>
             <tr className="bg-(--bg-secondary)/50 border-b border-(--border-color) font-semibold" data-row-type="sprint">
                 <td colSpan={4} className="px-3 py-2">
                     {sprint.sprintName}
-                    {showUnit && <span className="ml-1 font-normal text-secondary">({sprint.estimateUnit.label})</span>}
+                    {showUnit && (
+                        <span className="ml-1 font-normal text-secondary">({getLocalizedEstimateUnit(sprint.estimateUnit, t).label})</span>
+                    )}
                 </td>
                 <td className="px-2 py-2 text-center">{roundEstimate(sprint.completedSP + (showIncomplete ? sprint.incompleteSP : 0))}</td>
                 <td className="px-2 py-2 text-center">{convertSecs(sprint.estimate)}</td>
@@ -599,6 +607,8 @@ interface IssueListProps {
 }
 
 function IssueList({ groups, issues, showIncomplete, showSubtask }: IssueListProps) {
+    const { t } = useLanguage();
+
     return (
         <>
             {issues.map((issue, isu) => {
@@ -615,7 +625,7 @@ function IssueList({ groups, issues, showIncomplete, showSubtask }: IssueListPro
                                 <span
                                     className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-medium ${issue.completed ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}
                                 >
-                                    {issue.completed ? 'Completed' : 'Incomplete'}
+                                    {issue.completed ? t('sprint.worklog.completed') : t('sprint.worklog.incomplete')}
                                 </span>
                             </td>
                             <td className="px-2 py-1 text-center">{issue.storyPoint}</td>

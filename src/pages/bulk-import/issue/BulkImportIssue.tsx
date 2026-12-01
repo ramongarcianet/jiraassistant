@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 
 import { Dialog } from '@/dialogs/CommonDialog';
+import { useLanguage } from '@/i18n';
 
 import { inject } from '@services';
 
@@ -12,13 +13,13 @@ import { Button, Dropdown, type ComponentEvent } from '@components';
 import ImportGrid from './components/ImportGrid';
 import ImportSummaryBar from './components/ImportSummaryBar';
 import JqlLoaderDialog from './components/JqlLoaderDialog';
-import { downloadTemplate } from './csv';
 import ImportInstructions from './ImportInstructions';
 import { getAddableFields, getDefaultColumns } from './row-builder';
 import { calculateStats } from './stats';
 import { useIssueImportStore } from './store';
 import type { ImportStats } from './types';
 import useBulkImport from './useBulkImport';
+import { downloadTemplate } from './xlsx';
 
 /**
  Scenarios to handle
@@ -47,27 +48,29 @@ import useBulkImport from './useBulkImport';
 const defaultFields = new Set(getDefaultColumns().map((c) => c.field));
 const msgConfirmClear = 'All the rows loaded and the changes made in the grid will be removed. Do you want to continue?';
 
-function getImportResultMessage(imported: number, failed: number): string {
+function getImportResultMessage(imported: number, failed: number, t: (key: string, fallback?: string) => string): string {
     return failed
-        ? `${imported} row(s) imported and ${failed} row(s) failed. Hover over the status of failed rows to see the reason. Correct the highlighted cells or select the failed rows to import them again.`
-        : `${imported} row(s) imported successfully`;
+        ? t('issueImport.result.failure')
+              .replace('{imported}', String(imported))
+              .replace('{failed}', String(failed))
+        : t('issueImport.result.success').replace('{count}', String(imported));
 }
 
-function getConfirmMessage(stats: ImportStats): React.ReactNode {
+function getConfirmMessage(stats: ImportStats, t: (key: string, fallback?: string) => string): React.ReactNode {
     const parts = [
-        stats.toCreate && `create ${stats.toCreate}`,
-        stats.toUpdate && `update ${stats.toUpdate}`,
-        stats.toClone && `clone ${stats.toClone}`,
-        stats.toDelete && `delete ${stats.toDelete}`,
+        stats.toCreate && t('issueImport.confirm.create').replace('{count}', String(stats.toCreate)),
+        stats.toUpdate && t('issueImport.confirm.update').replace('{count}', String(stats.toUpdate)),
+        stats.toClone && t('issueImport.confirm.clone').replace('{count}', String(stats.toClone)),
+        stats.toDelete && t('issueImport.confirm.delete').replace('{count}', String(stats.toDelete)),
     ].filter(Boolean);
 
     return (
         <div className="flex flex-col gap-2 text-sm">
-            <p>This will {parts.join(', ')} issue(s) in Jira. Changes made in Jira cannot be undone from here.</p>
+            <p>{t('issueImport.confirm.body').replace('{actions}', parts.join(', '))}</p>
             {stats.toDelete > 0 && (
                 <p className="text-red-600 dark:text-red-400 font-medium">
                     <i className="fa fa-exclamation-triangle mr-1" />
-                    {stats.toDelete} issue(s) and their sub-tasks will be permanently deleted.
+                    {t('issueImport.confirm.deleteWarning').replace('{count}', String(stats.toDelete))}
                 </p>
             )}
         </div>
@@ -75,6 +78,7 @@ function getConfirmMessage(stats: ImportStats): React.ReactNode {
 }
 
 function BulkImportIssue() {
+    const { t } = useLanguage();
     const { columns, rows, phase, progress, source, notices } = useIssueImportStore(
         useShallow((s) => ({
             columns: s.columns,
@@ -87,6 +91,7 @@ function BulkImportIssue() {
     );
     const {
         fieldDefinitions,
+        loadFieldDefinitions,
         loadFile,
         loadFromJql,
         addColumn,
@@ -104,8 +109,9 @@ function BulkImportIssue() {
         getTicketUrl,
     } = useBulkImport();
     const { $message } = useMemo(() => inject('MessageService'), []);
-    const [showHelp, setShowHelp] = useState(!rows.length);
+    const [showHelp, setShowHelp] = useState(false);
     const [showJqlLoader, setShowJqlLoader] = useState(false);
+    const [fileError, setFileError] = useState('');
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const stats = useMemo(() => calculateStats(rows), [rows]);
@@ -134,8 +140,10 @@ function BulkImportIssue() {
             const file = e.target.files?.[0];
             e.target.value = '';
             if (file) {
+                setFileError('');
                 setShowHelp(false);
-                await loadFile(file);
+                const error = await loadFile(file);
+                setFileError(error || '');
             }
         },
         [loadFile],
@@ -158,24 +166,29 @@ function BulkImportIssue() {
         [loadFromJql],
     );
 
+    const openJqlLoader = useCallback(() => {
+        setShowJqlLoader(true);
+        void loadFieldDefinitions();
+    }, [loadFieldDefinitions]);
+
     const handleImport = useCallback(() => {
-        Dialog.yesNo(getConfirmMessage(stats), 'Confirm import').then(async () => {
+        Dialog.yesNo(getConfirmMessage(stats, t), t('issueImport.confirm.title')).then(async () => {
             const { imported, failed } = await importSelected();
-            const message = getImportResultMessage(imported, failed);
+            const message = getImportResultMessage(imported, failed, t);
             if (failed) {
                 $message.warning(message);
             } else {
                 $message.success(message);
             }
         });
-    }, [stats, importSelected, $message]);
+    }, [stats, importSelected, $message, t]);
 
     const handleClear = useCallback(() => {
-        Dialog.yesNo(msgConfirmClear, 'Clear all rows').then(() => {
+        Dialog.yesNo(msgConfirmClear, t('issueImport.confirm.clearTitle')).then(() => {
             clear();
             setShowHelp(true);
         });
-    }, [clear]);
+    }, [clear, t]);
 
     return (
         <div className="flex flex-col gap-4 p-4 sm:p-6 min-h-full bg-(--bg-secondary)">
@@ -186,7 +199,7 @@ function BulkImportIssue() {
                         Bulk Import Issues
                     </h1>
                     <p className="text-sm text-(--text-secondary)">
-                        Create, update, clone or delete many Jira issues at once using a CSV file or a JQL query
+                        Create, update, clone or delete many Jira issues at once using an XLSX file or a JQL query
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -206,19 +219,25 @@ function BulkImportIssue() {
                         variant="secondary"
                         leftIcon={<i className="fa fa-search" />}
                         label="Load by JQL"
-                        onClick={() => setShowJqlLoader(true)}
+                        onClick={openJqlLoader}
                         disabled={isBusy}
                     />
                     <Button
                         variant="primary"
                         leftIcon={<i className="fa fa-upload" />}
-                        label="Upload CSV"
+                        label="Upload XLSX"
                         onClick={chooseFile}
                         disabled={isBusy}
                     />
-                    <input ref={fileInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={handleFileChange} />
+                    <input ref={fileInputRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={handleFileChange} />
                 </div>
             </div>
+
+            {!!fileError && (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">
+                    <i className="fa fa-exclamation-circle mr-2" /> {fileError}
+                </div>
+            )}
 
             {showHelp && <ImportInstructions />}
 
@@ -267,7 +286,9 @@ function BulkImportIssue() {
                                     size="sm"
                                     variant="warning"
                                     leftIcon={<i className="fa fa-spinner fa-spin" />}
-                                    label={`Importing ${progress.current}/${progress.total} (click to stop)`}
+                                    label={t('issueImport.importProgress')
+                                        .replace('{current}', String(progress.current))
+                                        .replace('{total}', String(progress.total))}
                                     onClick={cancelImport}
                                 />
                             ) : (
@@ -275,7 +296,7 @@ function BulkImportIssue() {
                                     size="sm"
                                     variant="primary"
                                     leftIcon={<i className="fa fa-cloud-upload" />}
-                                    label={`Import ${stats.selected || ''} Selected`}
+                                    label={t('issueImport.importSelected').replace('{count}', String(stats.selected || ''))}
                                     onClick={handleImport}
                                     disabled={isBusy || isValidating || !stats.selected}
                                 />
@@ -342,7 +363,7 @@ function BulkImportIssue() {
                     <i className="fa fa-cloud-upload text-4xl text-(--text-tertiary)" />
                     <h2 className="text-lg font-semibold text-(--text-primary)">No issues loaded</h2>
                     <p className="text-sm text-(--text-secondary) max-w-xl">
-                        Upload a CSV file to create or update issues, or load existing issues using JQL to change them in bulk. Download the
+                        Upload an XLSX file to create or update issues, or load existing issues using JQL to change them in bulk. Download the
                         template to see examples of all the supported scenarios.
                     </p>
                     <div className="flex flex-wrap justify-center gap-2">
@@ -356,19 +377,21 @@ function BulkImportIssue() {
                             variant="secondary"
                             leftIcon={<i className="fa fa-search" />}
                             label="Load by JQL"
-                            onClick={() => setShowJqlLoader(true)}
+                            onClick={openJqlLoader}
                         />
-                        <Button variant="primary" leftIcon={<i className="fa fa-upload" />} label="Upload CSV" onClick={chooseFile} />
+                        <Button variant="primary" leftIcon={<i className="fa fa-upload" />} label="Upload XLSX" onClick={chooseFile} />
                     </div>
                 </div>
             )}
 
-            <JqlLoaderDialog
-                isOpen={showJqlLoader}
-                fieldDefinitions={fieldDefinitions}
-                onClose={() => setShowJqlLoader(false)}
-                onLoad={handleLoadFromJql}
-            />
+            {showJqlLoader && (
+                <JqlLoaderDialog
+                    isOpen
+                    fieldDefinitions={fieldDefinitions}
+                    onClose={() => setShowJqlLoader(false)}
+                    onLoad={handleLoadFromJql}
+                />
+            )}
         </div>
     );
 }

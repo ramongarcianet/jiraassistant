@@ -48,12 +48,12 @@ function WorklogPageHeader({ isLoading, dateOrder, onDateOrderChange, onDownload
                 />
                 <Button
                     variant="primary"
-                    leftIcon={<i className="fa fa-upload" />}
-                    label={t('worklogImport.uploadCsv')}
+                    leftIcon={<i className={isLoading ? 'fa fa-spinner fa-spin' : 'fa fa-upload'} />}
+                    label={isLoading ? 'Reading XLSX...' : t('worklogImport.uploadXlsx')}
                     onClick={onUploadClick}
                     disabled={isLoading}
                 />
-                <input {...fileSelectorProps} type="file" className="hidden" accept=".csv,text/csv" />
+                <input {...fileSelectorProps} type="file" className="hidden" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
             </div>
         </div>
     );

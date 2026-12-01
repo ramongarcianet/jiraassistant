@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 import { Column, ScrollableTable, TBody, THead } from '@/components/shared';
 import { IssueDisplay, ItemDisplay, TimeSpentDisplay, UserDisplay } from '@/display-controls';
+import { useLanguage } from '@/i18n';
 import { inject } from '@/services';
 
 import type { SprintData, SprintIssue } from './types';
@@ -16,10 +18,17 @@ interface SprintInfoProps {
 }
 
 interface IssueGroup {
-    title: string;
+    titleKey: string;
     showCycleTime: boolean;
     issues: SprintIssue[];
 }
+
+const issueGroupTitleKeys: Record<string, string> = {
+    '1': 'sayDo.sprint.completedIssues',
+    '2': 'sayDo.sprint.notCompleted',
+    '3': 'sayDo.sprint.completedOutside',
+    '4': 'sayDo.sprint.removed',
+};
 
 function groupIssues(issues: SprintIssue[]): IssueGroup[] {
     const groups: { [key: string]: SprintIssue[] } = {};
@@ -27,13 +36,13 @@ function groupIssues(issues: SprintIssue[]): IssueGroup[] {
     issues.forEach((issue) => {
         let key: string;
         if (issue.completed) {
-            key = '1Completed issues';
+            key = '1';
         } else if (issue.completedOutside) {
-            key = '3Completed outside sprint';
+            key = '3';
         } else if (issue.removedFromSprint) {
-            key = '4Removed from sprint';
+            key = '4';
         } else {
-            key = '2Issues not completed';
+            key = '2';
         }
 
         if (!groups[key]) {
@@ -45,13 +54,14 @@ function groupIssues(issues: SprintIssue[]): IssueGroup[] {
     return Object.keys(groups)
         .sort()
         .map((key) => ({
-            title: `${key.substring(1)} (${groups[key].length})`,
-            showCycleTime: key.startsWith('1'),
+            titleKey: issueGroupTitleKeys[key],
+            showCycleTime: key === '1',
             issues: groups[key],
         }));
 }
 
 function SprintInfo({ sprint, onClose }: SprintInfoProps) {
+    const { t, language } = useLanguage();
     const initialGroups = useMemo(() => groupIssues(sprint.issues), [sprint]);
     const [detailed, setDetailed] = useState<{ sprint: SprintData; groups: IssueGroup[] } | null>(null);
     const groupedIssues = detailed?.sprint === sprint ? detailed.groups : initialGroups;
@@ -94,14 +104,16 @@ function SprintInfo({ sprint, onClose }: SprintInfoProps) {
             <div className="p-5 bg-[#f9f9f9] dark:bg-gray-900">
             <div className="flex flex-wrap gap-4 mb-5">
                 <div className="flex items-center bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded px-3 py-2">
-                    <strong className="mr-2">Active during:</strong>
+                    <strong className="mr-2">{t('sayDo.sprint.activeDuring')}</strong>
                     <span>
-                        {format(new Date(sprint.startDate), dateFormat)} to {format(new Date(sprint.completeDate), dateFormat)}
+                        {format(new Date(sprint.startDate), dateFormat, { locale: language === 'es' ? es : undefined })} {' '}
+                        {language === 'es' ? 'a' : 'to'}{' '}
+                        {format(new Date(sprint.completeDate), dateFormat, { locale: language === 'es' ? es : undefined })}
                     </span>
                 </div>
                 {!!sprint.velocity && (
                     <div className="flex items-center bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded px-3 py-2">
-                        <strong className="mr-2">Average Velocity:</strong>
+                        <strong className="mr-2">{t('sayDo.sprint.averageVelocity')}</strong>
                         <span>
                             {sprint.velocity} ({parseFloat(sprint.velocityGrowth?.toFixed(2) || '0')}%)
                         </span>
@@ -109,22 +121,24 @@ function SprintInfo({ sprint, onClose }: SprintInfoProps) {
                 )}
                 {!!sprint.sayDoRatio && (
                     <div className="flex items-center bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded px-3 py-2">
-                        <strong className="mr-2">Say Do Ratio:</strong>
+                        <strong className="mr-2">{t('sayDo.sprint.ratio')}</strong>
                         <span>{sprint.sayDoRatio}%</span>
                     </div>
                 )}
                 {!!sprint.averageCycleTime && (
                     <div className="flex items-center bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded px-3 py-2">
-                        <strong className="mr-2">Cycle Time:</strong>
+                        <strong className="mr-2">{t('sayDo.sprint.cycleTime')}</strong>
                         <TimeSpentDisplay tag="span" value={sprint.averageCycleTime} days inputType="days" />
-                        <span className="ml-1">({sprint.cycleTimesIssuesCount} issues)</span>
+                        <span className="ml-1">({sprint.cycleTimesIssuesCount} {t('sayDo.sprint.issueCount')})</span>
                     </div>
                 )}
             </div>
 
             {groupedIssues.map((group) => (
-                <div key={group.title} className="mb-5">
-                    <h3 className="bg-gray-200 dark:bg-gray-800 px-3 py-2 rounded text-lg font-semibold mb-2">{group.title}</h3>
+                <div key={group.titleKey} className="mb-5">
+                    <h3 className="bg-gray-200 dark:bg-gray-800 px-3 py-2 rounded text-lg font-semibold mb-2">
+                        {t(group.titleKey)} ({group.issues.length})
+                    </h3>
                     <ScrollableTable
                         dataset={group.issues}
                         className="issues-table"
@@ -133,17 +147,17 @@ function SprintInfo({ sprint, onClose }: SprintInfoProps) {
                     >
                         <THead>
                             <tr>
-                                <Column style={{ width: '100px' }}>Key</Column>
-                                <Column style={{ maxWidth: '450px' }}>Summary</Column>
-                                <Column style={{ width: '150px' }}>Priority</Column>
-                                <Column style={{ width: '200px' }}>Assignee</Column>
+                                <Column style={{ width: '100px' }}>{t('sayDo.sprint.key')}</Column>
+                                <Column style={{ maxWidth: '450px' }}>{t('sayDo.sprint.summary')}</Column>
+                                <Column style={{ width: '150px' }}>{t('sayDo.sprint.priority')}</Column>
+                                <Column style={{ width: '200px' }}>{t('sayDo.sprint.assignee')}</Column>
                                 {group.showCycleTime && (
                                     <Column className="text-center" style={{ width: '70px', minWidth: '50px' }}>
-                                        Cycle Time
+                                        {t('sayDo.sprint.cycleTime')}
                                     </Column>
                                 )}
                                 <Column className="text-center" style={{ width: '70px', minWidth: '50px' }}>
-                                    Story Points
+                                    {t('sayDo.sprint.storyPoints')}
                                 </Column>
                             </tr>
                         </THead>

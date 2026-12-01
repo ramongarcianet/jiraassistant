@@ -1,4 +1,4 @@
-import type { CapacityDetail, CapacityRow, CustomFieldDiscovery, JiraSynkEstimate, JiraSynkReportRow, JiraSynkUser } from './types';
+import type { CapacityDetail, CapacityRow, CustomFieldDiscovery, JiraSynkEstimate, JiraSynkReportRow, JiraSynkUser, VacationRow } from './types';
 
 export function normalizeText(value: unknown): string {
     return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -98,16 +98,31 @@ export function buildCapacityRow(user: string, userId: string, details: Capacity
 
 const requestFieldNames = ['ID Petición cliente', 'Customer Request ID', 'Client Request ID', 'ID Customer Request', 'ID Client Request'];
 const expectedDateFieldNames = ['Fecha prevista de entrega', 'Expected delivery date', 'Planned delivery date', 'Target delivery date', 'Estimated delivery date', 'Forecast delivery date'];
+const absenceTypologyFieldNames = ['Tipología de Ausencia', 'Absence Typology', 'Absence Type'];
 
 export function discoverCustomFields(fields: Array<{ id?: string; key?: string; name?: string }>): CustomFieldDiscovery {
     const find = (names: string[]) => fields.find((field) => names.some((name) => normalizeText(field.name) === normalizeText(name)))?.id;
-    return { requestFieldId: find(requestFieldNames), expectedDateFieldId: find(expectedDateFieldNames) };
+    return {
+        requestFieldId: find(requestFieldNames),
+        expectedDateFieldId: find(expectedDateFieldNames),
+        absenceTypologyFieldId: find(absenceTypologyFieldNames),
+    };
+}
+
+export function filterVacationRows(
+    rows: VacationRow[],
+    filters: { typology: string; month: string; userId: string },
+): VacationRow[] {
+    return rows.filter((row) =>
+        (!filters.typology || row.absenceTypology.split(',').some((value) => normalizeText(value) === normalizeText(filters.typology)))
+        && (!filters.month || row.month === filters.month)
+        && (!filters.userId || row.userId === filters.userId),
+    );
 }
 
 export function groupRangeRows(rows: JiraSynkReportRow[], includeNonOperational: boolean): JiraSynkReportRow[] {
-    const filtered = rows.filter((row) => isNonOperational(row.issueType, '') === includeNonOperational);
     const groups = new Map<string, JiraSynkReportRow>();
-    for (const row of filtered) {
+    for (const row of rows) {
         const key = [row.parentKey || row.issueKey, row.userId, row.component, includeNonOperational ? row.issueType : ''].join('|');
         const current = groups.get(key);
         if (!current) groups.set(key, { ...row });

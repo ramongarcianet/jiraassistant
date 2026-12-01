@@ -21,47 +21,42 @@ function ReportInfo() {
                     <ul className="space-y-2 text-sm text-secondary">
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
-                            <span>The Say-Do Ratio report summarizes achievements within each sprint and tracks progress over time.</span>
+                            <span>{t('sayDo.info.description')}</span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                Click the <i className="fa fa-edit mx-1" /> icon in the top-right corner to open the report configuration
-                                panel.
+                                {t('sayDo.info.configure')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                <strong>Select Sprint Boards:</strong> Choose one or more boards for which you want to view the report.
+                                <strong>{t('sayDo.info.selectBoards')}</strong> {t('sayDo.info.selectBoardsHelp')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                <strong>Number of Sprints to Display:</strong> Specify how many completed sprints to include. The minimum
-                                allowed is <strong>3</strong>.
+                                <strong>{t('sayDo.info.sprintCount')}</strong> {t('sayDo.info.sprintCountHelp')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                <strong>Sprints for Velocity:</strong> Set the number of sprints used for velocity calculations (min{' '}
-                                <strong>3</strong>, max <strong>9</strong>).
+                                <strong>{t('sayDo.info.velocitySprints')}</strong> {t('sayDo.info.velocitySprintsHelp')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                <strong>Include Non-Working Days:</strong> Toggle whether non-working days (from General settings) are
-                                included in cycle time calculations.
+                                <strong>{t('sayDo.info.nonWorkingDays')}</strong> {t('sayDo.info.nonWorkingDaysHelp')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                Once configured, click <strong>Generate Report</strong>. Expect potential delays depending on the number of
-                                boards and sprints selected.
+                                {t('sayDo.info.generate')}
                             </span>
                         </li>
                     </ul>
@@ -76,7 +71,7 @@ function ReportInfo() {
                     list-none [&::-webkit-details-marker]:hidden"
                 >
                     <i className="fa fa-table" />
-                    <span>Report Structure</span>
+                    <span>{t('sayDo.info.structure')}</span>
                     <i className="fa fa-chevron-right text-xs ml-auto transition-transform group-open:rotate-90" />
                 </summary>
                 <div className="px-5 py-4 bg-emerald-50/50 dark:bg-emerald-950/20 border-t border-emerald-200 dark:border-emerald-800">
@@ -84,45 +79,43 @@ function ReportInfo() {
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-emerald-400 shrink-0" />
                             <span>
-                                The report displays a comprehensive table summarizing all boards and sprints, along with individual charts
-                                per board.
+                                {t('sayDo.info.structureSummary')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-emerald-400 shrink-0" />
                             <span>
-                                <strong>Board Name:</strong> The name of the selected Agile board.
+                                <strong>{t('sayDo.table.boardName')}:</strong> {t('sayDo.info.boardName')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-emerald-400 shrink-0" />
                             <span>
-                                <strong>Velocity:</strong> Expected velocity for the upcoming sprint based on completed story points.
+                                <strong>{t('sayDo.info.velocityLabel')}</strong> {t('sayDo.info.velocity')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-emerald-400 shrink-0" />
                             <span>
-                                <strong>Say-Do Ratio:</strong> The average Say-Do Ratio across all sprints included in the report.
+                                <strong>{t('sayDo.info.ratioLabel')}</strong> {t('sayDo.info.ratio')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-emerald-400 shrink-0" />
                             <span>
-                                <strong>Cycle Time:</strong> Average cycle time calculated based on the configured settings.
+                                <strong>{t('sayDo.info.cycleTimeLabel')}</strong> {t('sayDo.info.cycleTime')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-emerald-400 shrink-0" />
                             <span>
-                                <strong>Sprints:</strong> Each sprint is shown as a separate column displaying the average Say-Do Ratio for
-                                that sprint.
+                                <strong>{t('sayDo.info.sprintsLabel')}</strong> {t('sayDo.info.sprints')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-emerald-400 shrink-0" />
                             <span>
-                                Export is supported in <strong>Excel</strong>, <strong>PDF</strong>, and <strong>CSV</strong> formats.
+                                {t('sayDo.info.export')}
                             </span>
                         </li>
                     </ul>
@@ -134,15 +127,10 @@ function ReportInfo() {
                     <i className="fa fa-exclamation-triangle mt-0.5 shrink-0" />
                     <div className="space-y-2">
                         <p>
-                            Accurate Say-Do Ratio calculation can be challenging if stories are removed during a sprint, as Jira does not
-                            provide an API to retrieve the original sprint scope.{' '}
-                            {!isPluginBuild &&
-                                'A workaround using internal Jira APIs is implemented, but it is not available when using OAuth authentication.'}
-                            {isPluginBuild &&
-                                'A workaround is applied for upcoming sprints, but results for in-progress sprints may not be fully accurate.'}
+                        {t('sayDo.info.warning')} {isPluginBuild ? t('sayDo.info.pluginWorkaround') : t('sayDo.info.oauthWorkaround')}
                         </p>
                         {!isPluginBuild && (
-                            <p>Using the report with OAuth authentication has limited functionality due to the above constraints.</p>
+                        <p>{t('sayDo.info.oauthLimitation')}</p>
                         )}
                     </div>
                 </div>

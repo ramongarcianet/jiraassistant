@@ -219,7 +219,7 @@ function processSprintIssues(
     const isIssueCreatedAfterSprintStart = startDate.isBefore(issueCreated);
     issue.addedToSprint =
         isIssueCreatedAfterSprintStart ||
-        (firstSprintLog && !firstSprintLog.from.split(',').some((sid: any) => parseInt(sid) === sprint.id));
+        (firstSprintLog && !(firstSprintLog.from || '').split(',').some((sid: any) => parseInt(sid) === sprint.id));
 
     if (issue.addedToSprint) {
         issue.addedToSprintDate = moment(isIssueCreatedAfterSprintStart && !firstSprintLog?.created ? issueCreated : firstSprintLog.created)

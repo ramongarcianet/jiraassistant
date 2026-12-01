@@ -2,6 +2,8 @@ import { ReactNode } from 'react';
 
 import classNames from 'classnames';
 
+import { useLanguage } from '@/i18n';
+
 import { Button } from '@components';
 
 interface SidebarProps {
@@ -13,6 +15,8 @@ interface SidebarProps {
 }
 
 function Sidebar({ title, show, onHide, children, contentClassName }: SidebarProps) {
+    const { t } = useLanguage();
+
     return (
         <div className={classNames('say-do-sidebar-container', show ? 'open' : 'closed')}>
             <div className="say-do-sidebar-block">
@@ -22,7 +26,7 @@ function Sidebar({ title, show, onHide, children, contentClassName }: SidebarPro
                         layout="plain"
                         leftIcon={<i className="fa fa-times" />}
                         onClick={onHide}
-                        title="Close"
+                        title={t('common.close')}
                         className="text-white! hover:opacity-80!"
                     />
                 </div>

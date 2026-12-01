@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+
+import { useLanguage } from '@/i18n';
 
 import { inject } from '@services';
 
@@ -6,7 +8,6 @@ import { runOnQueue } from '@utils/array-utils';
 
 import type { JiraFieldDefinition, JiraFieldMeta } from '@types';
 
-import { exportRows, parseCsvFile } from './csv';
 import { createHeaderResolver, epicLinkCustomType, getKindFromSchema } from './field-kinds';
 import { importRow, type ImportEnv } from './importer';
 import { createJiraLookup } from './jira-lookup';
@@ -23,11 +24,13 @@ import { useIssueImportStore } from './store';
 import type { ImportColumn, ImportRow } from './types';
 import { applyCrossRowChecks, canImportRow, validateRow, validateRows } from './validator';
 import { getDateFormats } from './value-resolver';
+import { exportRows, parseXlsxFile } from './xlsx';
 
 const importConcurrency = 4;
 const maxIssuesFromJql = 1000;
 const msgFieldsLoadFailed = 'Unable to load the list of fields from Jira. Custom fields will not be recognized.';
-const msgOnlyCsv = 'Only CSV files are supported. Save your spreadsheet as CSV (Comma delimited) and try again.';
+const fieldsLoadTimeoutMs = 15000;
+const msgOnlyXlsx = 'Only XLSX files are supported. Select an Excel workbook and try again.';
 const msgFileReadFailed = 'Unable to read the file';
 const msgNoIssuesForJql = 'No issues found for the query';
 const msgValidationFailed = 'Unexpected error while validating. Check console for details.';
@@ -46,12 +49,13 @@ export interface ImportSummary {
 }
 
 export default function useBulkImport() {
+    const { t } = useLanguage();
     const { $jira, $message, $session, $userutils } = useMemo(
         () => inject('JiraService', 'MessageService', 'SessionService', 'UserUtilsService'),
         [],
     );
     const [fieldDefinitions, setFieldDefinitions] = useState<JiraFieldDefinition[]>([]);
-    const fieldsRequestRef = useRef<Promise<JiraFieldDefinition[]>>(Promise.resolve([]));
+    const fieldsRequestRef = useRef<Promise<JiraFieldDefinition[]> | null>(null);
     const loadedFieldsRef = useRef<JiraFieldDefinition[]>([]);
     const cancelRef = useRef(false);
 
@@ -75,21 +79,35 @@ export default function useBulkImport() {
         return envRef.current;
     }, [createEnv]);
 
-    useEffect(() => {
-        const request = $jira.getCustomFields().then(
-            (fields: JiraFieldDefinition[]) => fields,
-            (err: unknown) => {
-                console.error('Unable to load Jira fields', err);
-                $message.error(msgFieldsLoadFailed);
-                return [];
-            },
-        );
+    const loadFieldDefinitions = useCallback((): Promise<JiraFieldDefinition[]> => {
+        if (fieldsRequestRef.current) {
+            return fieldsRequestRef.current;
+        }
+
+        let timeoutId = 0;
+        const timeout = new Promise<JiraFieldDefinition[]>((resolve) => {
+            timeoutId = window.setTimeout(() => {
+                console.warn(`Loading Jira fields exceeded ${fieldsLoadTimeoutMs} ms. Continuing without custom field metadata.`);
+                resolve([]);
+            }, fieldsLoadTimeoutMs);
+        });
+        const request = Promise.race([$jira.getCustomFields() as Promise<JiraFieldDefinition[]>, timeout])
+            .then(
+                (fields: JiraFieldDefinition[]) => fields,
+                (err: unknown) => {
+                    console.error('Unable to load Jira fields', err);
+                    $message.error(t('issueImport.error.fieldsLoadFailed', msgFieldsLoadFailed));
+                    return [];
+                },
+            )
+            .finally(() => window.clearTimeout(timeoutId));
         fieldsRequestRef.current = request;
         request.then((fields) => {
             loadedFieldsRef.current = fields;
             setFieldDefinitions(fields);
         });
-    }, [$jira, $message]);
+        return request;
+    }, [$jira, $message, t]);
 
     const finalizeRows = useCallback(() => useIssueImportStore.getState().setRows(applyCrossRowChecks), []);
 
@@ -108,11 +126,11 @@ export default function useBulkImport() {
 
             if (newColumns.length) {
                 setColumns([...columns, ...newColumns]);
-                $message.info(`Required field(s) added as columns: ${newColumns.map((c) => c.header).join(', ')}`);
+                $message.info(t('issueImport.fieldsAdded').replace('{fields}', newColumns.map((c) => c.header).join(', ')));
             }
             return newColumns.length > 0;
         },
-        [fieldDefinitions, $message],
+        [fieldDefinitions, $message, t],
     );
 
     const revalidate = useCallback(
@@ -183,33 +201,41 @@ export default function useBulkImport() {
 
     const loadFile = useCallback(
         async (file: File) => {
-            if (!file.name.toLowerCase().endsWith('.csv')) {
-                $message.warning(msgOnlyCsv);
-                return;
+            const { setPhase } = useIssueImportStore.getState();
+            if (!file.name.toLowerCase().endsWith('.xlsx')) {
+                const message = t('issueImport.error.onlyXlsx', msgOnlyXlsx);
+                $message.warning(message);
+                return message;
             }
 
+            setPhase('loading');
             try {
-                const [parsed, definitions] = await Promise.all([parseCsvFile(file), fieldsRequestRef.current]);
+                const [parsed, definitions] = await Promise.all([parseXlsxFile(file), loadFieldDefinitions()]);
                 const { columns, fieldByIndex } = buildColumns(parsed, createHeaderResolver(definitions));
                 const rows = buildRows(parsed, fieldByIndex);
                 const invalidColumns = columns.filter((c) => c.invalid).map((c) => c.header || '(blank)');
                 const notices = [...parsed.warnings];
                 if (invalidColumns.length) {
-                    notices.unshift(
-                        `Following columns will not be imported: ${invalidColumns.join(', ')}. Hover over the column header to know why.`,
-                    );
+                    notices.unshift(t('issueImport.notice.invalidColumns').replace('{columns}', invalidColumns.join(', ')));
                 }
                 if (rows.length > parsed.records.length) {
                     notices.unshift(
-                        `${parsed.records.length} lines in the file are expanded to ${rows.length} rows as some rows have multiple issue keys, parents or projects.`,
+                        t('issueImport.notice.expandedRows')
+                            .replace('{records}', String(parsed.records.length))
+                            .replace('{rows}', String(rows.length)),
                     );
                 }
                 await loadData(columns, rows, file.name, notices);
+                return null;
             } catch (err) {
-                $message.error(err instanceof Error ? err.message : msgFileReadFailed);
+                const message = err instanceof Error ? err.message : t('issueImport.error.fileReadFailed', msgFileReadFailed);
+                $message.error(message);
+                return message;
+            } finally {
+                useIssueImportStore.getState().setPhase('idle');
             }
         },
-        [loadData, $message],
+        [loadData, loadFieldDefinitions, $message, t],
     );
 
     const loadFromJql = useCallback(
@@ -222,11 +248,11 @@ export default function useBulkImport() {
             }
 
             if (!issues.length) {
-                $message.warning(msgNoIssuesForJql);
+                $message.warning(t('issueImport.error.noIssues', msgNoIssuesForJql));
                 return false;
             }
 
-            const definitions = await fieldsRequestRef.current;
+            const definitions = await loadFieldDefinitions();
             const columns = getDefaultColumns();
             fieldIds.forEach((id) => {
                 const column = createColumnForField(id, definitions);
@@ -235,11 +261,17 @@ export default function useBulkImport() {
                 }
             });
 
-            const notices = issues.length >= maxIssuesFromJql ? [`Only the first ${maxIssuesFromJql} issues of the query are loaded`] : [];
-            await loadData(columns, createRowsForIssues(issues.map((i) => i.key)), `JQL: ${jql}`, notices);
+            const notices =
+                issues.length >= maxIssuesFromJql ? [t('issueImport.maxIssues').replace('{count}', String(maxIssuesFromJql))] : [];
+            await loadData(
+                columns,
+                createRowsForIssues(issues.map((i) => i.key)),
+                t('issueImport.sourceJql').replace('{query}', jql),
+                notices,
+            );
             return true;
         },
-        [$jira, $message, loadData],
+        [$jira, $message, loadData, loadFieldDefinitions, t],
     );
 
     const addColumn = useCallback(
@@ -383,6 +415,7 @@ export default function useBulkImport() {
 
     return {
         fieldDefinitions,
+        loadFieldDefinitions,
         loadFile,
         loadFromJql,
         addColumn,

@@ -6,6 +6,14 @@ export interface EstimateUnit {
     shortLabel: string;
 }
 
+export function getLocalizedEstimateUnit(unit: EstimateUnit | undefined, t: (key: string) => string): Pick<EstimateUnit, 'label' | 'shortLabel'> {
+    const kind = unit?.kind;
+    return {
+        label: t(kind ? `sprint.unit.${kind}` : 'sprint.unit.estimate'),
+        shortLabel: t(kind ? `sprint.unit.${kind}.short` : 'sprint.unit.estimate'),
+    };
+}
+
 interface EstimateStatistic {
     statFieldId?: string;
 }

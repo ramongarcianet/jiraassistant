@@ -175,10 +175,6 @@ const navigation: MenuSection[] = [
                 id: 'R-RB',
                 url: '/reports/builder',
                 icon: 'fa fa-pen-ruler',
-                badge: {
-                    variant: 'success',
-                    text: 'NEW',
-                },
             },
             sayDoRatioReport && {
                 name: 'Say-Do Ratio',
@@ -222,7 +218,6 @@ const navigation: MenuSection[] = [
                 url: '/settings/global',
                 icon: 'fa fa-cogs',
             },
-            jiraSynk && { name: 'Excel y correo', id: 'JS-EXPORT', url: '/jirasynk/export-mail', icon: 'fa fa-envelope-open-text' },
         ].filter(Boolean),
     },
 ].filter(Boolean);

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import GroupEditor from '@/dialogs/GroupEditor';
 import { GadgetContainer, useBaseGadget } from '@/gadgets/BaseGadget';
+import { useLanguage } from '@/i18n';
 
 import { inject } from '@services';
 
@@ -15,9 +16,8 @@ import { fetchEstimateActualData, loadProjects, searchProjectInList } from './da
 import SettingsPanel from './SettingsPanel';
 import type { ChartState, DateRange, ProjectItem } from './types';
 
-const reportErrorMessage = 'Unable to generate the report. Look at console log for more details';
-
 export default function EstimateActualReport() {
+    const { t } = useLanguage();
     const { $session, $message, $usergroup } = useMemo(() => inject('SessionService', 'MessageService', 'UserGroupService'), []);
 
     const [selectedTab, setSelectedTab] = useState(0);
@@ -35,7 +35,7 @@ export default function EstimateActualReport() {
 
     const storyPointField = ($session.CurrentUser.storyPointField || ({} as any)).id;
 
-    const gadgetHook = useBaseGadget({ isGadget: false }, { title: 'Estimate vs Actual report', hideMenu: true });
+    const gadgetHook = useBaseGadget({ isGadget: false }, { title: t('estimateActual.title'), hideMenu: true });
     const { setIsLoading } = gadgetHook;
 
     useEffect(() => {
@@ -60,6 +60,7 @@ export default function EstimateActualReport() {
                 ticketsList,
                 estimationField,
                 storyPointHour,
+                noMatchingDataLabel: t('estimateActual.chart.noMatchingData'),
             });
 
             setChartData(result.chartData);
@@ -67,11 +68,11 @@ export default function EstimateActualReport() {
             setSelectedTab(1);
         } catch (err: unknown) {
             console.error('Error generating estimate vs actual report:', err);
-            $message.error(getErrorMessage(err, reportErrorMessage), 'Estimate vs Actual');
+            $message.error(getErrorMessage(err, t('estimateActual.error.generate')), t('estimateActual.error.title'));
         } finally {
             setIsLoading(false);
         }
-    }, [setIsLoading, $message, dateRange, groups, projects, ticketsList, estimationField, storyPointHour]);
+    }, [setIsLoading, $message, dateRange, groups, projects, ticketsList, estimationField, storyPointHour, t]);
 
     const handleGroupsChanged = useCallback((updatedGroups?: any[]) => {
         setShowGroupsPopup(false);
@@ -101,7 +102,7 @@ export default function EstimateActualReport() {
                     refreshData={refreshData}
                 >
                     <TabView activeIndex={selectedTab} onTabChange={handleTabChange}>
-                        <TabPage header="Settings">
+                        <TabPage header={t('estimateActual.tab.settings')}>
                             <SettingsPanel
                                 groups={groups}
                                 dateRange={dateRange}
@@ -122,7 +123,7 @@ export default function EstimateActualReport() {
                                 onProjectFilter={handleProjectFilter}
                             />
                         </TabPage>
-                        <TabPage header="Chart" disabled={!chartData.datasets?.length}>
+                        <TabPage header={t('estimateActual.tab.chart')} disabled={!chartData.datasets?.length}>
                             <ChartPanel chartData={chartData} chartWidth={chartWidth} />
                         </TabPage>
                     </TabView>

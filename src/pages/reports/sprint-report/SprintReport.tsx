@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { RapidView } from '@/components/shared/RapidViewList';
 import { Sprint } from '@/components/shared/SprintList';
+import { useLanguage } from '@/i18n';
 
 import { inject } from '@services';
 
@@ -42,16 +43,14 @@ interface SprintReportData {
     ticketDetails?: Issue[];
 }
 
-const reportErrorMessage = 'Unable to generate the report. Look at console log for more details';
-
 const gadgetConfig = {
-    title: 'Sprint report',
     hideCSVExport: true,
     exportFormat: ExportFormat,
 };
 
 function SprintReport(props: BaseGadgetProps) {
-    const gadgetHook = useBaseGadget({ ...props, isGadget: false }, gadgetConfig);
+    const { t } = useLanguage();
+    const gadgetHook = useBaseGadget({ ...props, isGadget: false }, { ...gadgetConfig, title: t('sprint.title') });
     const { setIsLoading, setDisableRefresh } = gadgetHook;
 
     const { $jira, $userutils, $session, $usergroup, $analytics, $message } = inject(
@@ -251,9 +250,9 @@ function SprintReport(props: BaseGadgetProps) {
             .catch((err: unknown) => {
                 console.error('Error generating sprint report:', err);
                 setIsLoading(false);
-                $message.error(getErrorMessage(err, reportErrorMessage), 'Sprint report');
+                $message.error(getErrorMessage(err, t('sprint.error.generate')), t('sprint.title'));
             });
-    }, [selectedSprints, includeWorklogs, $jira, $analytics, $userutils, $message, setIsLoading, setDisableRefresh]);
+    }, [selectedSprints, includeWorklogs, $jira, $analytics, $userutils, $message, setIsLoading, setDisableRefresh, t]);
 
     const sprintCount = sprintDetails ? sprintDetails.length : 0;
     const isReportDataReady = sprintDetails && sprintCount > 0;
@@ -276,7 +275,7 @@ function SprintReport(props: BaseGadgetProps) {
         >
             <div className="flex flex-col h-full">
                 <TabView activeIndex={selectedTab} onTabChange={(e) => setSelectedTab(e.index)} preMount>
-                    <TabPage header="Settings">
+                    <TabPage header={t('sprint.tab.settings')}>
                         <SettingsTab
                             isReportDataReady={!!isReportDataReady}
                             selectedRapidViews={selectedRapidViews}
@@ -290,16 +289,16 @@ function SprintReport(props: BaseGadgetProps) {
                             onGenerate={refreshData}
                         />
                     </TabPage>
-                    <TabPage header="Summary View 1" disabled={!isReportDataReady}>
+                    <TabPage header={t('sprint.tab.summary1')} disabled={!isReportDataReady}>
                         {sprintDetails && <SummaryView1 sprintDetails={sprintDetails} formatDateTime={formatDateTime} />}
                     </TabPage>
-                    <TabPage header="Summary View 2" disabled={!isReportDataReady}>
+                    <TabPage header={t('sprint.tab.summary2')} disabled={!isReportDataReady}>
                         {sprintDetails && <SummaryView2 sprintDetails={sprintDetails} formatDateTime={formatDateTime} />}
                     </TabPage>
-                    <TabPage header="Velocity Chart" disabled={!isReportDataReady || sprintCount < 2}>
+                    <TabPage header={t('sprint.tab.velocity')} disabled={!isReportDataReady || sprintCount < 2}>
                         {sprintDetails && <VelocityChart sprintDetails={sprintDetails} />}
                     </TabPage>
-                    <TabPage header="Worklog Details" disabled={!isReportDataReady || !includeWorklogs}>
+                    <TabPage header={t('sprint.tab.worklogs')} disabled={!isReportDataReady || !includeWorklogs}>
                         {includeWorklogs && (
                             <SprintWiseWorklog groups={groups} ticketDetails={worklogDetails} sprintDetails={sprintDetails} />
                         )}
@@ -336,30 +335,34 @@ function SettingsTab({
     onShowGroups,
     onGenerate,
 }: SettingsTabProps) {
+    const { t } = useLanguage();
+
     return (
         <>
             <SprintReportInfo />
             <div className={`px-6 pb-6 space-y-5 ${isReportDataReady ? 'hidden' : ''}`}>
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                    <label className="md:col-span-2 font-semibold text-sm">Rapid View</label>
+                    <label className="md:col-span-2 font-semibold text-sm">{t('sprint.settings.rapidView')}</label>
                     <div className="md:col-span-4">
                         <RapidViewList
                             value={selectedRapidViews}
                             onChange={onRapidViewChange as any}
-                            placeholder="Add one or more rapid view to fetch sprints from"
+                            placeholder={t('sprint.settings.rapidViewPlaceholder')}
+                            emptyMessage={t('sayDo.settings.noBoards')}
                             multiple={true}
                         />
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                    <label className="md:col-span-2 font-semibold text-sm">Sprints</label>
+                    <label className="md:col-span-2 font-semibold text-sm">{t('sprint.settings.sprints')}</label>
                     <div className="md:col-span-4">
                         <SprintList
                             value={selectedSprints}
                             rapidViews={selectedRapidViews}
                             onChange={onSprintChange}
-                            placeholder="Add one or more sprint to view report"
+                            placeholder={t('sprint.settings.sprintsPlaceholder')}
+                            emptyMessage={t('sprint.settings.noSprints')}
                         />
                     </div>
                 </div>
@@ -368,16 +371,16 @@ function SettingsTab({
                     <Checkbox
                         checked={includeWorklogs}
                         onChange={(e) => onIncludeWorklogChange(e.value)}
-                        label="Include worklog details in report for"
+                        label={t('sprint.settings.includeWorklogs')}
                     />
                     <span className="text-blue-500 hover:text-blue-700 cursor-pointer underline text-sm" onClick={onShowGroups}>
-                        selected users
+                        {t('sprint.settings.selectedUsers')}
                     </span>
                 </div>
 
                 <div>
                     <Button
-                        label="Generate Report"
+                        label={t('sprint.settings.generate')}
                         leftIcon={<i className="fa fa-play-circle" />}
                         disabled={!canGenerate}
                         onClick={onGenerate}

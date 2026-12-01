@@ -1,7 +1,12 @@
 import * as Excel from 'exceljs';
 
-import { calculateEstimate, authorsMatch, buildCapacityRow, classifyFlow, discoverCustomFields, isNonOperational, normalizeText } from './jirasynk-calculations';
-import { buildCapacityJql, buildDailyJql, buildRangeJql, buildVacationJql, getJiraUserId } from './jirasynk-queries';
+import { parseImportDate, parseTimespent } from '@utils';
+
+import { fieldMapping } from '../bulk-import/worklog/worklog-utils';
+import { readXlsxFile } from '../bulk-import/xlsx';
+
+import { calculateEstimate, authorsMatch, buildCapacityRow, classifyFlow, discoverCustomFields, isNonOperational } from './jirasynk-calculations';
+import { buildCapacityJql, buildDailyJql, buildNonOperationalJql, buildRangeJql, buildVacationJql, getJiraUserId } from './jirasynk-queries';
 import type {
     CapacityDetail,
     CapacityRow,
@@ -70,13 +75,16 @@ function issueHours(fields: any) {
 
 async function loadUsableWorklogs(
     deps: JiraSynkDependencies,
-    issueKey: string,
+    issue: any,
     user: JiraSynkUser,
     startDate: string,
     endDate: string,
 ): Promise<any[]> {
-    const result = await deps.jira.getWorklogs(issueKey, new Date(`${startDate}T00:00:00`), new Date(`${endDate}T23:59:59`));
-    return (result.worklogs || []).filter((worklog) => {
+    const embedded = issue.fields?.worklog;
+    const result = embedded?.worklogs?.length >= Number(embedded?.total || 0)
+        ? embedded
+        : await deps.jira.getWorklogs(issue.key, new Date(`${startDate}T00:00:00`), new Date(`${endDate}T23:59:59`));
+    return (result?.worklogs || []).filter((worklog: any) => {
         const date = dateOnly(worklog.started);
         return date >= startDate && date <= endDate && Number(worklog.timeSpentSeconds) > 0 && authorsMatch(worklog.author, user);
     });
@@ -113,12 +121,27 @@ export async function generateWorklogReport(
     mode: 'daily' | 'range' | 'non-operational',
 ): Promise<JiraSynkReportRow[]> {
     const rows: JiraSynkReportRow[] = [];
+    const endDate = mode === 'daily' ? filters.startDate : filters.endDate;
+    const issues = filters.users.length
+        ? await deps.jira.searchTickets(
+            mode === 'daily'
+                ? buildDailyJql(filters, filters.users)
+                : mode === 'non-operational'
+                    ? buildNonOperationalJql(filters, filters.users)
+                    : buildRangeJql(filters, filters.users),
+            reportFields,
+            undefined,
+            {
+                ignoreWarnings: true,
+                worklogStartDate: new Date(`${filters.startDate}T00:00:00`),
+                worklogEndDate: new Date(`${endDate}T23:59:59`),
+            },
+        )
+        : [];
+    await enrichParentFields(deps, issues);
     for (const user of filters.users) {
-        const jql = mode === 'daily' ? buildDailyJql(filters, user) : buildRangeJql(filters, user);
-        const issues = await deps.jira.searchTickets(jql, reportFields, undefined, { ignoreWarnings: true });
-        await enrichParentFields(deps, issues);
         for (const issue of issues) {
-            const worklogs = await loadUsableWorklogs(deps, issue.key, user, filters.startDate, mode === 'daily' ? filters.startDate : filters.endDate);
+            const worklogs = await loadUsableWorklogs(deps, issue, user, filters.startDate, endDate);
             if (!worklogs.length) continue;
             const row = toReportRow(deps, issue, user, worklogs);
             const nonOperational = isNonOperational(row.issueType, issue.fields?.parent?.fields?.issuetype?.name);
@@ -138,20 +161,33 @@ function findRitm(fields: any): string {
     return String(fields?.summary || '').match(/RITM\d+/i)?.[0]?.toUpperCase() || '';
 }
 
+function customFieldText(value: unknown): string {
+    if (Array.isArray(value)) return value.map(customFieldText).filter(Boolean).join(', ');
+    if (typeof value === 'string' || typeof value === 'number') return String(value);
+    if (value && typeof value === 'object') {
+        const field = value as Record<string, unknown>;
+        return customFieldText(field.value ?? field.name ?? field.displayName ?? field.key);
+    }
+    return '';
+}
+
 export async function generateCapacityReport(deps: JiraSynkDependencies, filters: JiraSynkFilters): Promise<CapacityRow[]> {
     const customFields = await deps.jira.getCustomFields();
     const discovery = discoverCustomFields(customFields);
     const extraFields = [discovery.requestFieldId, discovery.expectedDateFieldId].filter((value): value is string => !!value);
     const fields = ['key', 'summary', 'parent', 'timetracking', 'assignee', 'issuetype', 'status', 'components', 'duedate', 'created', ...extraFields];
     const rows: CapacityRow[] = [];
+    const issues = filters.users.length
+        ? await deps.jira.searchTickets(buildCapacityJql(filters, filters.users), fields, undefined, { ignoreWarnings: true })
+        : [];
+    await enrichParentFields(deps, issues);
 
     for (const user of filters.users) {
-        const issues = await deps.jira.searchTickets(buildCapacityJql(filters, user), fields, undefined, { ignoreWarnings: true });
-        await enrichParentFields(deps, issues);
         const seen = new Set<string>();
         const details: CapacityDetail[] = [];
         for (const issue of issues) {
             const issueFields = issue.fields || {};
+            if (!authorsMatch(issueFields.assignee, user)) continue;
             const parentFields = issueFields.parent?.fields || {};
             const remainingHours = Number(issueFields.timetracking?.remainingEstimateSeconds ?? issueFields.timeestimate ?? 0) / 3600;
             const key = `${issue.key}|${getJiraUserId(user)}`;
@@ -176,18 +212,24 @@ export async function generateCapacityReport(deps: JiraSynkDependencies, filters
 export async function generateVacationReport(deps: JiraSynkDependencies, filters: JiraSynkFilters): Promise<VacationRow[]> {
     const rows: VacationRow[] = [];
     const seen = new Set<string>();
+    const customFields = await deps.jira.getCustomFields();
+    const typologyFieldId = discoverCustomFields(customFields).absenceTypologyFieldId;
+    if (!typologyFieldId) throw new Error('No se encontró el campo Jira "Tipología de Ausencia".');
+    const issues = filters.users.length
+        ? await deps.jira.searchTickets(
+            buildVacationJql(filters, filters.users),
+            ['key', 'summary', 'assignee', 'status', 'issuetype', 'worklog', typologyFieldId],
+            undefined,
+            {
+                ignoreWarnings: true,
+                worklogStartDate: new Date(`${filters.startDate}T00:00:00`),
+                worklogEndDate: new Date(`${filters.endDate}T23:59:59`),
+            },
+        )
+        : [];
     for (const user of filters.users) {
-        const issues = await deps.jira.searchTickets(buildVacationJql(filters, user), ['key', 'summary', 'assignee', 'status', 'issuetype', 'worklog'], undefined, { ignoreWarnings: true });
         for (const issue of issues) {
-            const worklogs = await loadUsableWorklogs(deps, issue.key, user, filters.startDate, filters.endDate);
-            if (!worklogs.length) {
-                rows.push({
-                    collaborator: user.displayName || getJiraUserId(user), userId: getJiraUserId(user), issueKey: issue.key,
-                    summary: issue.fields?.summary || '', date: '', month: '', workingDay: false,
-                    jiraStatus: issue.fields?.status?.name || '', type: issue.fields?.issuetype?.name || 'Sub-Absence', usable: false,
-                    issueUrl: deps.userutils?.getTicketUrl(issue.key),
-                });
-            }
+            const worklogs = await loadUsableWorklogs(deps, issue, user, filters.startDate, filters.endDate);
             for (const worklog of worklogs) {
                 const date = dateOnly(worklog.started);
                 const unique = `${issue.key}|${getJiraUserId(user)}|${date}`;
@@ -199,6 +241,7 @@ export async function generateVacationReport(deps: JiraSynkDependencies, filters
                     summary: issue.fields?.summary || '', date, month: parsed.toLocaleDateString('es-PE', { month: 'long', year: 'numeric' }),
                     workingDay: parsed.getDay() !== 0 && parsed.getDay() !== 6, jiraStatus: issue.fields?.status?.name || '',
                     type: issue.fields?.issuetype?.name || 'Sub-Absence', usable: true,
+                    absenceTypology: customFieldText(issue.fields?.[typologyFieldId]),
                     issueUrl: deps.userutils?.getTicketUrl(issue.key),
                 });
             }
@@ -220,12 +263,6 @@ function excelDate(value: Excel.CellValue): string {
     return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : '';
 }
 
-function parseHours(value: Excel.CellValue): number {
-    const text = String(value ?? '').trim().toLowerCase().replace(',', '.');
-    const match = text.match(/^(\d+(?:\.\d+)?)h$/);
-    return match ? Number(match[1]) : NaN;
-}
-
 async function loadWorkbook(file: File, sheetName: string): Promise<Excel.Worksheet> {
     const workbook = new Excel.Workbook();
     await workbook.xlsx.load(await file.arrayBuffer());
@@ -235,29 +272,43 @@ async function loadWorkbook(file: File, sheetName: string): Promise<Excel.Worksh
 }
 
 export async function parseBulkWorklogWorkbook(file: File): Promise<WorklogDraftRow[]> {
-    const sheet = await loadWorkbook(file, 'RegistroIncurridosTarea');
-    const headers = ['Tarea', 'Fecha', 'Horas', 'Descripcion'];
-    headers.forEach((header, index) => {
-        if (String(sheet.getRow(1).getCell(index + 1).value || '').trim() !== header) throw new Error(`La columna ${index + 1} debe llamarse "${header}".`);
+    const table = await readXlsxFile(file, 100);
+    const legacyMapping: Record<string, string> = { tarea: 'ticketNo', fecha: 'startDate', horas: 'timespent', descripcion: 'comment' };
+    const mappedHeaders = table.headers.map((header) => {
+        const normalized = header.replace(/[ "._-]/g, '').toLowerCase();
+        return fieldMapping[normalized] || legacyMapping[normalized] || '';
     });
-    if (sheet.actualRowCount - 1 > 100) throw new Error('El archivo supera el máximo de 100 registros.');
-    const rows: WorklogDraftRow[] = [];
-    sheet.eachRow((row, rowNumber) => {
-        if (rowNumber === 1) return;
-        const issueKey = String(row.getCell(1).value || '').trim().toUpperCase();
-        const date = excelDate(row.getCell(2).value);
-        const hours = parseHours(row.getCell(3).value);
-        const description = String(row.getCell(4).value || '').trim();
+    const required = ['ticketNo', 'startDate', 'timespent', 'comment'];
+    if (required.some((field) => !mappedHeaders.includes(field))) {
+        throw new Error('La plantilla debe contener las columnas: Ticket No, Start Date, Timespent y Comment.');
+    }
+
+    return table.records.map(({ line, values }) => {
+        const data = mappedHeaders.reduce<Record<string, string>>((record, field, index) => {
+            if (field) record[field] = values[index] || '';
+            return record;
+        }, {});
+        const issueKey = (data.ticketNo || '').trim().toUpperCase();
+        const dateText = (data.startDate || '').trim();
+        let parsedDate = parseImportDate(dateText);
+        if (parsedDate.ambiguous) parsedDate = parseImportDate(dateText, 'dmy');
+        const dateValue = parsedDate.date;
+        const date = dateValue
+            ? `${dateValue.getFullYear()}-${String(dateValue.getMonth() + 1).padStart(2, '0')}-${String(dateValue.getDate()).padStart(2, '0')}`
+            : '';
+        const timeText = (data.timespent || '').trim();
+        const legacyDecimalHours = /^(\d+(?:[.,]\d+)?)h$/i.exec(timeText);
+        const hours = legacyDecimalHours ? Number(legacyDecimalHours[1].replace(',', '.')) : parseTimespent(timeText) / 3600;
+        const description = (data.comment || '').trim();
         const errors: string[] = [];
         if (!/^[A-Z][A-Z0-9_]*-\d+$/.test(issueKey)) errors.push('Tarea inválida');
         if (!date) errors.push('Fecha inválida');
-        if (!(hours > 0 && hours <= 9)) errors.push('Las horas deben ser mayores que 0 y como máximo 9');
+        if (!(hours > 0)) errors.push('El tiempo empleado debe ser mayor que 0');
         if (!description) errors.push('La descripción es obligatoria');
         const parsed = date ? new Date(`${date}T12:00:00`) : null;
         if (parsed && (parsed.getDay() === 0 || parsed.getDay() === 6)) errors.push('Se omiten sábados y domingos');
-        rows.push({ row: rowNumber, issueKey, date, hours, description, selected: !errors.length, status: errors.length ? 'Error' : 'Pendiente', error: errors.join('. ') });
+        return { row: line, issueKey, date, hours, description, selected: !errors.length, status: errors.length ? 'Error' : 'Pendiente', error: errors.join('. ') };
     });
-    return rows;
 }
 
 export async function parseDeleteWorkbook(file: File): Promise<WorklogDraftRow[]> {
@@ -299,11 +350,21 @@ export async function runWithConcurrency<T>(items: T[], limit: number, worker: (
 }
 
 export async function uploadDraftRows(deps: JiraSynkDependencies, rows: WorklogDraftRow[], startTime: string, onUpdate: () => void): Promise<void> {
+    const [startHour, startMinute] = startTime.split(':').map(Number);
+    if (!Number.isInteger(startHour) || !Number.isInteger(startMinute) || startHour < 0 || startHour > 23 || startMinute < 0 || startMinute > 59) {
+        throw new Error('La hora de inicio predeterminada no es válida.');
+    }
     await runWithConcurrency(rows.filter((row) => row.selected && row.status !== 'Error'), 4, async (row) => {
         row.status = 'Registrando';
         onUpdate();
         try {
-            await deps.worklog.upload(row.issueKey, new Date(`${row.date}T${startTime}:00`), `${row.hours}h`, row.description);
+            const totalMinutes = Math.round(row.hours * 60);
+            const hourPart = Math.floor(totalMinutes / 60);
+            const minutePart = totalMinutes % 60;
+            const timeSpent = [hourPart ? `${hourPart}h` : '', minutePart ? `${minutePart}m` : ''].filter(Boolean).join(' ');
+            const started = new Date(`${row.date}T00:00:00`);
+            started.setHours(startHour, startMinute, 0, 0);
+            await deps.worklog.upload(row.issueKey, started, timeSpent, row.description);
             row.status = 'Registrado';
             row.selected = false;
         } catch (error: any) {
@@ -321,7 +382,6 @@ export async function findDeleteMatches(deps: JiraSynkDependencies, requests: Wo
         for (const worklog of result.worklogs || []) {
             const comment = commentText(worklog.comment);
             if (dateOnly(worklog.started) !== request.date || !authorsMatch(worklog.author, currentUser)) continue;
-            if (request.description && !normalizeText(comment).includes(normalizeText(request.description))) continue;
             matches.push({ ...request, worklogId: String(worklog.id), author: worklog.author?.displayName || getJiraUserId(worklog.author), seconds: Number(worklog.timeSpentSeconds || 0), comment, selected: true, status: 'Válido' });
         }
     }

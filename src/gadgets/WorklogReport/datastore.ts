@@ -9,6 +9,7 @@ const initialData = {
     userListMode: '2', // 1=all logged users, 2=users from group, 3= from project, 4=from user and project
     timeframeType: '2', // 1=Sprint wise, 2=daterange wise
     userGroups: [] as any[], // user groups for date range
+    worklogUserIds: undefined as string[] | undefined, // users selected in the report toolbar
     reportUserGrp: '1', // 1=no grouping, 2=group users by project, 3=issuetype, 4=epic
     dateRange: {} as any, // user selected date range
     logFormat: '2', // worklog display format
@@ -85,6 +86,7 @@ export function getSettingsObj(data: any, opts?: any) {
         sprintList,
         selSprints = {},
         userGroups,
+        worklogUserIds,
         flatTableSettings,
     } = data;
 
@@ -113,6 +115,7 @@ export function getSettingsObj(data: any, opts?: any) {
         sprintBoards,
         sprintList,
         selSprints,
+        worklogUserIds,
         flatTableSettings: removeUndefined(flatTableSettings),
     });
 
@@ -146,10 +149,24 @@ export async function getInitialSettings(storedSettings?: any, addlSettings: any
 
     const addl = getSprintsList(settings);
 
-    const userGroups = storedSettings?.userGroups || (await $usergroup.getUserGroups());
+    let userGroups = storedSettings?.userGroups || (await $usergroup.getUserGroups());
+    const currentUser = $session.CurrentUser.jiraUser;
+    const userIdentity = (user: any) => String(user?.accountId || user?.name || user?.key || user?.emailAddress || user?.displayName || '').trim().toLowerCase();
+    const currentUserId = userIdentity(currentUser);
+    const hasCurrentUser = userGroups.some((group: any) => (group.users || []).some((user: any) => userIdentity(user) === currentUserId));
+    if (currentUserId && !hasCurrentUser) {
+        userGroups = [{ name: 'My user', timeZone: '', users: [currentUser] }, ...userGroups];
+    }
+    const availableUserIds = new Set(userGroups.flatMap((group: any) => (group.users || []).map(userIdentity)).filter(Boolean));
+    const savedUserIds = Array.isArray(storedSettings?.worklogUserIds)
+        ? storedSettings.worklogUserIds.filter((id: string) => availableUserIds.has(id.toLowerCase()))
+        : undefined;
+    const worklogUserIds = savedUserIds?.length ? savedUserIds : currentUserId ? [currentUserId] : [...availableUserIds].slice(0, 1);
+    settings.userListMode = '2';
 
     return {
         userGroups,
+        worklogUserIds,
         ...settings,
         ...addl,
         maxHours,

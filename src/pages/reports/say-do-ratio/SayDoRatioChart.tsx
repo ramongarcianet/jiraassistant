@@ -15,6 +15,7 @@ import {
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 
+import { useLanguage } from '@/i18n';
 import { replaceRepeatedWords } from '@/utils/helpers';
 
 import type { BoardData } from './types';
@@ -37,6 +38,7 @@ function getChartData(sprintList: any[], key: string, label: string, borderColor
 }
 
 function SayDoRatioChart({ board }: SayDoRatioChartProps) {
+    const { t } = useLanguage();
     const { data, options } = useMemo(() => {
         const { name, sprintList, velocity } = board;
         const availableSprints = sprintList.filter(Boolean);
@@ -44,10 +46,10 @@ function SayDoRatioChart({ board }: SayDoRatioChartProps) {
         const shortenedLabels = replaceRepeatedWords(labels);
 
         const datasets = [
-            getChartData(availableSprints, 'velocity', 'Velocity', '#4169E1', { borderDash: [5, 5] }),
-            getChartData(availableSprints, 'committedStoryPoints', 'Committed', '#FF6347'),
-            getChartData(availableSprints, 'completedStoryPoints', 'Completed', '#228B22'),
-            getChartData(availableSprints, 'sayDoRatio', 'Say Do Ratio', '#c4a6ff', {
+            getChartData(availableSprints, 'velocity', t('sayDo.chart.velocity'), '#4169E1', { borderDash: [5, 5] }),
+            getChartData(availableSprints, 'committedStoryPoints', t('sayDo.chart.committed'), '#FF6347'),
+            getChartData(availableSprints, 'completedStoryPoints', t('sayDo.chart.completed'), '#228B22'),
+            getChartData(availableSprints, 'sayDoRatio', t('sayDo.chart.ratio'), '#c4a6ff', {
                 yAxisID: 'y1',
                 fill: true,
                 backgroundColor: 'rgba(196, 166, 255, 0.2)',
@@ -88,7 +90,7 @@ function SayDoRatioChart({ board }: SayDoRatioChartProps) {
                 },
                 subtitle: {
                     display: true,
-                    text: `Velocity: ${velocity ?? '(Unavailable)'}`,
+                    text: `${t('sayDo.chart.velocity')}: ${velocity ?? `(${t('sayDo.chart.unavailable')})`}`,
                     padding: { bottom: 10 },
                 },
                 legend: {
@@ -99,9 +101,9 @@ function SayDoRatioChart({ board }: SayDoRatioChartProps) {
                     intersect: false,
                     padding: 12,
                     callbacks: {
-                        title: (tooltipItems) => `Sprint: ${tooltipItems[0].label}`,
+                        title: (tooltipItems) => `${t('sayDo.chart.sprint')}: ${tooltipItems[0].label}`,
                         label: (tooltipItem) =>
-                            `${tooltipItem.dataset.label}: ${tooltipItem.formattedValue} ${tooltipItem.dataset.yAxisID === 'y1' ? '%' : 'points'}`,
+                            `${tooltipItem.dataset.label}: ${tooltipItem.formattedValue} ${tooltipItem.dataset.yAxisID === 'y1' ? '%' : t('sayDo.chart.points')}`,
                     },
                 },
             },
@@ -121,7 +123,7 @@ function SayDoRatioChart({ board }: SayDoRatioChartProps) {
                 y: {
                     title: {
                         display: true,
-                        text: 'Story Points',
+                        text: t('sayDo.chart.storyPoints'),
                     },
                     min: minY,
                     max: maxY + 2,
@@ -130,7 +132,7 @@ function SayDoRatioChart({ board }: SayDoRatioChartProps) {
                     position: 'right',
                     title: {
                         display: true,
-                        text: 'Say Do Ratio (%)',
+                        text: `${t('sayDo.chart.ratio')} (%)`,
                     },
                     min: 0,
                     max: 100,
@@ -145,7 +147,7 @@ function SayDoRatioChart({ board }: SayDoRatioChartProps) {
             data: { labels, datasets },
             options,
         };
-    }, [board]);
+    }, [board, t]);
 
     return (
         <div className="mb-4">

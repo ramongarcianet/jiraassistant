@@ -17,6 +17,7 @@ import {
 } from 'chart.js';
 import { Chart } from 'react-chartjs-2';
 
+import { useLanguage } from '@/i18n';
 import { replaceRepeatedWords } from '@/utils/helpers';
 
 import type { BoardData } from './types';
@@ -61,9 +62,9 @@ function getChartData(sprintList: any[], key: string, label: string, borderColor
     };
 }
 
-function getCycleTimeData(sprintList: any[]) {
+function getCycleTimeData(sprintList: any[], label: string) {
     return {
-        label: 'Cycle Time',
+        label,
         data: sprintList.map((s) => s.averageCycleTime),
         backgroundColor: '#FFD700',
         yAxisID: 'y1',
@@ -72,6 +73,7 @@ function getCycleTimeData(sprintList: any[]) {
 }
 
 function SprintStatusWiseTimeSpentChart({ board }: SprintStatusWiseTimeSpentChartProps) {
+    const { t } = useLanguage();
     const { data, options } = useMemo(() => {
         const { name, sprintList, boardColumnsOrder } = board;
         const availableSprints = sprintList.filter(Boolean);
@@ -84,7 +86,7 @@ function SprintStatusWiseTimeSpentChart({ board }: SprintStatusWiseTimeSpentChar
             .sort((a, b) => (boardColumnsOrder[a] ?? 10) - (boardColumnsOrder[b] ?? 10));
 
         const datasets = statusList.map((s, i) => getChartData(availableSprints, s, s, defaultLineColors[i % defaultLineColors.length]));
-        datasets.push(getCycleTimeData(availableSprints));
+        datasets.push(getCycleTimeData(availableSprints, t('sayDo.chart.cycleTime')));
 
         let minY = 2,
             maxY = 4;
@@ -122,7 +124,7 @@ function SprintStatusWiseTimeSpentChart({ board }: SprintStatusWiseTimeSpentChar
                 },
                 subtitle: {
                     display: true,
-                    text: 'Status Wise Time Spent',
+                    text: t('sayDo.chart.statusTimeSpent'),
                     padding: { bottom: 10 },
                 },
                 legend: {
@@ -133,8 +135,8 @@ function SprintStatusWiseTimeSpentChart({ board }: SprintStatusWiseTimeSpentChar
                     intersect: false,
                     padding: 12,
                     callbacks: {
-                        title: (tooltipItems) => `Sprint: ${tooltipItems[0].label}`,
-                        label: (tooltipItem) => `${tooltipItem.dataset.label}: ${tooltipItem.formattedValue} days`,
+                        title: (tooltipItems) => `${t('sayDo.chart.sprint')}: ${tooltipItems[0].label}`,
+                        label: (tooltipItem) => `${tooltipItem.dataset.label}: ${tooltipItem.formattedValue} ${t('sayDo.chart.days')}`,
                     },
                 },
             },
@@ -154,7 +156,7 @@ function SprintStatusWiseTimeSpentChart({ board }: SprintStatusWiseTimeSpentChar
                 y: {
                     title: {
                         display: true,
-                        text: 'Time Spent (days)',
+                        text: t('sayDo.chart.timeSpentDays'),
                     },
                     min: minY,
                     max: maxY + 1,
@@ -163,7 +165,7 @@ function SprintStatusWiseTimeSpentChart({ board }: SprintStatusWiseTimeSpentChar
                     position: 'right',
                     title: {
                         display: true,
-                        text: 'Cycle Time (Days)',
+                        text: t('sayDo.chart.cycleTimeDays'),
                     },
                     grid: {
                         drawOnChartArea: false,
@@ -176,7 +178,7 @@ function SprintStatusWiseTimeSpentChart({ board }: SprintStatusWiseTimeSpentChar
             data: { labels, datasets },
             options,
         };
-    }, [board]);
+    }, [board, t]);
 
     return (
         <div className="mb-4">

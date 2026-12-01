@@ -20,41 +20,37 @@ function HowToUseSection() {
                     <li className="flex gap-2">
                         <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                         <span>
-                            <strong>User List:</strong> Select the list of users for whom the report needs to be generated.
+                            <strong>{t('estimateActual.users')}:</strong> {t('estimateActual.howTo.userList')}
                         </span>
                     </li>
                     <li className="flex gap-2">
                         <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                         <span>
-                            <strong>Date Range:</strong> Choose the date range for fetching worklog details from Jira.
+                            <strong>{t('estimateActual.dateRange')}:</strong> {t('estimateActual.howTo.dateRange')}
                         </span>
                     </li>
                     <li className="flex gap-2">
                         <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                         <span>
-                            <strong>Projects:</strong> Select one or more projects to display for each user. To auto-populate, go to
-                            Settings &rarr; General &rarr; Default Values tab.
+                            <strong>{t('estimateActual.projects')}:</strong> {t('estimateActual.howTo.projects')}
                         </span>
                     </li>
                     <li className="flex gap-2">
                         <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                         <span>
-                            <strong>Tickets List:</strong> Add one or more tickets separated by commas. These tickets will be listed
-                            separately for comparison.
+                            <strong>{t('estimateActual.tickets')}:</strong> {t('estimateActual.howTo.tickets')}
                         </span>
                     </li>
                     <li className="flex gap-2">
                         <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                         <span>
-                            <strong>Estimate Type:</strong> Compare using Time Estimate or Story Points. If Story Points are selected,
-                            optionally configure hours per story point.
+                            <strong>{t('estimateActual.estimateType')}:</strong> {t('estimateActual.howTo.estimateType')}
                         </span>
                     </li>
                     <li className="flex gap-2">
                         <i className="fa fa-circle text-[4px] mt-2 text-amber-500 shrink-0" />
                         <span>
-                            <strong>Note:</strong> If Story Point is disabled, configure it in Settings &rarr; General &rarr; Default Values
-                            tab.
+                            <strong>{t('common.note')}:</strong> {t('estimateActual.howTo.note')}
                         </span>
                     </li>
                 </ul>

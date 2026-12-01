@@ -11,12 +11,13 @@ const sample: BuilderSampleReport = {
     definition: {
         parameters: [projectsParameter],
         datasources: [
-            jqlSource('ds-children', 'ChildIssues', `${projectsJql} AND parent is not EMPTY AND issuetype not in subTaskIssueTypes()`, [
+            jqlSource('ds-children', 'ChildIssues', `${projectsJql} AND issuetype not in subTaskIssueTypes()`, [
                 fields.parent,
                 fields.status,
                 fields.storyPoints,
             ]),
             derivedSource('ds-progress', 'ParentProgress', 'ds-children', [
+                { type: 'filter', expression: 'IsNull(Field.parent) != true' },
                 {
                     type: 'group',
                     keys: [

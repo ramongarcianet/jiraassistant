@@ -3,11 +3,19 @@ import { useMemo, useState } from 'react';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 
+import { useLanguage } from '@/i18n';
+
 import { SelectButton } from '@components';
 
 import { orderBy } from '@utils';
 
-import { type EstimateUnit, type EstimateUnitKind, estimateUnits, type SprintWithEstimateUnit } from './estimate-unit';
+import {
+    type EstimateUnit,
+    type EstimateUnitKind,
+    estimateUnits,
+    getLocalizedEstimateUnit,
+    type SprintWithEstimateUnit,
+} from './estimate-unit';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler);
 
@@ -99,12 +107,12 @@ const chartOptions = {
     },
 };
 
-function getChartOptions(unit: EstimateUnit) {
+function getChartOptions(unitLabel: string) {
     return {
         ...chartOptions,
         scales: {
             ...chartOptions.scales,
-            y: { ...chartOptions.scales.y, title: { display: true, text: unit.label } },
+            y: { ...chartOptions.scales.y, title: { display: true, text: unitLabel } },
         },
     };
 }
@@ -120,11 +128,15 @@ function getUnitsInUse(sprintDetails: SprintWithEstimateUnit[]): EstimateUnit[] 
 }
 
 function VelocityChart({ sprintDetails }: VelocityChartProps) {
+    const { t } = useLanguage();
     const unitsInUse = useMemo(() => getUnitsInUse(sprintDetails), [sprintDetails]);
     const [selectedKind, setSelectedKind] = useState<EstimateUnitKind | undefined>(undefined);
     const unit = unitsInUse.find((u) => u.kind === selectedKind) ?? unitsInUse[0] ?? estimateUnits.points;
-    const unitOptions = useMemo(() => unitsInUse.map((u) => ({ label: u.label, value: u.kind })), [unitsInUse]);
-    const options = useMemo(() => getChartOptions(unit), [unit]);
+    const unitOptions = useMemo(
+        () => unitsInUse.map((u) => ({ label: getLocalizedEstimateUnit(u, t).label, value: u.kind })),
+        [unitsInUse, t],
+    );
+    const options = useMemo(() => getChartOptions(getLocalizedEstimateUnit(unit, t).label), [unit, t]);
 
     const chartData = useMemo(() => {
         const sprintLabels: string[] = [];
@@ -150,21 +162,21 @@ function VelocityChart({ sprintDetails }: VelocityChartProps) {
         return {
             labels: sprintLabels,
             datasets: [
-                { data: arrEstimated, label: 'Estimated', fill: true, tension: 0.3, ...lineChartColours[0] },
-                { data: arrCompleted, label: 'Completed', fill: true, tension: 0.3, ...lineChartColours[1] },
-                { data: arrIncomplete, label: 'Not completed', fill: true, tension: 0.3, ...lineChartColours[2] },
-                { data: arrTotal, label: 'Total', fill: true, tension: 0.3, ...lineChartColours[3] },
-                { data: arrAdded, label: 'Added to sprint', fill: true, tension: 0.3, ...lineChartColours[4] },
-                { data: arrRemoved, label: 'Removed from sprint', fill: true, tension: 0.3, ...lineChartColours[5] },
+                { data: arrEstimated, label: t('sprint.summary.estimated'), fill: true, tension: 0.3, ...lineChartColours[0] },
+                { data: arrCompleted, label: t('sprint.summary.completed'), fill: true, tension: 0.3, ...lineChartColours[1] },
+                { data: arrIncomplete, label: t('sprint.summary.notCompleted'), fill: true, tension: 0.3, ...lineChartColours[2] },
+                { data: arrTotal, label: t('sprint.summary.total'), fill: true, tension: 0.3, ...lineChartColours[3] },
+                { data: arrAdded, label: t('sprint.summary.added'), fill: true, tension: 0.3, ...lineChartColours[4] },
+                { data: arrRemoved, label: t('sprint.summary.removed'), fill: true, tension: 0.3, ...lineChartColours[5] },
             ],
         };
-    }, [sprintDetails, unit]);
+    }, [sprintDetails, unit, t]);
 
     return (
         <div className="p-4">
             {unitsInUse.length > 1 && (
                 <div className="flex flex-wrap items-center gap-3 mb-3 text-sm text-secondary">
-                    <span>The selected sprints are estimated in different units. Showing sprints estimated in:</span>
+                    <span>{t('sprint.chart.mixedUnits')}</span>
                     <SelectButton
                         items={unitOptions}
                         value={unit.kind}

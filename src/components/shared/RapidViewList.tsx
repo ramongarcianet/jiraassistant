@@ -14,27 +14,34 @@ interface RapidViewListProps {
     onChange: (value: RapidView | RapidView[] | null) => void;
     multiple?: boolean;
     placeholder?: string;
+    emptyMessage?: string;
 }
 
-export default function RapidViewList({ value, onChange, multiple = false, placeholder }: RapidViewListProps) {
+export default function RapidViewList({ value, onChange, multiple = false, placeholder, emptyMessage }: RapidViewListProps) {
     const [rapidViews, setRapidViews] = useState<RapidView[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         const jiraService = inject('JiraService');
 
-        jiraService.$jira.getRapidViews().then((views: any[]) => {
-            const sortedViews = views.sort((a, b) => a.name.localeCompare(b.name)).map((d) => ({ name: d.name, id: d.id }));
+        jiraService.$jira
+            .getRapidViews()
+            .then((views: any[]) => {
+                const sortedViews = (views || []).sort((a, b) => a.name.localeCompare(b.name)).map((d) => ({ name: d.name, id: d.id }));
 
-            setRapidViews(sortedViews);
-            setIsLoading(false);
+                setRapidViews(sortedViews);
 
-            if (value && Array.isArray(value) && value.length) {
-                const valIds = value.map((v) => v.id);
-                const filteredValue = sortedViews.filter((r) => valIds.includes(r.id));
-                onChange(filteredValue);
-            }
-        });
+                if (value && Array.isArray(value) && value.length) {
+                    const valIds = value.map((v) => v.id);
+                    const filteredValue = sortedViews.filter((r) => valIds.includes(r.id));
+                    onChange(filteredValue);
+                }
+            })
+            .catch((err: unknown) => {
+                console.error('Unable to load Jira board list:', err);
+                setRapidViews([]);
+            })
+            .finally(() => setIsLoading(false));
     }, []);
 
     if (multiple) {
@@ -44,6 +51,7 @@ export default function RapidViewList({ value, onChange, multiple = false, place
                 value={(value as RapidView[]) || []}
                 onChange={onChange}
                 placeholder={placeholder}
+                emptyMessage={emptyMessage}
                 disabled={isLoading || rapidViews.length === 0}
             />
         );
@@ -55,6 +63,7 @@ export default function RapidViewList({ value, onChange, multiple = false, place
             value={value as RapidView | null}
             onChange={onChange}
             placeholder={placeholder}
+            emptyMessage={emptyMessage}
             disabled={isLoading || rapidViews.length === 0}
         />
     );
@@ -72,10 +81,11 @@ interface MultiRapidViewSelectProps {
     value: RapidView[];
     onChange: (value: RapidView[]) => void;
     placeholder?: string;
+    emptyMessage?: string;
     disabled: boolean;
 }
 
-function MultiRapidViewSelect({ rapidViews, value, onChange, placeholder, disabled }: MultiRapidViewSelectProps) {
+function MultiRapidViewSelect({ rapidViews, value, onChange, placeholder, emptyMessage, disabled }: MultiRapidViewSelectProps) {
     const [query, setQuery] = useState('');
 
     const items = useMemo(
@@ -94,6 +104,7 @@ function MultiRapidViewSelect({ rapidViews, value, onChange, placeholder, disabl
             onFilter={setQuery}
             minLength={0}
             placeholder={placeholder || 'Start typing the board name here'}
+            emptyMessage={emptyMessage || 'No matching boards'}
             readonly={disabled}
         />
     );
@@ -104,10 +115,11 @@ interface SingleRapidViewSelectProps {
     value: RapidView | null;
     onChange: (value: RapidView | null) => void;
     placeholder?: string;
+    emptyMessage?: string;
     disabled: boolean;
 }
 
-function SingleRapidViewSelect({ rapidViews, value, onChange, placeholder, disabled }: SingleRapidViewSelectProps) {
+function SingleRapidViewSelect({ rapidViews, value, onChange, placeholder, emptyMessage, disabled }: SingleRapidViewSelectProps) {
     const [query, setQuery] = useState(value?.name || '');
 
     useEffect(() => {
@@ -134,7 +146,7 @@ function SingleRapidViewSelect({ rapidViews, value, onChange, placeholder, disab
             minLength={0}
             placeholder={placeholder || 'Start typing the board name here'}
             readonly={disabled}
-            emptyMessage="No matching boards"
+            emptyMessage={emptyMessage || 'No matching boards'}
         />
     );
 }

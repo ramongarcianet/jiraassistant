@@ -7,7 +7,7 @@ import { getProjectKeys, getUniqueUsersFromGroup } from '../utils';
 
 function getUserName(user: any, includeEmail?: boolean): string {
     if (!user) return '';
-    const name = user.name || user.emailAddress || user.displayName || '';
+    const name = user.name || user.accountId || user.emailAddress || user.displayName || '';
     return includeEmail && user.emailAddress ? user.emailAddress : name;
 }
 
@@ -76,6 +76,7 @@ export function getUserWiseWorklog(
     toDate: moment.Moment,
     state: any,
     epicDetails: any,
+    maxWorklogs?: number,
 ) {
     const svc = inject('UserUtilsService', 'SessionService');
     const { epicNameField: epicNameFieldInfo, jiraUser: currentJiraUser } = svc.$session.CurrentUser;
@@ -83,7 +84,9 @@ export function getUserWiseWorklog(
     const options = { epicNameField, epicDetails, ...svc };
 
     const isWorklogInRange = getWorklogFilter(fromDate, toDate, state);
+    const selectedUsers = state.userListMode === '2' ? new Set(getUniqueUsersFromGroup(state) || []) : undefined;
     const report: any = {};
+    let worklogCount = 0;
 
     issues.forEach((issue) => {
         const fields = issue.fields || {};
@@ -101,6 +104,14 @@ export function getUserWiseWorklog(
             }
 
             const userName = getUserName(worklog.author, true);
+            if (selectedUsers && !selectedUsers.has(userName)) {
+                return;
+            }
+            if (maxWorklogs && ++worklogCount > maxWorklogs) {
+                throw new Error(
+                    `The report contains more than ${maxWorklogs} worklogs after applying the selected users and date range. Narrow the filters and try again.`,
+                );
+            }
             const isCurrentUser = isSameJiraUser(worklog.author, currentJiraUser);
             let reportUser = report[userName];
             if (!reportUser) {

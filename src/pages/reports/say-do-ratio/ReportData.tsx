@@ -4,6 +4,7 @@ import classNames from 'classnames';
 
 import { Column, NoDataRow, ScrollableTable, TBody, THead, TRow } from '@/components/shared';
 import WorklogIndicator from '@/components/worklog-indicator';
+import { useLanguage } from '@/i18n';
 
 import SayDoRatioChart from './SayDoRatioChart';
 import SprintInfo from './SprintInfo';
@@ -14,8 +15,6 @@ interface ReportDataProps {
     reportData: BoardData[];
     settings: ReportSettings;
 }
-
-const changeLogErrorMessage = 'Unable to fetch change logs and hence data may not be accurate';
 
 function formatValue(value?: number, suffix = '%', defaultValue = ''): string {
     return value ? `${value}${suffix}` : defaultValue;
@@ -48,6 +47,7 @@ function loop(num: number, callback: (i: number) => React.ReactNode): React.Reac
 }
 
 function ReportData({ reportData, settings }: ReportDataProps) {
+    const { t } = useLanguage();
     const [selectedSprint, setSprint] = useState<SprintData | null>(null);
 
     return (
@@ -55,19 +55,21 @@ function ReportData({ reportData, settings }: ReportDataProps) {
             <ScrollableTable dataset={reportData} containerStyle={{ height: 'auto', maxHeight: '70%' }} exportable={false}>
                 <THead>
                     <TRow>
-                        <Column sortBy="name">Board Name</Column>
+                        <Column sortBy="name">{t('sayDo.table.boardName')}</Column>
                         <Column sortBy="velocity" className="text-center">
-                            Velocity
+                            {t('sayDo.table.velocity')}
                         </Column>
                         <Column sortBy="sayDoRatio" className="text-center">
-                            Say-Do-Ratio
+                            {t('sayDo.table.ratio')}
                         </Column>
                         <Column sortBy="averageCycleTime" className="text-center">
-                            Cycle Time
+                            {t('sayDo.table.cycleTime')}
                         </Column>
                         {loop(settings.noOfSprints, (i) => {
                             const sprintTitle =
-                                settings.noOfSprints === i + 1 ? 'Last sprint (n-1)' : `Sprint n${i - settings.noOfSprints}`;
+                                settings.noOfSprints === i + 1
+                                    ? t('sayDo.table.lastSprint')
+                                    : t('sayDo.table.sprint').replace('{number}', String(i - settings.noOfSprints));
                             return (
                                 <Column key={i} className="text-center">
                                     {sprintTitle}
@@ -84,7 +86,7 @@ function ReportData({ reportData, settings }: ReportDataProps) {
                                 {b.logUnavailable && (
                                     <span
                                         className="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400"
-                                        title={changeLogErrorMessage}
+                                        title={t('sayDo.table.changeLogWarning')}
                                     />
                                 )}
                             </td>
@@ -95,7 +97,7 @@ function ReportData({ reportData, settings }: ReportDataProps) {
                                 {formatValue(b.sayDoRatio)}
                                 {!!b.sayDoRatio && <WorklogIndicator value={b.sayDoRatio} maxHours={100} />}
                             </td>
-                            <td className="text-center">{b.averageCycleTime ? `${b.averageCycleTime} days` : '-'}</td>
+                            <td className="text-center">{b.averageCycleTime ? `${b.averageCycleTime} ${t('sayDo.table.days')}` : '-'}</td>
                             {b.sprintList.map((s, index) =>
                                 s ? (
                                     <td
@@ -112,7 +114,7 @@ function ReportData({ reportData, settings }: ReportDataProps) {
                                         {!b.logUnavailable && s.logUnavailable && (
                                             <span
                                                 className="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400"
-                                                title={changeLogErrorMessage}
+                                                title={t('sayDo.table.changeLogWarning')}
                                             />
                                         )}
                                         {!!s.sayDoRatio && <WorklogIndicator value={parseInt(s.sayDoRatio.toString())} maxHours={100} />}
@@ -126,19 +128,21 @@ function ReportData({ reportData, settings }: ReportDataProps) {
                         </tr>
                     )}
                 </TBody>
-                {!reportData?.length && <NoDataRow span={7}>No data available.</NoDataRow>}
+                {!reportData?.length && <NoDataRow span={7}>{t('sayDo.table.noData')}</NoDataRow>}
             </ScrollableTable>
 
-            <table className="hidden exportable" data-export-sheet-name="Say Do Ratio">
+            <table className="hidden exportable" data-export-sheet-name={t('sayDo.export.sheet')}>
                 <thead>
                     <tr>
-                        <th rowSpan={2}>Board Name</th>
-                        <th rowSpan={2}>Velocity</th>
-                        <th rowSpan={2}>Say-Do-Ratio</th>
-                        <th rowSpan={2}>Cycle Time</th>
+                        <th rowSpan={2}>{t('sayDo.table.boardName')}</th>
+                        <th rowSpan={2}>{t('sayDo.table.velocity')}</th>
+                        <th rowSpan={2}>{t('sayDo.table.ratio')}</th>
+                        <th rowSpan={2}>{t('sayDo.table.cycleTime')}</th>
                         {loop(settings.noOfSprints, (i) => {
                             const sprintTitle =
-                                settings.noOfSprints === i + 1 ? 'Last sprint (n-1)' : `Sprint n${i - settings.noOfSprints}`;
+                                settings.noOfSprints === i + 1
+                                    ? t('sayDo.table.lastSprint')
+                                    : t('sayDo.table.sprint').replace('{number}', String(i - settings.noOfSprints));
                             return (
                                 <th key={i} colSpan={3} className="text-center">
                                     {sprintTitle}
@@ -149,9 +153,9 @@ function ReportData({ reportData, settings }: ReportDataProps) {
                     <tr>
                         {loop(settings.noOfSprints, (i) => (
                             <React.Fragment key={i}>
-                                <th>Say-Do-Ratio</th>
-                                <th>Velocity</th>
-                                <th>Cycle Time</th>
+                                <th>{t('sayDo.table.ratio')}</th>
+                                <th>{t('sayDo.table.velocity')}</th>
+                                <th>{t('sayDo.table.cycleTime')}</th>
                             </React.Fragment>
                         ))}
                     </tr>
@@ -164,7 +168,7 @@ function ReportData({ reportData, settings }: ReportDataProps) {
                                 {b.velocity} {!!b.velocity && <span>({parseFloat(b.velocityGrowth?.toFixed(2) || '0')}%)</span>}
                             </td>
                             <td>{formatValue(b.sayDoRatio)}</td>
-                            <td>{formatValue(b.averageCycleTime, ' days')}</td>
+                            <td>{formatValue(b.averageCycleTime, ` ${t('sayDo.table.days')}`)}</td>
                             {b.sprintList.map((s, i) => (
                                 <React.Fragment key={i}>
                                     <td>{formatValue(s?.sayDoRatio)}</td>

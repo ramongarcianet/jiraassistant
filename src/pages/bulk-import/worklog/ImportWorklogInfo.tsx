@@ -31,7 +31,7 @@ function ImportWorklogInfo() {
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                Click <strong>Download Template</strong> to get a sample CSV file showing the expected format — columns are{' '}
+                                Click <strong>Download Template</strong> to get a sample XLSX file showing the expected format — columns are{' '}
                                 <strong>Ticket No</strong>, <strong>Start Date</strong>, <strong>Timespent</strong>, and{' '}
                                 <strong>Comment</strong>.
                             </span>
@@ -39,7 +39,7 @@ function ImportWorklogInfo() {
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                Fill in your worklog entries and save the file as CSV. Time spent can be entered as hours (e.g.{' '}
+                                Fill in your worklog entries in the XLSX file. Time spent can be entered as hours (e.g.{' '}
                                 <strong>8</strong>), hours and minutes (e.g. <strong>1h 30m</strong>), or Jira notation (e.g.{' '}
                                 <strong>1w 2d 3h</strong>).
                             </span>
@@ -47,7 +47,7 @@ function ImportWorklogInfo() {
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                Click <strong>Upload CSV</strong> <i className="fa fa-upload mx-1" /> to load your file. The table will
+                                Click <strong>Upload XLSX</strong> <i className="fa fa-upload mx-1" /> to load your file. The table will
                                 populate with your worklog entries, highlighting any validation errors in red.
                             </span>
                         </li>
@@ -95,7 +95,7 @@ function ImportWorklogInfo() {
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                Click <strong>Clear</strong> to reset the table and start fresh with a new CSV file.
+                                Click <strong>Clear</strong> to reset the table and start fresh with a new XLSX file.
                             </span>
                         </li>
                     </ul>

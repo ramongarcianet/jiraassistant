@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLocation, useNavigate } from 'react-router';
 
@@ -36,6 +36,12 @@ export function withAuthInfo<P extends WithAuthInfoProps>(Component: ComponentTy
         const [authInfo, setAuthInfo] = useState<AuthInfo | false>(false);
         const location = useLocation();
         const navigate = useNavigate();
+        const authAttemptRef = useRef<{ userId: number | null; pathname: string } | null>(null);
+        const authInfoRef = useRef(authInfo);
+
+        useEffect(() => {
+            authInfoRef.current = authInfo;
+        }, [authInfo]);
 
         const rawPathname = location.pathname;
         let pathname = rawPathname;
@@ -59,7 +65,12 @@ export function withAuthInfo<P extends WithAuthInfoProps>(Component: ComponentTy
 
         const tryAuthorize = useCallback(() => {
             if (shouldAuth) {
-                authenticateUser(userId, authInfo, pathname, navigate).then((result) => {
+                if (authAttemptRef.current?.userId === userId && authAttemptRef.current.pathname === pathname) {
+                    return;
+                }
+                authAttemptRef.current = { userId, pathname };
+
+                authenticateUser(userId, authInfoRef.current, pathname, navigate).then((result) => {
                     if (result !== undefined) {
                         setAuthInfo(result);
                         console.log('JA: Auth result:', result);
@@ -68,11 +79,15 @@ export function withAuthInfo<P extends WithAuthInfoProps>(Component: ComponentTy
                             navigate('/integrate');
                         }
                     }
+                }).finally(() => {
+                    if (authAttemptRef.current?.userId === userId && authAttemptRef.current.pathname === pathname) {
+                        authAttemptRef.current = null;
+                    }
                 });
             }
-        }, [userId, shouldAuth, allowsGuest, authInfo, pathname, navigate]);
+        }, [userId, shouldAuth, allowsGuest, pathname, navigate]);
 
-        useEffect(tryAuthorize, [userId, shouldAuth]);
+        useEffect(tryAuthorize, [tryAuthorize]);
 
         useEffect(() => {
             if (!shouldAuth) {

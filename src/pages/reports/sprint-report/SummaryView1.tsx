@@ -1,10 +1,12 @@
 import classNames from 'classnames';
 
+import { useLanguage } from '@/i18n';
+
 import { ScrollableTable, THead, TBody } from '@components';
 
-import { type EstimateUnit, getCommonEstimateUnit, getEstimateNoun, getEstimateValueLabel } from './estimate-unit';
+import { type EstimateUnit, getCommonEstimateUnit, getLocalizedEstimateUnit } from './estimate-unit';
 import SprintCloserCell from './SprintCloserCell';
-import { isClosed } from './utils';
+import { getSprintStateLabel, isClosed } from './utils';
 
 interface SummaryView1Props {
     sprintDetails: any[];
@@ -25,10 +27,10 @@ function SPChangeIndicator({ oldVal, newVal }: { oldVal?: number; newVal?: numbe
 }
 
 function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
+    const { t } = useLanguage();
     const commonUnit = getCommonEstimateUnit(sprintDetails);
-
     return (
-        <ScrollableTable dataset={sprintDetails} className="text-center text-sm" exportSheetName="Summary view 1">
+        <ScrollableTable dataset={sprintDetails} className="text-center text-sm" exportSheetName={t('sprint.tab.summary1')}>
             <THead>
                 <tr>
                     <th
@@ -36,13 +38,13 @@ function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
                         colSpan={2}
                         className="px-3 py-2 text-left font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10"
                     >
-                        Sprint details
+                        {t('sprint.summary.details')}
                     </th>
                     <th
                         colSpan={sprintDetails.length}
                         className="px-3 py-2 font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 text-center"
                     >
-                        Sprints
+                        {t('sprint.summary.sprints')}
                     </th>
                 </tr>
                 <tr>
@@ -52,7 +54,11 @@ function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
                             className="px-3 py-2 font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) min-w-[180px] text-center"
                         >
                             {sprint.sprint.name}
-                            {!commonUnit && <span className="block text-xs font-normal text-secondary">{sprint.estimateUnit.label}</span>}
+                            {!commonUnit && (
+                                <span className="block text-xs font-normal text-secondary">
+                                    {getLocalizedEstimateUnit(sprint.estimateUnit, t).label}
+                                </span>
+                            )}
                         </th>
                     ))}
                 </tr>
@@ -60,7 +66,7 @@ function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
             <TBody>
                 <tr className="border-b border-(--border-color) hover:bg-(--bg-hover)">
                     <td colSpan={2} className="px-3 py-2 text-left font-medium">
-                        Start date
+                        {t('sprint.summary.startDate')}
                     </td>
                     {sprintDetails.map((sprint, i) => (
                         <td key={i} className="px-3 py-2">
@@ -70,7 +76,7 @@ function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
                 </tr>
                 <tr className="border-b border-(--border-color) hover:bg-(--bg-hover)">
                     <td colSpan={2} className="px-3 py-2 text-left font-medium">
-                        Completed date
+                        {t('sprint.summary.completedDate')}
                     </td>
                     {sprintDetails.map((sprint, i) => (
                         <td key={i} className="px-3 py-2">
@@ -80,7 +86,7 @@ function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
                 </tr>
                 <tr className="border-b border-(--border-color) hover:bg-(--bg-hover)">
                     <td colSpan={2} className="px-3 py-2 text-left font-medium">
-                        Current status
+                        {t('sprint.summary.currentStatus')}
                     </td>
                     {sprintDetails.map((sprint, i) => (
                         <td key={i} className="px-3 py-2">
@@ -90,14 +96,14 @@ function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
                                     isClosed(sprint.sprint.state) ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800',
                                 )}
                             >
-                                {sprint.sprint.state}
+                                {getSprintStateLabel(sprint.sprint.state, t)}
                             </span>
                         </td>
                     ))}
                 </tr>
                 <tr className="border-b-2 border-(--border-color) hover:bg-(--bg-hover)">
                     <td colSpan={2} className="px-3 py-2 text-left font-medium">
-                        Closed by
+                        {t('sprint.summary.closedBy')}
                     </td>
                     {sprintDetails.map((sprint, i) => (
                         <td key={i} className="px-3 py-2">
@@ -107,7 +113,7 @@ function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
                 </tr>
 
                 <SectionRows
-                    label="Estimated"
+                    label="estimated"
                     sprintDetails={sprintDetails}
                     spField="estimateIssuesSP"
                     spOldField="estimateIssuesSPOld"
@@ -117,7 +123,7 @@ function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
                 />
 
                 <SectionRows
-                    label="Total"
+                    label="total"
                     sprintDetails={sprintDetails}
                     spField="totalIssuesSP"
                     spOldField="totalIssuesSPOld"
@@ -127,7 +133,7 @@ function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
                 />
 
                 <SectionRows
-                    label="Completed"
+                    label="completed"
                     sprintDetails={sprintDetails}
                     spField="completedSP"
                     spOldField="completedSPOld"
@@ -137,7 +143,7 @@ function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
                 />
 
                 <SectionRows
-                    label="Not completed"
+                    label="notCompleted"
                     sprintDetails={sprintDetails}
                     spField="incompletedSP"
                     spOldField="incompletedSPOld"
@@ -147,7 +153,7 @@ function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
                 />
 
                 <SectionRows
-                    label="Added to sprint"
+                    label="added"
                     sprintDetails={sprintDetails}
                     spField="addedSP"
                     spOldField="addedSPOld"
@@ -157,7 +163,7 @@ function SummaryView1({ sprintDetails, formatDateTime }: SummaryView1Props) {
                 />
 
                 <SectionRows
-                    label="Removed from sprint"
+                    label="removed"
                     sprintDetails={sprintDetails}
                     spField="removedSP"
                     spOldField="removedSPOld"
@@ -183,7 +189,8 @@ interface SectionRowsProps {
 }
 
 function SectionRows({ label, sprintDetails, spField, spOldField, withSPField, countField, unit, isLast }: SectionRowsProps) {
-    const estimateNoun = getEstimateNoun(unit);
+    const { t } = useLanguage();
+    const estimateNoun = unit?.kind === 'points' ? t('sprint.unit.points.short') : t('sprint.unit.estimate');
     const borderClass = isLast ? '' : 'border-b-2 border-(--border-color)';
     const sectionColor = getSectionColor(label);
 
@@ -191,9 +198,9 @@ function SectionRows({ label, sprintDetails, spField, spOldField, withSPField, c
         <>
             <tr className="border-b border-(--border-color)/50 hover:bg-(--bg-hover)">
                 <td rowSpan={4} className={`px-3 py-2 font-semibold text-left ${borderClass} ${sectionColor} w-36 align-middle`}>
-                    {label}
+                    {t(`sprint.summary.${label}`)}
                 </td>
-                <td className="px-3 py-2 text-left text-secondary text-xs">{getEstimateValueLabel(unit)}</td>
+                <td className="px-3 py-2 text-left text-secondary text-xs">{getLocalizedEstimateUnit(unit, t).label}</td>
                 {sprintDetails.map((sprint, i) => (
                     <td key={i} className="px-3 py-2 font-medium">
                         <SPChangeIndicator oldVal={sprint[spOldField]} newVal={sprint[spField]} />
@@ -201,7 +208,9 @@ function SectionRows({ label, sprintDetails, spField, spOldField, withSPField, c
                 ))}
             </tr>
             <tr className="border-b border-(--border-color)/50 hover:bg-(--bg-hover)">
-                <td className="px-3 py-2 text-left text-secondary text-xs">Tickets with {estimateNoun}</td>
+                <td className="px-3 py-2 text-left text-secondary text-xs">
+                    {t('sprint.summary.ticketsWith').replace('{estimate}', estimateNoun)}
+                </td>
                 {sprintDetails.map((sprint, i) => (
                     <td key={i} className="px-3 py-2">
                         {sprint[withSPField]}
@@ -209,7 +218,9 @@ function SectionRows({ label, sprintDetails, spField, spOldField, withSPField, c
                 ))}
             </tr>
             <tr className="border-b border-(--border-color)/50 hover:bg-(--bg-hover)">
-                <td className="px-3 py-2 text-left text-secondary text-xs">Tickets without {estimateNoun}</td>
+                <td className="px-3 py-2 text-left text-secondary text-xs">
+                    {t('sprint.summary.ticketsWithout').replace('{estimate}', estimateNoun)}
+                </td>
                 {sprintDetails.map((sprint, i) => (
                     <td key={i} className="px-3 py-2">
                         {sprint[countField] - sprint[withSPField]}
@@ -217,7 +228,7 @@ function SectionRows({ label, sprintDetails, spField, spOldField, withSPField, c
                 ))}
             </tr>
             <tr className={`${borderClass} hover:bg-(--bg-hover)`}>
-                <td className="px-3 py-2 text-left text-secondary text-xs font-medium">Total tickets</td>
+                <td className="px-3 py-2 text-left text-secondary text-xs font-medium">{t('sprint.summary.totalTickets')}</td>
                 {sprintDetails.map((sprint, i) => (
                     <td key={i} className="px-3 py-2 font-semibold">
                         {sprint[countField]}
@@ -230,17 +241,17 @@ function SectionRows({ label, sprintDetails, spField, spOldField, withSPField, c
 
 function getSectionColor(label: string): string {
     switch (label) {
-        case 'Estimated':
+        case 'estimated':
             return 'text-indigo-600';
-        case 'Total':
+        case 'total':
             return 'text-purple-600';
-        case 'Completed':
+        case 'completed':
             return 'text-green-600';
-        case 'Not completed':
+        case 'notCompleted':
             return 'text-red-500';
-        case 'Added to sprint':
+        case 'added':
             return 'text-amber-600';
-        case 'Removed from sprint':
+        case 'removed':
             return 'text-orange-600';
         default:
             return '';

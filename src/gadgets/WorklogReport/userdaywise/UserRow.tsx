@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 import Indicator from '../../../components/worklog-indicator';
 import { addWorklog } from '../actions';
@@ -221,9 +221,14 @@ function UserTickets({
     convertSecs,
     formatTime,
 }: UserTicketsProps) {
+    const pageSize = 25;
+    const [visibleCount, setVisibleCount] = useState(pageSize);
+    const tickets = user.tickets || [];
+    const visibleTickets = tickets.slice(0, visibleCount);
+
     return (
         <>
-            {user.tickets?.map((t: any, i: number) => (
+            {visibleTickets.map((t: any, i: number) => (
                 <TicketRow
                     key={i}
                     isSprint={isSprint}
@@ -240,6 +245,15 @@ function UserTickets({
                     formatTime={formatTime}
                 />
             ))}
+            {visibleCount < tickets.length && (
+                <tr className="auto-wrap">
+                    <td colSpan={1000} className="text-center py-2">
+                        <button type="button" className="btn btn-sm btn-secondary" onClick={() => setVisibleCount((count) => count + pageSize)}>
+                            Mostrar {Math.min(pageSize, tickets.length - visibleCount)} tickets más ({tickets.length - visibleCount} pendientes)
+                        </button>
+                    </td>
+                </tr>
+            )}
         </>
     );
 }

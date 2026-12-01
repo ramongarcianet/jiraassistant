@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import Papa from 'papaparse';
-
 import { translate, useLanguage, type AppLanguage } from '@/i18n';
 
 import { inject } from '@services';
 
 import { Checkbox, Column, NoDataRow, ScrollableTable, TBody, THead, TRow } from '@components';
 
-import { exportCsv, getErrorMessage, parseImportDate, parseTimespent, type ImportDateOrder } from '@utils';
+import { getErrorMessage, parseImportDate, parseTimespent, type ImportDateOrder } from '@utils';
 
 import type { Issue } from '@types';
 
+import { downloadXlsx, readXlsxFile } from '../xlsx';
 import { fieldMapping, wlStatusError, wlStatusExcluded, wlStatusInvalid, wlStatusWillImport } from './worklog-utils';
+import { getWorklogTemplateRows } from './template';
 import WorklogActionBar from './WorklogActionBar';
 import WorklogEmptyState from './WorklogEmptyState';
 import WorklogPageHeader from './WorklogPageHeader';
@@ -75,8 +75,8 @@ export default function ImportWorklogPage() {
     const { language, t } = useLanguage();
     const fileSelectorRef = useRef<HTMLInputElement>(null);
 
-    const { $utils, $userutils, $ticket, $q, $worklog, $session, $message } = useMemo(
-        () => inject('UtilsService', 'UserUtilsService', 'TicketService', 'QueueService', 'WorklogService', 'SessionService', 'MessageService'),
+    const { $utils, $userutils, $ticket, $q, $worklog, $message } = useMemo(
+        () => inject('UtilsService', 'UserUtilsService', 'TicketService', 'QueueService', 'WorklogService', 'MessageService'),
         [],
     );
 
@@ -84,8 +84,12 @@ export default function ImportWorklogPage() {
     const [ticketSummary, setTicketSummary] = useState<Record<string, TicketSummary>>({});
     const [selectAll, setSelectAll] = useState(false);
     const [selectedCount, setSelectedCount] = useState<number | ''>('');
-    const [autoUpload, setAutoUpload] = useState(() => $session.CurrentUser.autoUpload || false);
+    // A bulk import is expected to reach Jira unless the user explicitly opts to
+    // keep the entries as local pending worklogs.
+    const [autoUpload, setAutoUpload] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
+    const [isReadingFile, setIsReadingFile] = useState(false);
+    const [fileError, setFileError] = useState('');
     const [dateOrder, setDateOrder] = useState<ImportDateOrder>('auto');
     const rawRowsRef = useRef<RawWorklog[] | null>(null);
     const loadIdRef = useRef(0);
@@ -94,7 +98,10 @@ export default function ImportWorklogPage() {
         const uploadCompleted = () => {
             $message.info(t('worklogImport.message.uploadCompleted'));
             setIsLoading(false);
-            setSelectedCount('');
+            setWorklogData((current) => {
+                setSelectedCount(current?.filter((worklog) => worklog.selected).length || '');
+                return current ? [...current] : current;
+            });
         };
         $q.on('completed', uploadCompleted);
         return () => $q.off('completed', uploadCompleted);
@@ -176,31 +183,40 @@ export default function ImportWorklogPage() {
         [getSelectedLogs, $ticket, $message, language, t],
     );
 
-    const fileSelected = useCallback(() => {
+    const fileSelected = useCallback(async () => {
         const selector = fileSelectorRef.current;
         if (!selector) return;
 
         const file = selector.files?.[0];
         if (file) {
-            if (!file.name.toLowerCase().endsWith('.csv')) {
-                $message.warning(t('worklogImport.message.invalidFile'));
+            setFileError('');
+            if (!file.name.toLowerCase().endsWith('.xlsx')) {
+                const message = t('worklogImport.message.invalidFile');
+                setFileError(message);
+                $message.warning(message);
                 selector.value = '';
                 return;
             }
 
-            Papa.parse<RawWorklog, File>(file, {
-                header: true,
-                transformHeader,
-                skipEmptyLines: 'greedy',
-                complete: (result) => {
-                    const { data } = result;
-                    if (!data || !data.length) {
-                        $message.warning(t('worklogImport.message.noRows'), t('worklogImport.message.noRecords'));
-                    }
-                    rawRowsRef.current = data;
-                    processData(data, dateOrder);
-                },
-            });
+            setIsReadingFile(true);
+            try {
+                const parsed = await readXlsxFile(file, 5000);
+                const mappedHeaders = parsed.headers.map(transformHeader);
+                const data = parsed.records.map(({ values }) =>
+                    mappedHeaders.reduce<RawWorklog>((row, header, index) => {
+                        if (header) row[header] = values[index] || '';
+                        return row;
+                    }, {}),
+                );
+                rawRowsRef.current = data;
+                processData(data, dateOrder);
+            } catch (err) {
+                const message = err instanceof Error ? err.message : t('worklogImport.message.invalidFile');
+                setFileError(message);
+                $message.warning(message);
+            } finally {
+                setIsReadingFile(false);
+            }
         }
         selector.value = '';
     }, [transformHeader, processData, $message, dateOrder, t]);
@@ -218,6 +234,7 @@ export default function ImportWorklogPage() {
     const uploadWorklog = useCallback(async (log: WorklogRow) => {
         const { ticketNo, startDate, timespent, comment } = log;
 
+        log.disabled = true;
         log.status = 'Uploading...';
         setWorklogData((prev) => (prev ? [...prev] : null));
 
@@ -229,8 +246,9 @@ export default function ImportWorklogPage() {
             log.worklogId = wlId.id;
             setWorklogData((prev) => (prev ? [...prev] : null));
         } catch (err) {
-            log.disabled = true;
-            log.selected = false;
+            // Keep failed rows selected so the user can retry them.
+            log.disabled = false;
+            log.selected = true;
             log.status = wlStatusError;
             log.error = getErrorMessage(err, t('worklogImport.error.uploadFailed'));
             setWorklogData((prev) => (prev ? [...prev] : null));
@@ -276,9 +294,6 @@ export default function ImportWorklogPage() {
             uploadSelectedWorklogs(selectedWorklogs);
         } else {
             const savedWorklogs = selectedWorklogs.map((wl) => {
-                wl.selected = false;
-                wl.disabled = true;
-
                 const { ticketNo, startDate, timespent, comment } = wl;
                 const hour = Math.floor((timespent as number) / (60 * 60));
                 const mins = Math.floor(((timespent as number) % (60 * 60)) / 60);
@@ -289,9 +304,14 @@ export default function ImportWorklogPage() {
                 return $worklog.saveWorklog(entry).then(
                     (s) => {
                         wl.id = parseInt(s.id) || 0;
+                        wl.selected = false;
+                        wl.disabled = true;
                         wl.status = 'Imported. Not Uploaded';
                     },
                     (err: unknown) => {
+                        // A failed local import remains available for retry.
+                        wl.selected = true;
+                        wl.disabled = false;
                         wl.status = wlStatusError;
                         wl.error = getErrorMessage(err, t('worklogImport.error.saveFailed'));
                     },
@@ -301,7 +321,7 @@ export default function ImportWorklogPage() {
             Promise.all(savedWorklogs).then(() => {
                 $message.info(t('worklogImport.message.importCompleted'));
                 setWorklogData((prev) => (prev ? [...prev] : null));
-                setSelectedCount('');
+                setSelectedCount(worklogData.filter((worklog) => worklog.selected).length || '');
                 setIsLoading(false);
             });
         }
@@ -340,16 +360,7 @@ export default function ImportWorklogPage() {
     );
 
     const downloadTemplate = useCallback(() => {
-        const today = new Date().format('dd-MMM-yyyy HH:mm:ss');
-        const lines = [
-            'Ticket No,Start Date,Timespent,Comment',
-            `JA-1001,${today},1w 2d 3h 4m,Logs 59 hours and 4 mins`,
-            `JA-1001,${today},1d 1h,Logs 9 hours`,
-            `JA-1002,${today},12.5,Logs 12 hours and 30 mins`,
-            `JA-1003,${today},14:4,Logs 14 hours and 40 mins`,
-            `JA-1003,${today},8,Logs 8 hours`,
-        ];
-        exportCsv(lines.join('\n'), 'sample_worklog');
+        return downloadXlsx(getWorklogTemplateRows(), 'sample_worklog', 'Worklogs');
     }, []);
 
     const clearWorklogs = useCallback(() => {
@@ -385,13 +396,24 @@ export default function ImportWorklogPage() {
     return (
         <div className="bulk-import-worklog-page">
             <WorklogPageHeader
-                isLoading={isLoading}
+                isLoading={isLoading || isReadingFile}
                 dateOrder={dateOrder}
                 onDateOrderChange={dateOrderChanged}
                 onDownloadTemplate={downloadTemplate}
                 onUploadClick={() => fileSelectorRef.current?.click()}
                 fileSelectorProps={{ ref: fileSelectorRef, onChange: fileSelected }}
             />
+
+            {isReadingFile && (
+                <div className="mx-4 sm:mx-6 mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-300">
+                    <i className="fa fa-spinner fa-spin mr-2" /> Reading XLSX file...
+                </div>
+            )}
+            {!!fileError && (
+                <div className="mx-4 sm:mx-6 mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">
+                    <i className="fa fa-exclamation-circle mr-2" /> {fileError}
+                </div>
+            )}
 
             {worklogData ? (
                 <div className="import-content">

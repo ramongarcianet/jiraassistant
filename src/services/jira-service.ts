@@ -344,7 +344,7 @@ export default class JiraService {
             let hasNext = true;
             while (hasNext) {
                 const params = { jql, fields, maxResults: wanted - issues.length, startAt: issues.length };
-                const result = await this.$ajax.get<OffsetSearchResponse>(prepareUrlWithQueryString(ApiUrls.searchLegacyV2, params));
+                const result = await this.$ajax.post<OffsetSearchResponse>(ApiUrls.searchLegacyV2, params);
                 const page = result.issues ?? [];
                 issues.push(...page);
                 hasNext = page.length > 0 && issues.length < Math.min(result.total ?? 0, wanted);

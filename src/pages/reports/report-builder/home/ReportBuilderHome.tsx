@@ -15,6 +15,7 @@ import { builderReportType, type SavedBuilderReport } from '../report-store';
 import { getSampleReport, sampleCategories, sampleReports } from '../samples';
 import { getMissingSampleFields } from '../samples/custom-fields';
 import type { BuilderSampleDefinition } from '../samples/types';
+import SpanishReportBuilderScope from '../spanish-localization';
 
 const pageDescription =
     'Design reports with tables, charts and sub-reports from Jira issues, sprints, worklogs, files and more. Open one of your reports, create a new one or start from a sample.';
@@ -134,18 +135,20 @@ export default function ReportBuilderHome() {
     const openSample = useCallback(({ id }: SampleReportItem) => navigate(`${basePath}/sample/${id}`), [navigate, basePath]);
 
     return (
-        <ReportGallery
-            title="Report Builder"
-            description={pageDescription}
-            icon="fa-pen-ruler"
-            savedReports={savedReports.items}
-            samples={samples}
-            categories={sampleCategories}
-            samplesHelpText={samplesHelpText}
-            onCreate={createReport}
-            onOpenReport={openReport}
-            onDeleteReport={savedReports.remove}
-            onOpenSample={openSample}
-        />
+        <SpanishReportBuilderScope>
+            <ReportGallery
+                title="Report Builder"
+                description={pageDescription}
+                icon="fa-pen-ruler"
+                savedReports={savedReports.items}
+                samples={samples}
+                categories={sampleCategories}
+                samplesHelpText={samplesHelpText}
+                onCreate={createReport}
+                onOpenReport={openReport}
+                onDeleteReport={savedReports.remove}
+                onOpenSample={openSample}
+            />
+        </SpanishReportBuilderScope>
     );
 }

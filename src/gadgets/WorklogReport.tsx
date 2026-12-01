@@ -27,6 +27,15 @@ import SettingsDialog from './WorklogReport/settings/SettingsDialog';
 import WorklogReportInfo from './WorklogReport/WorklogReportInfo';
 
 const reportErrorMessage = 'Unable to generate the report. Look at console log for more details';
+const reportLoadTimeoutMs = 120000;
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+    let timer: ReturnType<typeof setTimeout>;
+    const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('The worklog report took too long to load. Reduce the date range or filters and try again.')), timeoutMs);
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
 
 function WorklogReportInner(props: BaseGadgetProps) {
     const gadgetHook = useBaseGadget(props, {
@@ -40,7 +49,7 @@ function WorklogReportInner(props: BaseGadgetProps) {
     const dispatch = useWorklogDispatch();
     const getState = useWorklogGetState();
 
-    const { reportLoaded, loadingData, showWorklogPopup, worklogItem, userGroups } = state;
+    const { reportLoaded, loadingData, showWorklogPopup, worklogItem, userGroups, errorTitle, errorMessage } = state;
 
     const selSprintsRef = useRef<any>(state.selSprints);
     const dateRangeRef = useRef<any>(state.dateRange);
@@ -66,12 +75,15 @@ function WorklogReportInner(props: BaseGadgetProps) {
 
         gadgetHook.setIsLoading(true);
         try {
-            await fetchData(dispatch, getState)();
+            await withTimeout(fetchData(dispatch, getState)(), reportLoadTimeoutMs);
         } catch (err: unknown) {
             console.error('Error generating worklog report:', err);
             const { $message } = inject('MessageService');
-            $message.error(getErrorMessage(err, reportErrorMessage), 'Worklog report');
+            const message = getErrorMessage(err, reportErrorMessage);
+            dispatch({ loadingData: false, reportLoaded: false, errorTitle: 'Worklog report', errorMessage: message });
+            $message.error(message, 'Worklog report');
         } finally {
+            dispatch({ loadingData: false });
             gadgetHook.setIsLoading(false);
         }
     }, [dispatch, getState, gadgetHook]);
@@ -111,6 +123,16 @@ function WorklogReportInner(props: BaseGadgetProps) {
         [dispatch, props.isGadget, saveSettings],
     );
 
+    const handleUsersChanged = useCallback(
+        async (worklogUserIds: string[]) => {
+            const overrideState = { worklogUserIds, userListMode: '2' };
+            dispatch(overrideState);
+            await saveSettings(undefined, overrideState);
+            await refreshData();
+        },
+        [dispatch, refreshData, saveSettings],
+    );
+
     const handleWorklogDone = useCallback(() => {
         dispatch({ showWorklogPopup: false, worklogItem: null });
     }, [dispatch]);
@@ -121,7 +143,7 @@ function WorklogReportInner(props: BaseGadgetProps) {
 
     const renderCustomActions = () => (
         <>
-            {!showSettings && <CustomActions onInputChanged={inputChanged} showGroupsPopup={() => setShowGroupsPopup(true)} />}
+            {!showSettings && <CustomActions onInputChanged={inputChanged} onUsersChanged={handleUsersChanged} showGroupsPopup={() => setShowGroupsPopup(true)} />}
             <Button
                 layout="plain"
                 leftIcon={<i className="fa fa-cogs" />}
@@ -142,6 +164,11 @@ function WorklogReportInner(props: BaseGadgetProps) {
             <div className="worklog-report-container">
                 {showSettings && <SettingsDialog onHide={handleSettingsHide} />}
                 {showGroupsPopup && <GroupEditor groups={userGroups} onHide={handleGroupsHide} />}
+                {!!errorMessage && !loadingData && (
+                    <div className="m-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">
+                        <strong>{errorTitle || 'Worklog report'}:</strong> {errorMessage}
+                    </div>
+                )}
                 {!reportLoaded && !loadingData && <WorklogReportInfo />}
                 {reportLoaded && <Report isLoading={loadingData} onSettingsChanged={() => saveSettings()} />}
                 {showWorklogPopup && (

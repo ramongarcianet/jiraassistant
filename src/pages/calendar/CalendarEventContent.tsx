@@ -71,7 +71,7 @@ export default function CalendarEventContent({
     const isLoading = loadingEventIds?.has(String(entry.id));
     let leftIcon: React.ReactElement | null = null;
 
-    if (entryType === 1) {
+    if (entryType === 1 && !readOnly) {
         const w = srcObj as Worklog;
 
         if (isLoading) {
@@ -87,7 +87,7 @@ export default function CalendarEventContent({
                 <i className="fa fa-ellipsis-v float-start" title="Show options" onClick={handleContextMenuClick} data-event-icon="true" />
             );
         }
-    } else if (entryType === 2) {
+    } else if (entryType === 2 && !readOnly) {
         const m = srcObj as Meeting;
         const hasWorklog = events.some((e) => e.parentId === entry.id && e.data.entryType === 1);
 

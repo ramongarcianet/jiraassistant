@@ -1,6 +1,6 @@
 import type { JiraFieldDefinition } from '@types';
 
-import type { ParsedFile } from './csv';
+import type { ParsedFile } from './xlsx';
 import { getKindFromSchema, getUnsupportedReason, pseudoFields, rowStatusField, selectorField, type ResolvedHeader } from './field-kinds';
 import type { ImportCell, ImportColumn, ImportRow, RawRecord } from './types';
 

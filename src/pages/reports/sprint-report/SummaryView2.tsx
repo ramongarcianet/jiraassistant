@@ -2,11 +2,13 @@ import { useCallback, useState } from 'react';
 
 import classNames from 'classnames';
 
+import { useLanguage } from '@/i18n';
+
 import { ScrollableTable, THead, TBody } from '@components';
 
-import { getCommonEstimateUnit, getEstimateNoun } from './estimate-unit';
+import { getCommonEstimateUnit, getLocalizedEstimateUnit } from './estimate-unit';
 import SprintCloserCell from './SprintCloserCell';
-import { isClosed, isIconUrl } from './utils';
+import { getSprintStateLabel, isClosed, isIconUrl } from './utils';
 
 interface SummaryView2Props {
     sprintDetails: any[];
@@ -14,91 +16,89 @@ interface SummaryView2Props {
 }
 
 function SummaryView2({ sprintDetails, formatDateTime }: SummaryView2Props) {
+    const { t } = useLanguage();
     const commonUnit = getCommonEstimateUnit(sprintDetails);
-    const estimateNoun = getEstimateNoun(commonUnit);
-    const valueHeader = commonUnit?.shortLabel ?? 'Estimate';
-    const helpTitle = `Tickets with ${estimateNoun} + Tickets without ${estimateNoun} = Total ticket count`;
+    const estimateNoun = commonUnit?.kind === 'points' ? t('sprint.unit.points') : t('sprint.unit.estimate');
+    const valueHeader = getLocalizedEstimateUnit(commonUnit, t).shortLabel;
+    const helpTitle = t('sprint.summary.countHelp').replace('{estimate}', estimateNoun);
 
     return (
         <>
             <div className="p-4 text-sm text-secondary">
-                <strong>Notes:</strong>
+                <strong>{t('sprint.summary.notes')}</strong>
                 <ul className="list-disc pl-6 mt-1 space-y-0.5">
-                    <li>* Tickets highlighted below are changes in scope of the sprint</li>
-                    <li>
-                        Count of tickets format: Count of tickets with {estimateNoun} + Count of tickets without {estimateNoun} = Total
-                        count of tickets
-                    </li>
+                    <li>{t('sprint.summary.scopeChanges')}</li>
+                    <li>{helpTitle}</li>
                 </ul>
             </div>
-            <ScrollableTable className="text-sm" exportSheetName="Summary view 2">
+            <ScrollableTable className="text-sm" exportSheetName={t('sprint.tab.summary2')}>
                 <THead>
                     <tr>
                         <th
                             rowSpan={2}
                             className="px-3 py-2 text-left font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 min-w-[160px]"
                         >
-                            Sprint
+                            {t('sprint.summary.sprint')}
                         </th>
                         <th
                             rowSpan={2}
                             className="px-3 py-2 font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 min-w-[120px]"
                         >
-                            Start Date
+                            {t('sprint.summary.startDateTitle')}
                         </th>
                         <th
                             rowSpan={2}
                             className="px-3 py-2 font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 min-w-[120px]"
                         >
-                            Completed Date
+                            {t('sprint.summary.completedDateTitle')}
                         </th>
                         <th
                             rowSpan={2}
                             className="px-3 py-2 font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 min-w-[80px]"
                         >
-                            Status
+                            {t('sprint.summary.status')}
                         </th>
                         <th
                             rowSpan={2}
                             className="px-3 py-2 font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 min-w-[100px]"
                         >
-                            Closed by
+                            {t('sprint.summary.closedBy')}
                         </th>
                         <th
                             colSpan={2}
                             className="px-3 py-2 font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 text-center bg-indigo-500/10"
                         >
-                            Estimated
+                            {t('sprint.summary.estimated')}
                         </th>
                         <th
                             colSpan={2}
                             className="px-3 py-2 font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 text-center bg-purple-500/10"
                         >
-                            Total Issues
+                            {t('sprint.summary.totalIssues')}
                         </th>
                         <th
                             colSpan={2}
                             className="px-3 py-2 font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 text-center bg-green-500/10"
                         >
-                            Completed Issues
+                            {t('sprint.summary.completedIssues')}
                         </th>
                         <th
                             colSpan={2}
                             className="px-3 py-2 font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 text-center bg-red-500/10"
                         >
-                            Issues Not Completed
+                            {t('sprint.summary.issuesNotCompleted')}
                         </th>
                         <th
                             colSpan={2}
                             className="px-3 py-2 font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 text-center bg-amber-500/10"
                         >
-                            Added to sprint
+                            {t('sprint.summary.added')}
                         </th>
                         <th
                             colSpan={2}
                             className="px-3 py-2 font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) sticky top-0 z-10 text-center bg-orange-500/10"
                         >
-                            Removed from sprint
+                            {t('sprint.summary.removed')}
                         </th>
                     </tr>
                     <tr>
@@ -106,37 +106,37 @@ function SummaryView2({ sprintDetails, formatDateTime }: SummaryView2Props) {
                             {valueHeader}
                         </th>
                         <th className="px-2 py-1 text-center text-xs font-medium text-secondary border-b border-(--border-color) bg-(--bg-secondary)">
-                            Count <i className="fa fa-question-circle opacity-50" title={helpTitle} />
+                            {t('sprint.summary.count')} <i className="fa fa-question-circle opacity-50" title={helpTitle} />
                         </th>
                         <th className="px-2 py-1 text-center text-xs font-medium text-secondary border-b border-(--border-color) bg-(--bg-secondary)">
                             {valueHeader}
                         </th>
                         <th className="px-2 py-1 text-center text-xs font-medium text-secondary border-b border-(--border-color) bg-(--bg-secondary)">
-                            Count <i className="fa fa-question-circle opacity-50" title={helpTitle} />
+                            {t('sprint.summary.count')} <i className="fa fa-question-circle opacity-50" title={helpTitle} />
                         </th>
                         <th className="px-2 py-1 text-center text-xs font-medium text-secondary border-b border-(--border-color) bg-(--bg-secondary)">
                             {valueHeader}
                         </th>
                         <th className="px-2 py-1 text-center text-xs font-medium text-secondary border-b border-(--border-color) bg-(--bg-secondary)">
-                            Count <i className="fa fa-question-circle opacity-50" title={helpTitle} />
+                            {t('sprint.summary.count')} <i className="fa fa-question-circle opacity-50" title={helpTitle} />
                         </th>
                         <th className="px-2 py-1 text-center text-xs font-medium text-secondary border-b border-(--border-color) bg-(--bg-secondary)">
                             {valueHeader}
                         </th>
                         <th className="px-2 py-1 text-center text-xs font-medium text-secondary border-b border-(--border-color) bg-(--bg-secondary)">
-                            Count <i className="fa fa-question-circle opacity-50" title={helpTitle} />
+                            {t('sprint.summary.count')} <i className="fa fa-question-circle opacity-50" title={helpTitle} />
                         </th>
                         <th className="px-2 py-1 text-center text-xs font-medium text-secondary border-b border-(--border-color) bg-(--bg-secondary)">
                             {valueHeader}
                         </th>
                         <th className="px-2 py-1 text-center text-xs font-medium text-secondary border-b border-(--border-color) bg-(--bg-secondary)">
-                            Count <i className="fa fa-question-circle opacity-50" title={helpTitle} />
+                            {t('sprint.summary.count')} <i className="fa fa-question-circle opacity-50" title={helpTitle} />
                         </th>
                         <th className="px-2 py-1 text-center text-xs font-medium text-secondary border-b border-(--border-color) bg-(--bg-secondary)">
                             {valueHeader}
                         </th>
                         <th className="px-2 py-1 text-center text-xs font-medium text-secondary border-b border-(--border-color) bg-(--bg-secondary)">
-                            Count <i className="fa fa-question-circle opacity-50" title={helpTitle} />
+                            {t('sprint.summary.count')} <i className="fa fa-question-circle opacity-50" title={helpTitle} />
                         </th>
                     </tr>
                 </THead>
@@ -157,6 +157,7 @@ interface SprintDetailsRowProps {
 }
 
 function SprintDetailsRow({ sprint, formatDateTime, showUnit }: SprintDetailsRowProps) {
+    const { t } = useLanguage();
     const [expanded, setExpanded] = useState(false);
 
     const toggleExpanded = useCallback(() => setExpanded((prev) => !prev), []);
@@ -169,7 +170,7 @@ function SprintDetailsRow({ sprint, formatDateTime, showUnit }: SprintDetailsRow
                 className="border-b border-(--border-color) cursor-pointer hover:bg-(--bg-hover) transition-colors"
                 data-sprint-id={sprint.sprint.id}
                 onClick={toggleExpanded}
-                title="Click to expand and view individual ticket details"
+                title={t('sprint.summary.clickToExpand')}
             >
                 <td className="px-3 py-2 text-left font-medium">
                     <div className="flex items-center gap-2">
@@ -180,7 +181,9 @@ function SprintDetailsRow({ sprint, formatDateTime, showUnit }: SprintDetailsRow
                             )}
                         />
                         <span>{sprint.sprint.name}</span>
-                        {showUnit && <span className="text-xs font-normal text-secondary">({sprint.estimateUnit.label})</span>}
+                        {showUnit && (
+                            <span className="text-xs font-normal text-secondary">({getLocalizedEstimateUnit(sprint.estimateUnit, t).label})</span>
+                        )}
                     </div>
                 </td>
                 <td className="px-3 py-2 text-center text-xs">{formatDateTime(sprint.sprint.isoStartDate)}</td>
@@ -192,7 +195,7 @@ function SprintDetailsRow({ sprint, formatDateTime, showUnit }: SprintDetailsRow
                             isClosed(sprint.sprint.state) ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800',
                         )}
                     >
-                        {sprint.sprint.state}
+                        {getSprintStateLabel(sprint.sprint.state, t)}
                     </span>
                 </td>
                 <td className="px-3 py-2 text-center">
@@ -273,44 +276,46 @@ function CountVal({ withSP, total }: { withSP: number; total: number }) {
 }
 
 function SprintTicketDetails({ sprint }: { sprint: any }) {
+    const { t } = useLanguage();
+
     return (
         <div className="bg-(--bg-primary)/50 border-t border-b border-(--border-color)">
             <ScrollableTable className="text-xs" exportSheetName={sprint.sprint.name}>
                 <THead>
                     <tr>
                         <th className="px-3 py-1.5 text-left font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) min-w-[100px]">
-                            Key
+                            {t('sayDo.sprint.key')}
                         </th>
                         <th className="px-3 py-1.5 text-left font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) min-w-[300px]">
-                            Summary
+                            {t('sayDo.sprint.summary')}
                         </th>
                         <th className="px-3 py-1.5 text-left font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) min-w-[100px]">
-                            Issue Type
+                            {t('sprint.summary.issueType')}
                         </th>
                         <th className="px-3 py-1.5 text-left font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) min-w-[80px]">
-                            Priority
+                            {t('sayDo.sprint.priority')}
                         </th>
                         <th className="px-3 py-1.5 text-left font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) min-w-[80px]">
-                            Status
+                            {t('sprint.summary.status')}
                         </th>
                         <th className="px-3 py-1.5 text-center font-semibold text-primary border-b border-(--border-color) bg-(--bg-secondary) min-w-[80px]">
-                            {sprint.estimateUnit.label}
+                            {getLocalizedEstimateUnit(sprint.estimateUnit, t).label}
                         </th>
                     </tr>
                 </THead>
                 <TBody>
                     <CategorizedTicketList
-                        header="Completed Issues"
+                        headerKey="sprint.summary.completedIssues"
                         issues={sprint.contents.completedIssues}
                         headerColor="text-green-600"
                     />
                     <CategorizedTicketList
-                        header="Issues Removed From Sprint"
+                        headerKey="sprint.summary.issuesRemoved"
                         issues={sprint.contents.puntedIssues}
                         headerColor="text-orange-600"
                     />
                     <CategorizedTicketList
-                        header="Issues Not Completed"
+                        headerKey="sprint.summary.issuesNotCompleted"
                         issues={sprint.contents.issuesNotCompletedInCurrentSprint}
                         headerColor="text-red-500"
                     />
@@ -321,19 +326,21 @@ function SprintTicketDetails({ sprint }: { sprint: any }) {
 }
 
 interface CategorizedTicketListProps {
-    header: string;
+    headerKey: string;
     issues: any[];
     headerColor: string;
 }
 
-function CategorizedTicketList({ header, issues, headerColor }: CategorizedTicketListProps) {
+function CategorizedTicketList({ headerKey, issues, headerColor }: CategorizedTicketListProps) {
+    const { t } = useLanguage();
+
     if (!issues || issues.length === 0) return null;
 
     return (
         <>
             <tr>
                 <td colSpan={6} className={`px-3 py-2 font-bold ${headerColor} bg-(--bg-secondary)/50`}>
-                    {header}
+                    {t(headerKey)}
                 </td>
             </tr>
             {issues.map((issue, i) => (

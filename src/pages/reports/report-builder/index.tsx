@@ -16,6 +16,7 @@ import SaveReportDialog from '@dialogs/SaveReportDialog';
 import DatasourceDialogHost from './datasources/DatasourceDialogHost';
 import { builderReportType } from './report-store';
 import ReportDesigner from './ReportDesigner';
+import SpanishReportBuilderScope from './spanish-localization';
 import { deletePageReport, loadPageReport, loadPageSample, savePageReport, setPageMode, useBuilderPage } from './store/builder-page-store';
 import BuilderReportViewer from './viewer/BuilderReportViewer';
 
@@ -156,6 +157,7 @@ export default function ReportBuilderPage() {
     );
 
     return (
+        <SpanishReportBuilderScope>
         <div className="flex h-[calc(100vh-60px)]">
             <div className="min-w-0 flex-1">
                 <GadgetContainer isGadget={false} gadgetHook={gadgetHook} customActions={customActions} config={{ hideRefresh: true }}>
@@ -183,5 +185,6 @@ export default function ReportBuilderPage() {
                 />
             )}
         </div>
+        </SpanishReportBuilderScope>
     );
 }

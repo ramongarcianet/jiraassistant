@@ -47,22 +47,22 @@ export async function exportJiraSynkWorkbook(fileName: string, sheets: JiraSynkS
 }
 
 export function escapeHtml(value: unknown): string {
-    return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' })[char]!);
 }
 
 export function renderDailyMail(
     rows: Array<Record<string, unknown>>,
-    options: { subject: string; date: string; senderName: string; details: string; template?: string; tableOnly?: boolean },
+    options: { subject: string; date: string; senderName: string; details: string; tableOnly?: boolean },
 ): string {
     const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
     const table = `<table style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px"><thead><tr>${columns.map((column) => `<th style="background:#EEF3F8;color:#445A73;border:1px solid #DCE5EF;padding:7px;text-align:left">${escapeHtml(column)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${columns.map((column) => `<td style="border:1px solid #EDF1F5;padding:7px;vertical-align:top">${escapeHtml(row[column])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     if (options.tableOnly) return table;
-    const base = options.template || '<h2>{{subject}}</h2><p><strong>Fecha:</strong> {{date}}</p><p>{{details}}</p>{{table}}<p>{{sender_name}}</p>';
     const tokens: Record<string, string> = {
         subject: escapeHtml(options.subject), date: escapeHtml(options.date), sender_name: escapeHtml(options.senderName),
         details: escapeHtml(options.details).replace(/\n/g, '<br>'), table,
     };
-    return base.replace(/\{\{(subject|date|sender_name|details|table)\}\}/g, (_, key: string) => tokens[key]);
+    return '<h2>{{subject}}</h2><p><strong>Fecha:</strong> {{date}}</p><p>{{details}}</p>{{table}}<p>{{sender_name}}</p>'
+        .replace(/\{\{(subject|date|sender_name|details|table)\}\}/g, (_, key: string) => tokens[key]);
 }
 
 export function downloadEml(options: { to: string; cc: string; subject: string; html: string }): void {

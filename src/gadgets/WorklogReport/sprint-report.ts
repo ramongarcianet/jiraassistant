@@ -5,7 +5,7 @@ import { pickSelectedSprints, type AgileSprint, type SprintSelectionMap } from '
 import { inject } from '../../services/injector';
 
 import { generateUserDayWiseData, getEpicDetails, getUserWiseWorklog } from './userdaywise/utils_group';
-import { generateFlatWorklogData, getFieldsToFetch } from './utils';
+import { generateFlatWorklogData, getFieldsToFetch, getSelectedUserGroups } from './utils';
 
 interface ReportSprint extends AgileSprint {
     settings?: { fromDate: Date; toDate: Date };
@@ -13,7 +13,7 @@ interface ReportSprint extends AgileSprint {
 
 function getUserName(user: any, includeEmail?: boolean): string {
     if (!user) return '';
-    const name = user.name || user.emailAddress || user.displayName || '';
+    const name = user.name || user.accountId || user.emailAddress || user.displayName || '';
     return includeEmail && user.emailAddress ? user.emailAddress : name;
 }
 
@@ -137,7 +137,9 @@ function getCollectiveSprints(sprintsList: any[], newState: any) {
         });
 }
 
-function formUserGroupToDisplay(sprintsList: any[], newState: any, totalUsersList: any[], { userListMode, userGroups }: any) {
+function formUserGroupToDisplay(sprintsList: any[], newState: any, totalUsersList: any[], state: any) {
+    const { userListMode } = state;
+    const userGroups = getSelectedUserGroups(state);
     const sprints = getCollectiveSprints(sprintsList, newState);
 
     function mapGroup(name: string, totalUsers: any[], groupIndex: number) {
@@ -243,7 +245,8 @@ async function pullIssuesFromSprint(sprintId: number, worklogStartDate: Date, wo
 }
 
 function generateSprintGroupReport(sprint: any, data: any, settings: any, state: any) {
-    const { userListMode, userGroups } = state;
+    const { userListMode } = state;
+    const userGroups = getSelectedUserGroups(state);
     const groups = userListMode === '2' && userGroups?.length ? userGroups : generateGroupForSprint(sprint, data, settings);
 
     const groupReport = generateUserDayWiseData(data, groups, settings);

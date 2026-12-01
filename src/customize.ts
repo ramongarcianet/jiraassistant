@@ -12,12 +12,12 @@ const config = {
         piPlanner: isPluginBuild,
 
         worklogReport: true,
-        pivotReport: true,
+        pivotReport: false,
         reportBuilder: true,
-        sayDoRatioReport: true,
+        sayDoRatioReport: false,
         sprintReport: !isPluginBuild,
         estimateVsActual: true,
-        workloadHeatmap: true,
+        workloadHeatmap: false,
         timeInStatus: true,
         jiraSynk: true,
 
@@ -32,8 +32,8 @@ const config = {
             shareWithOthers: !isPluginBuild,
             themes: !isPluginBuild,
             youtubeHelp: !isPluginBuild,
-            devUpdates: !isPluginBuild,
-            jiraUpdates: true,
+            devUpdates: false,
+            jiraUpdates: false,
         },
         dashboard: {
             manageBoard: true,

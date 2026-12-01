@@ -1,6 +1,6 @@
 const jaRootDomain = 'jiraassistant.com';
 const jaWebAppOrigin = 'https://app.jiraassistant.com';
-const jaLocalWebAppOrigins = new Set(['https://local.jiraassistant.com', 'https://localhost:5173']);
+const jaLocalWebAppOrigins = new Set(['https://local.jiraassistant.com', 'https://localhost', 'https://localhost:5173']);
 
 function parseOrigin(origin: string | null | undefined): URL | null {
     if (!origin) {

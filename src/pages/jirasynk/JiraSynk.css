@@ -77,5 +77,9 @@
 .js-alert.error { border-color: #f3c5ca; background: #fff0f1; color: #9b2330; }
 .mode-dark .js-alert { background: rgba(22, 131, 75, .18); color: #baf0d0; border-color: var(--js-success); }
 .mode-dark .js-alert.error { background: rgba(201, 55, 69, .18); color: #ffd4d8; border-color: var(--js-danger); }
+.js-modal-backdrop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(7, 27, 51, .55); }
+.js-mail-modal { width: min(100%, 1100px); max-height: 90vh; overflow-y: auto; border: 1px solid var(--js-border); border-radius: var(--js-radius-lg); background: var(--js-background); box-shadow: var(--js-shadow); padding: 1rem; }
+.js-mail-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.js-mail-modal-header h2 { margin: 0; color: var(--js-text); font-size: 1.2rem; font-weight: 750; }
 @media (max-width: 640px) { .jirasynk-module { padding: .75rem; } .js-panel { padding: .75rem; } }
 @media (prefers-reduced-motion: reduce) { .jirasynk-module *, .jirasynk-module *::before, .jirasynk-module *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }

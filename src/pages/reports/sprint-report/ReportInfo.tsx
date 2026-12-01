@@ -14,17 +14,16 @@ function SprintReportInfo() {
                     list-none [&::-webkit-details-marker]:hidden"
                 >
                     <i className="fa fa-flask" />
-                    <span>Experimental Notice</span>
+                    <span>{t('sprint.info.experimental')}</span>
                     <i className="fa fa-chevron-right text-xs ml-auto transition-transform group-open:rotate-90" />
                 </summary>
                 <div className="px-5 py-4 bg-amber-50/50 dark:bg-amber-950/20 border-t border-amber-200 dark:border-amber-800">
                     <p className="text-sm text-secondary">
-                        This report is currently in an experimental phase and is under active development.
+                        {t('sprint.info.experimentalText')}
                         {config.modules.contactUs && (
                             <>
                                 {' '}
-                                If you encounter any issues or have suggestions for improvement, click the{' '}
-                                <i className="fa-solid fa-headset mx-1" /> (Contact us) icon at the bottom of the sidebar to share your feedback.
+                                {t('sprint.info.feedback')}
                             </>
                         )}
                     </p>
@@ -47,49 +46,45 @@ function SprintReportInfo() {
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                <strong>Rapid View</strong> refers to the name of the Agile board that contains the sprint.
+                                {t('sprint.info.rapidView')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                Select one or more Rapid Views from the list. You can also start typing the board ID or name to filter the
-                                list.
+                                {t('sprint.info.selectRapidViews')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                For boards you access frequently, add them under{' '}
-                                <strong>Settings &rarr; General &rarr; Default Values</strong> for quicker access.
+                                {t('sprint.info.defaultBoards')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
-                            <span>Once Rapid Views are selected, the sprint field will populate with available sprints.</span>
+                            <span>{t('sprint.info.sprintField')}</span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
-                            <span>Use the dropdown or type the sprint name to filter and select one or more sprints.</span>
-                        </li>
-                        <li className="flex gap-2">
-                            <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
-                            <span>
-                                After selecting sprints, click <strong>Generate Report</strong> to produce the report.
-                            </span>
+                            <span>{t('sprint.info.selectSprints')}</span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                Enable the <strong>Worklog</strong> option to view individual user worklogs for each ticket, organized by
-                                sprint, issue type, and ticket.
+                                {t('sprint.info.generate')}
                             </span>
                         </li>
                         <li className="flex gap-2">
                             <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
                             <span>
-                                Add at least two sprints to view the velocity chart. For more meaningful chart data, include five or more
-                                sprints.
+                                {t('sprint.info.worklogs')}
+                            </span>
+                        </li>
+                        <li className="flex gap-2">
+                            <i className="fa fa-circle text-[4px] mt-2 text-blue-400 shrink-0" />
+                            <span>
+                                {t('sprint.info.velocity')}
                             </span>
                         </li>
                     </ul>

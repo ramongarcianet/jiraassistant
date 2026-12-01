@@ -24,6 +24,7 @@ interface SprintListProps {
     value: Sprint[];
     onChange: (value: Sprint[]) => void;
     placeholder?: string;
+    emptyMessage?: string;
 }
 
 function toRapidViewArray(views: RapidView | RapidView[] | null): RapidView[] {
@@ -31,7 +32,7 @@ function toRapidViewArray(views: RapidView | RapidView[] | null): RapidView[] {
     return Array.isArray(views) ? views : [views];
 }
 
-export default function SprintList({ rapidViews, value, onChange, placeholder }: SprintListProps) {
+export default function SprintList({ rapidViews, value, onChange, placeholder, emptyMessage }: SprintListProps) {
     const [sprints, setSprints] = useState<Sprint[] | null>(null);
     const [searchText, setSearchText] = useState('');
 
@@ -93,6 +94,7 @@ export default function SprintList({ rapidViews, value, onChange, placeholder }:
             onFilter={setSearchText}
             minLength={0}
             placeholder={placeholder || 'Start typing the sprint name here'}
+            emptyMessage={emptyMessage}
             disabled={!sprints || sprints.length === 0}
         />
     );

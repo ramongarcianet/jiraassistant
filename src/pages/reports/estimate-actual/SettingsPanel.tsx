@@ -2,13 +2,12 @@ import React, { useCallback, useMemo } from 'react';
 
 import { AutocompleteMulti } from 'fluxo-ui';
 
+import { useLanguage } from '@/i18n';
+
 import { Button, DateRangePicker, RadioButton, TextInput, type DateRangeValue, type DateSelectedCallbackArg } from '@components';
 
 import HowToUseSection from './HowToUseSection';
 import type { DateRange, ProjectItem } from './types';
-
-const storyPointEnableHelp =
-    'Select an appropriate field for story point in Settings -> General -> Default values tab -> Story point field to enable this option.';
 
 interface SettingsPanelProps {
     groups: any[];
@@ -49,6 +48,7 @@ export default function SettingsPanel({
     onGenerate,
     onProjectFilter,
 }: SettingsPanelProps) {
+    const { t } = useLanguage();
     const handleDateRangeChange = useCallback(
         ({ value: [fromDate, toDate] }: DateSelectedCallbackArg) => onDateChange({ fromDate, toDate }),
         [onDateChange],
@@ -72,16 +72,16 @@ export default function SettingsPanel({
             <HowToUseSection />
 
             <div className="bg-(--bg-secondary) rounded-xl border border-(--border-color) p-5 space-y-5">
-                <h3 className="text-sm font-semibold text-primary uppercase tracking-wide">Report Filters</h3>
+                <h3 className="text-sm font-semibold text-primary uppercase tracking-wide">{t('estimateActual.filters.title')}</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <FieldGroup label="User List" required>
+                    <FieldGroup label={t('estimateActual.users')} required>
                         <div className="flex items-center gap-3">
                             <Button
                                 variant="secondary"
                                 size="sm"
                                 leftIcon={<i className="fa fa-users text-xs" />}
-                                label="Add / remove users"
+                                label={t('estimateActual.users.manage')}
                                 onClick={onShowGroups}
                             />
                             {groups.length > 0 && (
@@ -90,41 +90,43 @@ export default function SettingsPanel({
                                     bg-green-50 text-green-700 border border-green-200
                                     dark:bg-green-950/40 dark:text-green-300 dark:border-green-800"
                                 >
-                                    {groups.length} group{groups.length !== 1 ? 's' : ''} ({totalUsers} user{totalUsers !== 1 ? 's' : ''})
+                                    {groups.length} {t(groups.length !== 1 ? 'estimateActual.users.groups' : 'estimateActual.users.group')} ({totalUsers}{' '}
+                                    {t(totalUsers !== 1 ? 'estimateActual.users.users' : 'estimateActual.users.user')})
                                 </span>
                             )}
                         </div>
                     </FieldGroup>
 
-                    <FieldGroup label="Date Range" required>
+                    <FieldGroup label={t('estimateActual.dateRange')} required>
                         <DateRangePicker
                             className="w-full"
                             value={pickerValue}
                             onChange={handleDateRangeChange}
                             dateFormat="dd MMM yyyy"
-                            placeholder="Select the dates"
-                            ariaLabel="Date range"
+                            placeholder={t('estimateActual.dateRange.placeholder')}
+                            ariaLabel={t('estimateActual.dateRange.aria')}
                         />
                     </FieldGroup>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <FieldGroup label="Projects" hint="Filter by project(s)">
+                    <FieldGroup label={t('estimateActual.projects')} hint={t('estimateActual.projects.hint')}>
                         <AutocompleteMulti
                             items={projectItems}
                             value={selectedProjectItems.map((p) => p.value)}
                             onChange={(e: any) => onProjectsChange(e.value || [])}
                             onFilter={(query: string) => onProjectFilter(query)}
-                            placeholder="Search and select projects..."
+                            placeholder={t('estimateActual.projects.placeholder')}
+                            emptyMessage={t('estimateActual.projects.noMatch')}
                             size="sm"
                         />
                     </FieldGroup>
 
-                    <FieldGroup label="Tickets List" hint="Comma-separated ticket keys">
+                    <FieldGroup label={t('estimateActual.tickets')} hint={t('estimateActual.tickets.hint')}>
                         <TextInput
                             value={ticketsList}
                             onChange={(e: any) => onTicketsChange(e.value)}
-                            placeholder="e.g. PROJ-101, PROJ-205, PROJ-310"
+                            placeholder={t('estimateActual.tickets.placeholder')}
                             size="sm"
                         />
                     </FieldGroup>
@@ -132,16 +134,16 @@ export default function SettingsPanel({
             </div>
 
             <div className="bg-(--bg-secondary) rounded-xl border border-(--border-color) p-5 space-y-5">
-                <h3 className="text-sm font-semibold text-primary uppercase tracking-wide">Estimation Configuration</h3>
+                <h3 className="text-sm font-semibold text-primary uppercase tracking-wide">{t('estimateActual.estimation.title')}</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <FieldGroup label="Estimate Type" required>
+                    <FieldGroup label={t('estimateActual.estimateType')} required>
                         <div className="flex items-center gap-5 pt-1">
                             <RadioButton
                                 name="estimateType"
                                 checked={estimationField === 'timeoriginalestimate'}
                                 onChange={() => onEstimationFieldChange('timeoriginalestimate')}
-                                label="Time estimate"
+                                label={t('estimateActual.timeEstimate')}
                             />
                             <div className="flex items-center gap-1.5">
                                 <RadioButton
@@ -150,19 +152,22 @@ export default function SettingsPanel({
                                     onChange={() => {
                                         if (storyPointField) onEstimationFieldChange(storyPointField);
                                     }}
-                                    label="Story Point"
+                                    label={t('estimateActual.storyPoint')}
                                     disabled={!storyPointField}
-                                    title={storyPointField ? '' : storyPointEnableHelp}
+                                    title={storyPointField ? '' : t('estimateActual.storyPoint.disabledHelp')}
                                 />
                                 {!storyPointField && (
-                                    <i className="fa fa-question-circle text-amber-500 text-sm cursor-help" title={storyPointEnableHelp} />
+                                    <i
+                                        className="fa fa-question-circle text-amber-500 text-sm cursor-help"
+                                        title={t('estimateActual.storyPoint.disabledHelp')}
+                                    />
                                 )}
                             </div>
                         </div>
                     </FieldGroup>
 
                     {isStoryPointSelected && (
-                        <FieldGroup label="Hours per Story Point" hint="Convert story points to hours">
+                        <FieldGroup label={t('estimateActual.hoursPerPoint')} hint={t('estimateActual.hoursPerPoint.hint')}>
                             <TextInput
                                 value={storyPointHour?.toString() || ''}
                                 onChange={(e: any) => {
@@ -170,7 +175,7 @@ export default function SettingsPanel({
                                     onStoryPointHourChange(val ? parseFloat(val) : null);
                                 }}
                                 maxLength={5}
-                                placeholder="e.g. 8"
+                                placeholder={t('estimateActual.hoursPerPoint.placeholder')}
                                 size="sm"
                             />
                         </FieldGroup>
@@ -183,7 +188,7 @@ export default function SettingsPanel({
                     variant="primary"
                     disabled={disableGenerate}
                     leftIcon={<i className="fa fa-play-circle" />}
-                    label="Generate Report"
+                    label={t('estimateActual.generate')}
                     onClick={onGenerate}
                     size="md"
                 />

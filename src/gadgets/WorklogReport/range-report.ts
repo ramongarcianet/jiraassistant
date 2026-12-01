@@ -9,7 +9,11 @@ import {
     getUserWiseWorklog,
     getWeekHeader,
 } from './userdaywise/utils_group';
-import { generateFlatWorklogData, generateIssueDayWiseData, getFieldsToFetch, getProjectKeys, getUniqueUsersFromGroup } from './utils';
+import { generateFlatWorklogData, generateIssueDayWiseData, getFieldsToFetch, getProjectKeys, getSelectedUserGroups, getUniqueUsersFromGroup } from './utils';
+
+const maxReportDays = 93;
+const maxReportIssues = 1000;
+const maxReportWorklogs = 50000;
 
 export function generateRangeReport(setState: any, getState: any) {
     return async function () {
@@ -62,17 +66,33 @@ async function generateWorklogReportForDateRange(fromDate: moment.Moment, toDate
             CurrentUser: { epicNameField },
         },
     } = inject('SessionService');
+    const reportDays = toDate.clone().startOf('day').diff(fromDate.clone().startOf('day'), 'days') + 1;
+    if (reportDays > maxReportDays) {
+        throw new Error(`The selected range has ${reportDays} days. Worklog Report supports up to ${maxReportDays} days at once.`);
+    }
+
     const issues = await getIssuesWithWorklogFor(fromDate, toDate, state, epicNameField?.id);
     if (!issues.length) {
         return;
     }
-
+    if (issues.length > maxReportIssues) {
+        throw new Error(`The report returned ${issues.length} issues. Narrow the users, projects, JQL or date range to ${maxReportIssues} issues or fewer.`);
+    }
     const epicDetails = await getEpicDetails(issues, epicNameField?.id);
 
-    const input = prepareInputForGeneration(issues, fromDate, toDate, state, epicDetails);
-    const issueDayWise = getIssueDayWiseData(input, state);
+    const input = prepareInputForGeneration(issues, fromDate, toDate, state, epicDetails, undefined, maxReportWorklogs);
+    const worklogCount = Object.values(input.userwiseLog).reduce(
+        (count: number, user: any) => count + (user.logData?.length || 0),
+        0,
+    );
+    if (worklogCount > maxReportWorklogs) {
+        throw new Error(
+            `The report contains ${worklogCount} worklogs after applying the selected users and date range. Narrow the filters to ${maxReportWorklogs} worklogs or fewer.`,
+        );
+    }
 
-    const { userListMode, userGroups: savedGroups, reportUserGrp } = state;
+    const { userListMode, reportUserGrp } = state;
+    const savedGroups = getSelectedUserGroups(state);
     const useGroups = userListMode === '2' && reportUserGrp === '1';
     if (!useGroups && reportUserGrp !== '1') {
         const { groupByFunc, getGroupName } = getGroupingFunction(reportUserGrp, epicNameField?.id, epicDetails);
@@ -100,6 +120,7 @@ async function generateWorklogReportForDateRange(fromDate: moment.Moment, toDate
                         state,
                         epicDetails,
                         obj.dates,
+                        maxReportWorklogs,
                     );
                     if (userListMode === '2') {
                         groupedInput.userwiseLogArr = withSavedUserSettings(groupedInput.userwiseLogArr, savedGroups);
@@ -136,10 +157,11 @@ async function generateWorklogReportForDateRange(fromDate: moment.Moment, toDate
         groupReport.dates = filterDaysWithoutWorklog(state.daysToHide, groupReport.dates);
         groupReport.weeks = getWeekHeader(groupReport.dates);
 
+        const issueDayWise = generateIssueDayWiseData(groupReport, state);
         return { flatWorklogs, groupReport, issueDayWise };
     } else {
-        const result: any = formGroupedWorklogs(input, state, useGroups && savedGroups);
-        result.issueDayWise = issueDayWise;
+        const result: any = formGroupedWorklogs(input, state, useGroups ? savedGroups : undefined);
+        result.issueDayWise = generateIssueDayWiseData(result.groupReport, state);
 
         return result;
     }
@@ -210,8 +232,9 @@ function prepareInputForGeneration(
     state: any,
     epicDetails: any,
     dates?: any,
+    maxWorklogs?: number,
 ) {
-    const { userwiseLog, userwiseLogArr } = getUserWiseWorklog(issues, fromDate, toDate, state, epicDetails);
+    const { userwiseLog, userwiseLogArr } = getUserWiseWorklog(issues, fromDate, toDate, state, epicDetails, maxWorklogs);
 
     const settings = {
         fromDate: fromDate.toDate(),
@@ -222,16 +245,6 @@ function prepareInputForGeneration(
     };
 
     return { userwiseLog, userwiseLogArr, settings };
-}
-
-function getIssueDayWiseData(input: any, state: any) {
-    const { userwiseLog, userwiseLogArr, settings } = input;
-
-    const userGroups = [createGroupObjectWithUsers(userwiseLogArr)];
-    const groupReport = generateUserDayWiseData(userwiseLog, userGroups, settings);
-    const issueDayWise = generateIssueDayWiseData(groupReport, state);
-
-    return issueDayWise;
 }
 
 const noGroupName = '';
@@ -295,8 +308,15 @@ async function getIssuesWithWorklogFor(fromDate: moment.Moment, toDate: moment.M
     const dateJQL = `(worklogDate >= '${fromDate.clone().add(-1, 'days').format('YYYY-MM-DD')}' and worklogDate <= '${toDate.clone().add(1, 'days').format('YYYY-MM-DD')}') `;
     const jql = `${settJQL}${dateJQL}${additionalJQL}`;
 
-    return await svc.$jira.searchTickets(jql, fieldsToFetch, undefined, {
-        worklogStartDate: fromDate.toDate(),
-        worklogEndDate: toDate.toDate(),
-    });
+    const { issues, hasMore } = await svc.$jira.searchTicketsUpTo(
+        jql,
+        fieldsToFetch.filter((field: string) => field !== 'worklog'),
+        maxReportIssues,
+    );
+    if (hasMore) {
+        throw new Error(`The report returned more than ${maxReportIssues} issues. Narrow the users, projects, JQL or date range.`);
+    }
+
+    await svc.$jira.validateForWorklogs(issues, fromDate.toDate(), toDate.toDate());
+    return issues;
 }
