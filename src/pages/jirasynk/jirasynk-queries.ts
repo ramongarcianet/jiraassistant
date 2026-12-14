@@ -58,9 +58,10 @@ export function buildRangeJql(filters: JiraSynkFilters, users: JiraSynkUser | Ji
 }
 
 export function buildNonOperationalJql(filters: JiraSynkFilters, users: JiraSynkUser | JiraSynkUser[]): string {
-    const start = requireDate(filters.startDate, 'La fecha inicial');
-    const end = requireDate(filters.endDate, 'La fecha final');
-    return `${projectPrefix(filters.projectKey)}issuetype = ${quoted('No Operativa')} AND ${requireUsers(users)} AND worklogDate >= ${quoted(start)} AND worklogDate <= ${quoted(end)}`;
+    // Jira instances do not share a canonical issue-type name for
+    // non-operational work. Fetch the range and classify it locally using the
+    // issue and parent issue types instead of sending an invalid issuetype JQL.
+    return buildRangeJql(filters, users);
 }
 
 export function buildCapacityJql(filters: JiraSynkFilters, users: JiraSynkUser | JiraSynkUser[]): string {

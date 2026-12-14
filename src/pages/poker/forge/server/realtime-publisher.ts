@@ -38,7 +38,8 @@ function jwtExpiry(token: string): number | null {
         return null;
     }
     try {
-        const claims = JSON.parse(Buffer.from(segment, 'base64url').toString('utf8')) as { exp?: unknown };
+        const base64 = segment.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(segment.length / 4) * 4, '=');
+        const claims = JSON.parse(atob(base64)) as { exp?: unknown };
         return typeof claims.exp === 'number' && Number.isFinite(claims.exp) ? claims.exp : null;
     } catch {
         return null;

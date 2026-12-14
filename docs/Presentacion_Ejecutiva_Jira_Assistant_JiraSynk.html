@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presentación ejecutiva · Jira Assistant & JiraSynk</title>
+  <style>
+    :root{--navy:#05274c;--navy2:#0d3a65;--blue:#0061b3;--cyan:#00aeef;--ice:#f4f8fc;--sky:#e5f6fc;--ink:#0e2642;--muted:#4e637a;--line:#d0dbe6;--white:#fff;--green:#10906d;--amber:#f5a623;--red:#d94848}
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071d35;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+    button{font:inherit}
+    .deck{width:100%;height:100%;position:relative}
+    .slide{position:absolute;inset:0;display:none;overflow:hidden;background:var(--white);padding:4.2vh 4.4vw 3.4vh;animation:enter .28s ease-out}
+    .slide.active{display:block}
+    @keyframes enter{from{opacity:.25;transform:translateX(18px)}to{opacity:1;transform:none}}
+    .kicker{font-size:clamp(11px,1vw,15px);font-weight:800;letter-spacing:.04em;color:var(--blue);text-transform:uppercase}
+    h1,h2,h3,p{margin:0}
+    .title{font-size:clamp(28px,3.2vw,52px);line-height:1.08;margin-top:2.5vh;font-weight:750;letter-spacing:-.025em}
+    .subtitle{font-size:clamp(14px,1.45vw,22px);line-height:1.5;color:var(--muted);margin-top:3vh;max-width:90%}
+    .rule{height:1px;background:var(--line);margin-top:4vh}
+    .footer{position:absolute;left:4.4vw;right:4.4vw;bottom:2.1vh;display:flex;justify-content:space-between;color:var(--muted);font-size:clamp(9px,.8vw,12px)}
+    .dark .footer{color:#a9c7de}
+    .nav{position:fixed;z-index:20;right:2.1vw;bottom:2.2vh;display:flex;align-items:center;gap:8px}
+    .nav button{width:42px;height:42px;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(5,39,76,.9);color:#fff;cursor:pointer;font-size:20px;box-shadow:0 4px 16px #00172d40}
+    .nav button:disabled{opacity:.35;cursor:default}
+    .progress{position:fixed;z-index:22;left:0;bottom:0;height:4px;background:var(--cyan);transition:width .25s ease}
+    .counter{min-width:56px;text-align:center;color:#fff;background:rgba(5,39,76,.9);padding:7px 10px;border-radius:18px;font-size:12px}
+    .hint{position:fixed;z-index:20;left:50%;bottom:2.3vh;transform:translateX(-50%);font-size:11px;color:#8eabc4;background:#05274ce6;padding:7px 12px;border-radius:18px;transition:opacity .4s}
+
+    /* Portada */
+    .cover{background:linear-gradient(90deg,var(--navy) 0 72%,#073663 72% 77%,var(--blue) 77%);color:#fff;padding-left:6.7vw}
+    .cover:before{content:"";position:absolute;left:0;top:0;bottom:0;width:1.45vw;background:var(--cyan)}
+    .cover .kicker{color:#9cdaF4;margin-top:3vh}
+    .cover-title{font-size:clamp(44px,5.4vw,86px);line-height:1.06;margin-top:13vh;letter-spacing:-.035em}
+    .cover-title span{display:block;color:var(--cyan);margin-top:2vh}
+    .cover-sub{font-size:clamp(18px,2.1vw,32px);line-height:1.35;max-width:54vw;margin-top:8vh}
+    .cover-rule{height:1px;background:#477da7;width:54vw;margin-top:6vh}
+    .pills{display:flex;gap:1.2vw;margin-top:4vh;flex-wrap:wrap}
+    .pill{background:#10578e;border-radius:6px;padding:1.15vh 2.2vw;font-weight:800;font-size:clamp(10px,1vw,14px)}
+    .cover-note{color:#b8d3e9;margin-top:5vh;font-size:clamp(12px,1.1vw,16px)}
+    .brand-mark{position:absolute;right:7vw;top:23vh;text-align:center;width:13vw}
+    .brand-logo{width:9vw;height:9vw;min-width:90px;min-height:90px;margin:auto;border:4px solid var(--cyan);border-radius:26%;display:grid;place-items:center;color:#fff;font-size:clamp(34px,4vw,62px);font-weight:900;transform:rotate(-4deg);box-shadow:0 0 0 8px #ffffff12}
+    .brand-version{margin-top:3vh;font-weight:800}.brand-value{margin-top:6vh;font-size:clamp(13px,1.4vw,20px);font-weight:750;line-height:1.35}
+
+    /* Problema */
+    .problem-grid,.value-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2.4vw;margin-top:5vh}
+    .problem-card{height:40vh;background:var(--ice);border:1px solid var(--line);border-radius:3vw;padding:3.7vh 1.8vw;position:relative}
+    .problem-card:before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:6px;background:var(--accent)}
+    .num{font-size:clamp(11px,1vw,15px);font-weight:800;color:var(--accent)}
+    .problem-card h3{font-size:clamp(16px,1.6vw,25px);margin-top:5vh;line-height:1.2}
+    .problem-card p{font-size:clamp(12px,1.25vw,18px);color:var(--muted);line-height:1.42;margin-top:7vh}
+    .result{margin-top:4vh;background:var(--navy);color:#fff;border-radius:14px;padding:2.1vh 2vw;font-size:clamp(13px,1.35vw,20px);font-weight:700}
+    .result strong{color:var(--cyan);margin-right:1.8vw}
+
+    /* Solución */
+    .flow{display:grid;grid-template-columns:1fr 1.15fr 1.15fr 1fr;gap:4.5vw;margin-top:6vh}
+    .flow-card{height:32vh;border:1px solid var(--line);border-radius:3vw;background:var(--ice);padding:3.5vh 1.7vw;position:relative}
+    .flow-card:nth-child(2){background:var(--sky)}.flow-card:nth-child(3){background:#e1f0ff}.flow-card:last-child{background:var(--navy);color:#fff}
+    .flow-card:not(:last-child):after{content:"➜";position:absolute;right:-3.7vw;top:44%;font-size:2.2vw;color:var(--cyan);font-weight:800}
+    .flow-label{font-size:clamp(9px,.9vw,13px);font-weight:800;color:var(--blue)}
+    .flow-card:last-child .flow-label{color:var(--cyan)}
+    .flow-card h3{font-size:clamp(17px,1.8vw,28px);margin-top:5vh}
+    .flow-card p{font-size:clamp(11px,1.15vw,17px);line-height:1.45;color:var(--muted);margin-top:6vh}
+    .flow-card:last-child p{color:#ccddeb}
+    .cap-title{margin-top:4.5vh;color:var(--blue);font-size:clamp(10px,1vw,14px);font-weight:800}
+    .capabilities{display:grid;grid-template-columns:repeat(7,1fr);gap:1vw;margin-top:2.5vh}
+    .capabilities span{background:var(--navy);color:#fff;text-align:center;border-radius:7px;padding:1.3vh .5vw;font-size:clamp(9px,.95vw,14px);font-weight:700}
+
+    /* Valor */
+    .value{background:var(--navy);color:#fff}
+    .value .kicker{color:var(--cyan)}.value .subtitle{color:#bfd8eb}
+    .value-card{height:32vh;background:#0d426f;border:1px solid #31719f;border-radius:3vw;padding:3.7vh 1.8vw}
+    .value-card .num{color:var(--cyan)}
+    .value-card h3{font-size:clamp(17px,1.7vw,26px);margin-top:4.4vh}
+    .value-card p{font-size:clamp(11px,1.2vw,17px);line-height:1.4;color:#c9ddec;margin-top:5vh}
+    .metrics-label{font-size:clamp(10px,1vw,14px);color:var(--cyan);font-weight:800;margin-top:5vh}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:2vw;margin-top:2.5vh}
+    .metric{background:#fff;color:var(--ink);padding:2.1vh 1vw;border-radius:12px;text-align:center;font-size:clamp(10px,1.05vw,15px);font-weight:750}
+    .closing{text-align:center;margin-top:4.5vh;font-size:clamp(12px,1.3vw,19px);font-weight:750}
+
+    @media(max-width:900px){.problem-grid,.value-grid{gap:1.2vw}.problem-card,.value-card{padding-left:1.3vw;padding-right:1.3vw}.problem-card p{margin-top:4vh}.flow{gap:3.7vw}.flow-card:not(:last-child):after{right:-3.2vw}.hint{display:none}}
+    @media print{html,body{overflow:visible;background:#fff}.deck{height:auto}.slide{position:relative;display:block!important;width:13.333in;height:7.5in;page-break-after:always;padding:32px 56px}.nav,.progress,.hint{display:none}.footer{left:56px;right:56px}.cover{padding-left:86px}}
+  </style>
+</head>
+<body>
+<main class="deck" aria-label="Presentación ejecutiva Jira Assistant y JiraSynk">
+  <section class="slide cover dark active" data-title="Portada">
+    <div class="kicker">Presentación ejecutiva</div>
+    <h1 class="cover-title">Jira Assistant <span>&amp; JiraSynk</span></h1>
+    <p class="cover-sub">De la captura de actividad a la gestión operativa basada en datos.</p>
+    <div class="cover-rule"></div>
+    <div class="pills"><span class="pill">REGISTRO SIMPLE</span><span class="pill">DATOS CONFIABLES</span><span class="pill">DECISIONES VISIBLES</span></div>
+    <p class="cover-note">Extensión corporativa para Chrome, Edge y Opera</p>
+    <aside class="brand-mark"><div class="brand-logo">JA</div><div class="brand-version">3.0.7</div><div class="brand-value">Productividad + gobierno del dato</div></aside>
+    <footer class="footer"><span>Jira Assistant &amp; JiraSynk · Presentación ejecutiva</span><span>01</span></footer>
+  </section>
+
+  <section class="slide" data-title="El problema">
+    <div class="kicker">El problema</div>
+    <h2 class="title">La operación existe, pero la información llega tarde</h2>
+    <p class="subtitle">El registro manual y la dispersión de datos reducen la capacidad de anticipar desvíos y tomar decisiones.</p>
+    <div class="rule"></div>
+    <div class="problem-grid">
+      <article class="problem-card" style="--accent:var(--red)"><div class="num">01</div><h3>Registro fragmentado</h3><p>Horas, comentarios y avances se capturan en distintos momentos y formatos.</p></article>
+      <article class="problem-card" style="--accent:var(--amber)"><div class="num">02</div><h3>Carga administrativa</h3><p>Consolidar worklogs, ausencias y estimaciones consume tiempo operativo.</p></article>
+      <article class="problem-card" style="--accent:var(--blue)"><div class="num">03</div><h3>Visibilidad tardía</h3><p>Capacidad, avance y desviaciones se identifican cuando ya impactan la entrega.</p></article>
+      <article class="problem-card" style="--accent:var(--green)"><div class="num">04</div><h3>Datos inconsistentes</h3><p>La falta de reglas y validaciones dificulta comparar equipos y periodos.</p></article>
+    </div>
+    <div class="result"><strong>Resultado:</strong> más esfuerzo para explicar el pasado y menos tiempo para gestionar el futuro.</div>
+    <footer class="footer"><span>Jira Assistant &amp; JiraSynk · Presentación ejecutiva</span><span>02</span></footer>
+  </section>
+
+  <section class="slide" data-title="La solución">
+    <div class="kicker">La solución</div>
+    <h2 class="title">Una capa operativa sobre Jira, de punta a punta</h2>
+    <p class="subtitle">Jira Assistant facilita el trabajo diario; JiraSynk estandariza, consolida y convierte los datos en información accionable.</p>
+    <div class="rule"></div>
+    <div class="flow">
+      <article class="flow-card"><div class="flow-label">FUENTE</div><h3>Jira</h3><p>Tareas · Sprints<br>Usuarios · Worklogs</p></article>
+      <article class="flow-card"><div class="flow-label">EXPERIENCIA</div><h3>Jira Assistant</h3><p>Temporizador · Calendario<br>Importaciones · Dashboards</p></article>
+      <article class="flow-card"><div class="flow-label">CONTROL</div><h3>JiraSynk</h3><p>Carga masiva · Validación<br>Capacidad · Ausencias</p></article>
+      <article class="flow-card"><div class="flow-label">RESULTADO</div><h3>Gestión visible</h3><p>Reportes · Alertas<br>Decisiones · Seguimiento</p></article>
+    </div>
+    <div class="cap-title">CAPACIDADES ACTIVAS</div>
+    <div class="capabilities"><span>Worklogs</span><span>Planificación</span><span>Sprint &amp; capacidad</span><span>Reportes</span><span>Equipos</span><span>Configuración</span><span>Trazabilidad</span></div>
+    <footer class="footer"><span>Jira Assistant &amp; JiraSynk · Presentación ejecutiva</span><span>03</span></footer>
+  </section>
+
+  <section class="slide value dark" data-title="Puesta en valor">
+    <div class="kicker">Puesta en valor</div>
+    <h2 class="title">Convertir actividad operativa en capacidad de gestión</h2>
+    <p class="subtitle">El valor se materializa cuando el dato es fácil de capturar, consistente y útil para decidir.</p>
+    <div class="value-grid">
+      <article class="value-card"><div class="num">01</div><h3>Eficiencia</h3><p>Menos consolidación manual y más tiempo para ejecución y seguimiento.</p></article>
+      <article class="value-card"><div class="num">02</div><h3>Confiabilidad</h3><p>Validaciones y criterios comunes para mejorar la calidad del registro.</p></article>
+      <article class="value-card"><div class="num">03</div><h3>Visibilidad</h3><p>Capacidad, avance, ausencias y desviaciones disponibles oportunamente.</p></article>
+      <article class="value-card"><div class="num">04</div><h3>Gobierno</h3><p>Información comparable para equipos, proyectos y periodos.</p></article>
+    </div>
+    <div class="metrics-label">CÓMO MEDIR EL IMPACTO</div>
+    <div class="metrics"><div class="metric">Adopción de usuarios</div><div class="metric">Completitud del worklog</div><div class="metric">Tiempo de consolidación</div><div class="metric">Desviación estimado vs. real</div></div>
+    <p class="closing">Propuesta ejecutiva: adoptar una única experiencia de registro y una lectura común del desempeño.</p>
+    <footer class="footer"><span>Jira Assistant &amp; JiraSynk · Presentación ejecutiva</span><span>04</span></footer>
+  </section>
+</main>
+
+<div class="hint" id="hint">Usa ← → o Espacio para navegar · F11 para pantalla completa</div>
+<div class="nav" aria-label="Controles de presentación"><button id="prev" aria-label="Diapositiva anterior">‹</button><span class="counter" id="counter">1 / 4</span><button id="next" aria-label="Diapositiva siguiente">›</button></div>
+<div class="progress" id="progress"></div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')],prev=document.getElementById('prev'),next=document.getElementById('next'),counter=document.getElementById('counter'),progress=document.getElementById('progress'),hint=document.getElementById('hint');
+  let index=0;
+  function show(i){index=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,n)=>s.classList.toggle('active',n===index));counter.textContent=`${index+1} / ${slides.length}`;progress.style.width=`${((index+1)/slides.length)*100}%`;prev.disabled=index===0;next.disabled=index===slides.length-1;document.title=`${index+1}. ${slides[index].dataset.title} · Jira Assistant & JiraSynk`;}
+  prev.addEventListener('click',()=>show(index-1));next.addEventListener('click',()=>show(index+1));
+  addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(index+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(index-1)}if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1)});
+  let touchX=0;addEventListener('touchstart',e=>touchX=e.changedTouches[0].screenX,{passive:true});addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-touchX;if(Math.abs(dx)>50)show(index+(dx<0?1:-1))},{passive:true});
+  const initial=Math.max(0,Math.min(slides.length-1,Number(new URLSearchParams(location.search).get('slide')||1)-1));
+  setTimeout(()=>hint.style.opacity='0',5000);show(initial);
+</script>
+</body>
+</html>

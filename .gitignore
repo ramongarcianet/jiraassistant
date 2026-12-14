@@ -25,6 +25,10 @@ dist-ssr
 pnpm-lock.yaml
 .env
 
+# Corporate extension signing key and generated release packages
+.enterprise-secrets/
+enterprise-release/
+
 # AutoQAI workspace
 .autoqai/*
 !.autoqai/*.md

@@ -1,13 +1,5 @@
 import { memo } from 'react';
 
-import { isWebBuild } from '@/constants/build-info';
-import { WebSiteUrl } from '@/constants/urls';
-import { Link } from '@/controls';
-import config from '@/customize';
-
-const showShareOption = config.features.header.shareWithOthers !== false;
-const siteUrl = showShareOption ? WebSiteUrl : undefined;
-
 interface HeaderBrandProps {
     showVersionInfo: (e: React.MouseEvent) => void;
     versionNumber: string;

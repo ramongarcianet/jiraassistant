@@ -10,7 +10,11 @@ interface LanguageContextValue {
     t: (key: string, fallback?: string) => string;
 }
 
-const storageKey = 'jira-assistant-language';
+// Language selection is intentionally session-only. Restoring Spanish before
+// the application finishes rendering makes the automatic DOM translator scan
+// every initial screen and can leave large pages unresponsive.
+const storageKey = 'jira-assistant-language-v2';
+let activeLanguage: AppLanguage = 'en';
 
 const translations = {
     en: {
@@ -940,9 +944,9 @@ const translations = {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function translate(key: string, fallback?: string, language?: AppLanguage): string {
-    const activeLanguage = language || getInitialLanguage();
+    const resolvedLanguage = language || activeLanguage;
     return (
-        (translations[activeLanguage] as Record<string, string>)[key] ||
+        (translations[resolvedLanguage] as Record<string, string>)[key] ||
         (translations.en as Record<string, string>)[key] ||
         fallback ||
         key
@@ -954,37 +958,91 @@ export function formatTranslation(key: string, values: Record<string, string | n
 }
 
 function getInitialLanguage(): AppLanguage {
-    const stored = localStorage.getItem(storageKey);
-    if (stored === 'en' || stored === 'es') return stored;
-    return 'es';
+    return 'en';
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
     const [language, setLanguageState] = useState<AppLanguage>(getInitialLanguage);
 
     const setLanguage = useCallback((nextLanguage: AppLanguage) => {
-        localStorage.setItem(storageKey, nextLanguage);
+        activeLanguage = nextLanguage;
+        localStorage.removeItem(storageKey);
         setLanguageState(nextLanguage);
+    }, []);
+
+    useEffect(() => {
+        // Clear preferences saved by previous builds. Every new application
+        // session must start in English regardless of the last selection.
+        activeLanguage = 'en';
+        localStorage.removeItem(storageKey);
     }, []);
 
     useEffect(() => {
         document.documentElement.lang = language;
 
-        const translatePage = () => translateStaticUi(document.body, language);
-        translatePage();
+        translateStaticUi(document.body, language);
+
+        // The source UI is already English, so only Spanish needs to observe
+        // dynamically rendered content. Dashboard gadgets can add hundreds of
+        // nested nodes in a single render; translating every mutation subtree
+        // separately makes the same descendants get scanned many times.
+        if (language === 'en') {
+            return;
+        }
+
+        const pendingNodes = new Set<Node>();
+        let flushScheduled = false;
+
+        const flushPendingTranslations = () => {
+            flushScheduled = false;
+            const nodes = new Set(pendingNodes);
+            pendingNodes.clear();
+
+            for (const node of nodes) {
+                let ancestor = node.parentNode;
+                let hasPendingAncestor = false;
+                while (ancestor) {
+                    if (nodes.has(ancestor)) {
+                        hasPendingAncestor = true;
+                        break;
+                    }
+                    ancestor = ancestor.parentNode;
+                }
+
+                if (!node.isConnected || hasPendingAncestor) {
+                    continue;
+                }
+                translateStaticUi(node, language);
+            }
+        };
+
+        const queueTranslation = (node: Node) => {
+            const element = node instanceof Element ? node : node.parentElement;
+            if (element?.closest('[data-no-auto-translate]')) {
+                return;
+            }
+            pendingNodes.add(node);
+            if (!flushScheduled) {
+                flushScheduled = true;
+                queueMicrotask(flushPendingTranslations);
+            }
+        };
 
         const observer = new MutationObserver((mutations) => {
             for (const mutation of mutations) {
                 if (mutation.type === 'characterData' && mutation.target instanceof Text) {
-                    translateStaticUi(mutation.target, language);
+                    queueTranslation(mutation.target);
                 }
                 for (const node of mutation.addedNodes) {
-                    if (node instanceof Element || node instanceof Text) translateStaticUi(node, language);
+                    if (node instanceof Element || node instanceof Text) queueTranslation(node);
                 }
             }
         });
         observer.observe(document.body, { childList: true, characterData: true, subtree: true });
-        return () => observer.disconnect();
+        return () => {
+            observer.disconnect();
+            pendingNodes.clear();
+        };
     }, [language]);
 
     const t = useCallback(

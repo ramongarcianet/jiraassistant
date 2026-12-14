@@ -38,7 +38,7 @@ describe('integración JiraSynk con mocks', () => {
         const filters: JiraSynkFilters = { startDate: '2026-11-27', endDate: '2026-11-27', users: [{ accountId: 'me' }], includeCurrentUser: false, capacityMinCreated: '2025-01-01' };
         const rows = await generateWorklogReport(api, filters, 'daily'); expect(rows).toHaveLength(1); expect(rows[0].loggedHours).toBe(1);
     });
-    it('busca incidencias No Operativa con el JQL del rango y conserva sus worklogs', async () => {
+    it('consulta el rango, clasifica localmente y conserva los worklogs no operativos', async () => {
         const api = deps();
         const filters: JiraSynkFilters = {
             projectKey: 'ABC',
@@ -65,7 +65,7 @@ describe('integración JiraSynk con mocks', () => {
         const rows = await generateWorklogReport(api, filters, 'non-operational');
 
         expect(api.jira.searchTickets).toHaveBeenCalledWith(
-            'project = "ABC" AND issuetype = "No Operativa" AND worklogAuthor in ("usuario1", "usuario2") AND worklogDate >= "2026-09-01" AND worklogDate <= "2026-09-18"',
+            'project = "ABC" AND worklogAuthor in ("usuario1", "usuario2") AND worklogDate >= "2026-09-01" AND worklogDate <= "2026-09-18"',
             expect.arrayContaining(['key', 'summary', 'parent', 'timetracking', 'worklog', 'status']),
             undefined,
             expect.objectContaining({ ignoreWarnings: true }),

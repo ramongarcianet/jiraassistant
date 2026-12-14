@@ -14,7 +14,7 @@ interface Settings {
     [key: string]: any;
 }
 
-let curTimer: NodeJS.Timeout | null = null;
+let curTimer: ReturnType<typeof setInterval> | null = null;
 let settings: Settings = {};
 let curLapse = 0;
 

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manual de uso · Jira Assistant 3.0.7</title>
+    <style>
+        :root {
+            --brand: #005eb8;
+            --brand-dark: #003b70;
+            --accent: #00a3e0;
+            --ink: #172b4d;
+            --muted: #5e6c84;
+            --line: #dfe1e6;
+            --surface: #ffffff;
+            --surface-alt: #f4f7fa;
+            --success: #087f5b;
+            --warning: #8a5b00;
+            --shadow: 0 10px 30px rgba(23, 43, 77, .08);
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--surface-alt);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            line-height: 1.55;
+        }
+        a { color: var(--brand); }
+        .skip-link { position: absolute; left: -9999px; }
+        .skip-link:focus { left: 1rem; top: 1rem; z-index: 100; padding: .6rem 1rem; background: white; }
+
+        .hero {
+            color: white;
+            background:
+                radial-gradient(circle at 85% 15%, rgba(0, 163, 224, .55), transparent 30%),
+                linear-gradient(120deg, var(--brand-dark), var(--brand));
+            padding: 3.5rem clamp(1.25rem, 5vw, 5rem) 3rem;
+        }
+        .hero-inner { max-width: 1260px; margin: auto; }
+        .eyebrow { margin: 0 0 .5rem; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .82; }
+        h1 { margin: 0; max-width: 800px; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.08; }
+        .lead { max-width: 800px; margin: 1rem 0 1.5rem; font-size: 1.05rem; opacity: .92; }
+        .meta { display: flex; flex-wrap: wrap; gap: .6rem; }
+        .meta span { padding: .35rem .7rem; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: rgba(255,255,255,.09); font-size: .82rem; }
+
+        .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1440px; margin: auto; }
+        aside { position: sticky; top: 0; height: 100vh; overflow: auto; padding: 1.5rem 1rem 2rem; border-right: 1px solid var(--line); background: var(--surface); }
+        .search { width: 100%; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .55rem; color: var(--ink); background: var(--surface-alt); }
+        nav { margin-top: 1rem; }
+        nav a { display: block; padding: .45rem .65rem; border-radius: .45rem; color: var(--muted); text-decoration: none; font-size: .88rem; }
+        nav a:hover, nav a:focus { color: var(--brand); background: #eaf3fb; }
+        nav .nav-title { margin: 1rem .65rem .35rem; color: var(--ink); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+
+        main { min-width: 0; padding: 2rem clamp(1.25rem, 4vw, 4rem) 5rem; }
+        section { scroll-margin-top: 1rem; margin-bottom: 3.2rem; }
+        .section-heading { display: flex; align-items: center; gap: .8rem; padding-bottom: .75rem; border-bottom: 2px solid var(--line); }
+        .section-number { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; border-radius: .65rem; color: white; background: var(--brand); font-weight: 800; }
+        h2 { margin: 0; font-size: 1.55rem; }
+        h3 { margin: 0; font-size: 1.02rem; }
+        .section-intro { max-width: 900px; margin: .8rem 0 1.25rem; color: var(--muted); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+        .card { padding: 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--surface); box-shadow: 0 2px 8px rgba(23,43,77,.035); }
+        .card:hover { border-color: #b3c9df; box-shadow: var(--shadow); }
+        .card-head { display: flex; justify-content: space-between; gap: .75rem; align-items: flex-start; margin-bottom: .65rem; }
+        .badge { flex: 0 0 auto; padding: .18rem .5rem; border-radius: 999px; color: var(--brand-dark); background: #eaf3fb; font-size: .68rem; font-weight: 700; text-transform: uppercase; }
+        .badge.context { color: var(--warning); background: #fff4d6; }
+        .card p { margin: .45rem 0; font-size: .9rem; }
+        .label { color: var(--ink); font-weight: 700; }
+        .value { color: var(--muted); }
+        .compact-list { margin: .45rem 0 0; padding-left: 1.15rem; color: var(--muted); font-size: .88rem; }
+        .compact-list li + li { margin-top: .22rem; }
+
+        .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: .8rem; background: white; }
+        table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+        th, td { padding: .75rem .85rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+        th { color: var(--brand-dark); background: #edf5fb; }
+        tr:last-child td { border-bottom: 0; }
+        td:first-child { min-width: 190px; font-weight: 700; color: var(--ink); }
+        td { color: var(--muted); }
+
+        .note { margin: 1rem 0; padding: .9rem 1rem; border-left: 4px solid var(--accent); border-radius: .35rem; background: #eaf7fc; color: #21445a; }
+        .note strong { color: var(--brand-dark); }
+        .hidden-by-search { display: none !important; }
+        footer { padding: 1.25rem; color: var(--muted); border-top: 1px solid var(--line); background: white; text-align: center; font-size: .8rem; }
+
+        @media (max-width: 900px) {
+            .layout { display: block; }
+            aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+            nav { columns: 2; }
+            nav .nav-title { break-after: avoid; }
+        }
+        @media (max-width: 560px) { nav { columns: 1; } .grid { grid-template-columns: 1fr; } }
+        @media print {
+            body { background: white; }
+            .hero { padding: 1.5rem; print-color-adjust: exact; }
+            aside { display: none; }
+            .layout { display: block; }
+            main { padding: 1.2rem; }
+            section { break-before: page; }
+            section:first-child { break-before: auto; }
+            .card, .table-wrap { break-inside: avoid; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+<a class="skip-link" href="#contenido">Ir al contenido</a>
+<header class="hero">
+    <div class="hero-inner">
+        <p class="eyebrow">NTT DATA · Manual funcional</p>
+        <h1>Manual de uso de Jira Assistant & JiraSynk</h1>
+        <p class="lead">Guía resumida de las funcionalidades activas. Cada apartado explica el propósito de la pantalla y los principales datos que presenta al usuario.</p>
+        <div class="meta">
+            <span>Versión 3.0.7</span>
+            <span>Chrome · Edge · Opera</span>
+            <span>Actualizado: 03/12/2026</span>
+            <span>Windows y macOS</span>
+        </div>
+    </div>
+</header>
+
+<div class="layout">
+    <aside aria-label="Índice">
+        <input id="search" class="search" type="search" placeholder="Buscar funcionalidad…" aria-label="Buscar funcionalidad">
+        <nav>
+            <div class="nav-title">Inicio</div>
+            <a href="#acceso">Acceso y navegación</a>
+            <a href="#temporizador">Temporizador</a>
+            <div class="nav-title">Trabajo diario</div>
+            <a href="#dashboards">Dashboards</a>
+            <a href="#actividades">Actividades</a>
+            <a href="#jirasynk-operaciones">JiraSynk · Operaciones</a>
+            <div class="nav-title">Análisis</div>
+            <a href="#planificacion">Planificación</a>
+            <a href="#reportes">Reportes</a>
+            <a href="#jirasynk-reportes">JiraSynk · Reportes</a>
+            <div class="nav-title">Administración</div>
+            <a href="#configuracion">Configuración</a>
+            <a href="#soporte">Soporte</a>
+        </nav>
+    </aside>
+
+    <main id="contenido">
+        <section id="acceso" data-searchable>
+            <div class="section-heading"><span class="section-number">1</span><h2>Acceso y navegación</h2></div>
+            <p class="section-intro">Funciones que permiten conectar Jira Assistant con Jira y desplazarse entre los módulos habilitados.</p>
+            <div class="grid">
+                <article class="card">
+                    <div class="card-head"><h3>Integración con Jira</h3><span class="badge">Acceso</span></div>
+                    <p><span class="label">Propósito:</span> <span class="value">vincular la aplicación con la instancia y el usuario de Jira.</span></p>
+                    <p><span class="label">Datos mostrados:</span> <span class="value">servidor Jira, identidad del usuario, método y estado de conexión.</span></p>
+                </article>
+                <article class="card">
+                    <div class="card-head"><h3>Menú y cabecera</h3><span class="badge">Global</span></div>
+                    <p><span class="label">Propósito:</span> <span class="value">dar acceso a dashboards, actividades, planificación, reportes y configuración.</span></p>
+                    <p><span class="label">Datos mostrados:</span> <span class="value">versión, integración activa, idioma, tema, accesos de usuario y estado del temporizador.</span></p>
+                </article>
+            </div>
+            <div class="note"><strong>Disponibilidad:</strong> algunas funciones pueden depender de permisos de Jira, grupos configurados o políticas corporativas del navegador.</div>
+        </section>
+
+        <section id="temporizador" data-searchable>
+            <div class="section-heading"><span class="section-number">2</span><h2>Temporizador de trabajo</h2></div>
+            <p class="section-intro">Controla el tiempo dedicado a una tarea y prepara el registro de trabajo al finalizar.</p>
+            <div class="grid">
+                <article class="card">
+                    <div class="card-head"><h3>Temporizador en Jira Assistant</h3><span class="badge">Cabecera</span></div>
+                    <p><span class="label">Propósito:</span> <span class="value">iniciar, pausar, reanudar y detener el seguimiento de una tarea.</span></p>
+                    <p><span class="label">Datos mostrados:</span> <span class="value">clave de la tarea, tiempo transcurrido y estado activo o pausado.</span></p>
+                </article>
+                <article class="card">
+                    <div class="card-head"><h3>Controles dentro de Jira</h3><span class="badge">Extensión</span></div>
+                    <p><span class="label">Propósito:</span> <span class="value">usar el temporizador directamente desde una incidencia o tarjeta de tablero.</span></p>
+                    <p><span class="label">Datos mostrados:</span> <span class="value">tarea en seguimiento, duración acumulada y acciones de pausa, reanudación y cierre.</span></p>
+                </article>
+            </div>
+        </section>
+
+        <section id="dashboards" data-searchable>
+            <div class="section-heading"><span class="section-number">3</span><h2>Dashboards</h2></div>
+            <p class="section-intro">Espacio configurable para reunir indicadores y listas de trabajo. Permite crear paneles, organizar gadgets y ajustar su tamaño o posición.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Gadget</th><th>Propósito y datos principales</th></tr></thead>
+                    <tbody>
+                        <tr><td>My Open Tickets</td><td>Lista las incidencias abiertas asignadas al usuario. Muestra clave, resumen, estado y datos definidos por el JQL configurado.</td></tr>
+                        <tr><td>Bookmarks</td><td>Centraliza incidencias marcadas como favoritas y permite administrar la lista compartida entre dashboards.</td></tr>
+                        <tr><td>Logged Work · Daywise</td><td>Agrupa los registros de trabajo por fecha y presenta tarea, duración y descripción dentro del rango elegido.</td></tr>
+                        <tr><td>Worklog Bar Chart</td><td>Representa gráficamente las horas registradas por día y tarea durante el periodo seleccionado.</td></tr>
+                        <tr><td>Team Daywise Worklog</td><td>Compara las horas diarias de los usuarios seleccionados y muestra totales por persona y fecha.</td></tr>
+                        <tr><td>Worklog · Pending Upload</td><td>Muestra registros guardados localmente y pendientes de enviar a Jira, con opciones de revisión, edición y carga.</td></tr>
+                        <tr><td>Logged Work · Ticketwise</td><td>Agrupa los registros por incidencia y resume las horas dedicadas a cada tarea.</td></tr>
+                        <tr><td>My Reports</td><td>Lista reportes personalizados guardados o importados y ofrece accesos para abrirlos, editarlos o eliminarlos.</td></tr>
+                        <tr><td>Current Day / Week Calendar</td><td>Presenta los worklogs y reuniones del día o de la semana en formato calendario.</td></tr>
+                        <tr><td>Current Day / Week / Month List</td><td>Muestra los eventos y registros de trabajo del periodo actual en formato de lista.</td></tr>
+                        <tr><td>Time in Status</td><td>Resume cuánto tiempo permanecen las incidencias en cada estado, además de cuellos de botella, lead time y cycle time.</td></tr>
+                        <tr><td>Workload Heatmap</td><td>Compara trabajo estimado y capacidad diaria por persona; resalta visualmente sobrecargas y días sin disponibilidad.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="actividades" data-searchable>
+            <div class="section-heading"><span class="section-number">4</span><h2>Actividades</h2></div>
+            <p class="section-intro">Pantallas orientadas al registro diario, calendario e importaciones masivas.</p>
+            <div class="grid">
+                <article class="card">
+                    <div class="card-head"><h3>Worklog Calendar</h3><span class="badge">Menú</span></div>
+                    <p><span class="label">Propósito:</span> <span class="value">consultar y administrar trabajo y reuniones en una vista de calendario.</span></p>
+                    <p><span class="label">Datos mostrados:</span> <span class="value">worklogs, reuniones, registros pendientes, fechas, duración y colaborador. Los calendarios de otros usuarios son de solo lectura.</span></p>
+                </article>
+                <article class="card">
+                    <div class="card-head"><h3>Import Worklog</h3><span class="badge">Menú</span></div>
+                    <p><span class="label">Propósito:</span> <span class="value">cargar múltiples registros de trabajo desde una plantilla XLSX.</span></p>
+                    <p><span class="label">Datos mostrados:</span> <span class="value">tarea, fecha de inicio, tiempo, comentario, selección y resultado de validación. Puede guardar localmente o enviar a Jira.</span></p>
+                </article>
+                <article class="card">
+                    <div class="card-head"><h3>Bulk Import Issues</h3><span class="badge">Menú</span></div>
+                    <p><span class="label">Propósito:</span> <span class="value">crear, actualizar, clonar o eliminar incidencias de forma masiva mediante XLSX o JQL.</span></p>
+                    <p><span class="label">Datos mostrados:</span> <span class="value">campos Jira por fila, acción prevista, avisos, errores, progreso y resumen de registros válidos o fallidos.</span></p>
+                </article>
+            </div>
+        </section>
+
+        <section id="jirasynk-operaciones" data-searchable>
+            <div class="section-heading"><span class="section-number">5</span><h2>JiraSynk · Operaciones</h2></div>
+            <p class="section-intro">Herramientas específicas para registrar y depurar worklogs de manera controlada.</p>
+            <div class="grid">
+                <article class="card"><div class="card-head"><h3>Registro masivo</h3><span class="badge">Menú</span></div><p><span class="label">Propósito:</span> <span class="value">validar y registrar hasta 100 worklogs desde XLSX.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">fila, tarea, fecha, horas, descripción, selección y estado de validación o registro.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Registro manual por rango</h3><span class="badge">Menú</span></div><p><span class="label">Propósito:</span> <span class="value">generar un worklog por cada día laborable de un intervalo.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">tarea, fechas, horas por día, hora de inicio, descripción y vista previa antes del envío.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Eliminar worklogs</h3><span class="badge">Menú</span></div><p><span class="label">Propósito:</span> <span class="value">buscar y eliminar únicamente registros propios seleccionados.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">tarea, fecha, descripción, coincidencia localizada, autor, horas y estado de selección.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Equipos de reporte</h3><span class="badge context">Acceso contextual</span></div><p><span class="label">Propósito:</span> <span class="value">guardar equipos reutilizables para los reportes JiraSynk.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">nombre del equipo, proyecto y usuarios asociados, sin almacenar credenciales.</span></p></article>
+            </div>
+        </section>
+
+        <section id="planificacion" data-searchable>
+            <div class="section-heading"><span class="section-number">6</span><h2>Planificación</h2></div>
+            <p class="section-intro">Funciones para estimación colaborativa y análisis de capacidad de equipos.</p>
+            <div class="grid">
+                <article class="card">
+                    <div class="card-head"><h3>Planning Poker</h3><span class="badge">Web</span></div>
+                    <p><span class="label">Propósito:</span> <span class="value">realizar sesiones colaborativas de estimación para incidencias Jira.</span></p>
+                    <p><span class="label">Datos mostrados:</span> <span class="value">sala, participantes, tarea en evaluación, votos, resultado revelado y estado de la sesión.</span></p>
+                </article>
+                <article class="card">
+                    <div class="card-head"><h3>Sprint Planner</h3><span class="badge context">Acceso contextual</span></div>
+                    <p><span class="label">Propósito:</span> <span class="value">planificar sprints, capacidad, ausencias, pronóstico y dependencias de un tablero.</span></p>
+                    <p><span class="label">Datos mostrados:</span> <span class="value">backlog y sprints, estimaciones, capacidad disponible/comprometida, salud, calendario de ausencias, roadmap, carga por recurso y bloqueos.</span></p>
+                </article>
+            </div>
+        </section>
+
+        <section id="reportes" data-searchable>
+            <div class="section-heading"><span class="section-number">7</span><h2>Reportes</h2></div>
+            <p class="section-intro">Análisis generales sobre trabajo registrado, sprints, estimaciones y flujo de incidencias.</p>
+            <div class="grid">
+                <article class="card"><div class="card-head"><h3>Worklog Report</h3><span class="badge">Menú</span></div><p><span class="label">Propósito:</span> <span class="value">analizar worklogs por rango de fechas o sprints.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">usuarios, grupos, proyectos, incidencias, fechas, horas, comentarios y agrupaciones por proyecto, épica, tipo o estado.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Report Builder</h3><span class="badge">Menú</span></div><p><span class="label">Propósito:</span> <span class="value">diseñar reportes personalizados a partir de Jira, worklogs, sprints o archivos.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">reportes guardados, plantillas, fuentes de datos, parámetros, tablas, gráficos y subreportes.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Sprint Report</h3><span class="badge">Menú</span></div><p><span class="label">Propósito:</span> <span class="value">evaluar alcance, ejecución y velocidad de uno o varios sprints.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">fechas, estado, estimación, completadas, no completadas, añadidas o retiradas, velocidad y worklogs opcionales.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Estimate vs Actual</h3><span class="badge">Menú</span></div><p><span class="label">Propósito:</span> <span class="value">comparar estimación planificada con esfuerzo real.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">grupos, periodo, proyectos, tareas seleccionadas y gráfico de estimación frente a horas registradas o story points.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Time in Status</h3><span class="badge context">Acceso contextual</span></div><p><span class="label">Propósito:</span> <span class="value">detectar demoras en el flujo de trabajo.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">tiempo por estado, estado de mayor permanencia, lead time, cycle time e historial detallado por incidencia.</span></p></article>
+            </div>
+        </section>
+
+        <section id="jirasynk-reportes" data-searchable>
+            <div class="section-heading"><span class="section-number">8</span><h2>JiraSynk · Reportes</h2></div>
+            <p class="section-intro">Reportes operativos enfocados en colaboradores, horas, capacidad y ausencias.</p>
+            <div class="grid">
+                <article class="card"><div class="card-head"><h3>Reporte diario</h3><span class="badge">Menú</span></div><p><span class="label">Propósito:</span> <span class="value">revisar el detalle diario por colaborador.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">horas, estimación, desviación, progreso, estado y comentarios; incluye vista de correo y exportación.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Reporte por rango</h3><span class="badge">Menú</span></div><p><span class="label">Propósito:</span> <span class="value">consolidar el trabajo realizado durante un periodo.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">petición, colaborador, componente, tareas y horas agrupadas, excluyendo trabajo no operativo.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Cargabilidad</h3><span class="badge">Menú</span></div><p><span class="label">Propósito:</span> <span class="value">estimar carga pendiente y fecha de liberación.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">asignaciones abiertas, ETC pendiente, días planificados, estado y fecha laborable estimada.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Vacaciones y festivos</h3><span class="badge">Menú</span></div><p><span class="label">Propósito:</span> <span class="value">consultar ausencias dentro de un periodo.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">colaborador, fechas, tipología de ausencia, estado y resumen de días.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Tareas no operativas</h3><span class="badge">Menú</span></div><p><span class="label">Propósito:</span> <span class="value">separar el esfuerzo no operativo del trabajo habitual.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">incidencia o padre no operativo, colaborador, fechas y horas agrupadas.</span></p></article>
+            </div>
+        </section>
+
+        <section id="configuracion" data-searchable>
+            <div class="section-heading"><span class="section-number">9</span><h2>Configuración</h2></div>
+            <p class="section-intro">Preferencias personales, grupos reutilizables y administración de integraciones.</p>
+            <div class="grid">
+                <article class="card">
+                    <div class="card-head"><h3>General</h3><span class="badge">Menú</span></div>
+                    <p><span class="label">Propósito:</span> <span class="value">configurar la experiencia de uso y valores predeterminados.</span></p>
+                    <p><span class="label">Datos mostrados:</span></p>
+                    <ul class="compact-list">
+                        <li>Idioma, formatos de fecha/hora, jornada y días laborables.</li>
+                        <li>Opciones del temporizador, redondeo y comportamiento en inactividad.</li>
+                        <li>Preferencias de worklog, tableros, proyectos y campos Jira.</li>
+                        <li>Integraciones de reuniones y opciones del menú de la extensión.</li>
+                    </ul>
+                </article>
+                <article class="card">
+                    <div class="card-head"><h3>User Groups</h3><span class="badge">Menú</span></div>
+                    <p><span class="label">Propósito:</span> <span class="value">mantener grupos de usuarios reutilizables en reportes y calendarios.</span></p>
+                    <p><span class="label">Datos mostrados:</span> <span class="value">nombre, usuarios, zona horaria, origen local o grupo Jira y opciones de importación/exportación.</span></p>
+                </article>
+                <article class="card">
+                    <div class="card-head"><h3>Advanced Settings</h3><span class="badge">Menú</span></div>
+                    <p><span class="label">Propósito:</span> <span class="value">administrar integraciones y parámetros técnicos.</span></p>
+                    <p><span class="label">Datos mostrados:</span> <span class="value">URL Jira, usuario, correo, último acceso, JQL de incidencias y sugerencias, uso web, telemetría, errores y eliminación de integraciones.</span></p>
+                </article>
+            </div>
+        </section>
+
+        <section id="soporte" data-searchable>
+            <div class="section-heading"><span class="section-number">10</span><h2>Soporte y utilidades</h2></div>
+            <p class="section-intro">Opciones complementarias disponibles desde la cabecera y el pie de navegación.</p>
+            <div class="grid">
+                <article class="card"><div class="card-head"><h3>Contact us / Feedback</h3><span class="badge">Soporte</span></div><p><span class="label">Propósito:</span> <span class="value">enviar consultas, incidencias o sugerencias relacionadas con Jira Assistant.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">formulario de contacto, categoría y contenido del mensaje.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Idioma y apariencia</h3><span class="badge">Cabecera</span></div><p><span class="label">Propósito:</span> <span class="value">cambiar el idioma activo y la apariencia visual de la aplicación.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">idioma seleccionado, tema y versión de Jira Assistant.</span></p></article>
+                <article class="card"><div class="card-head"><h3>Exportaciones</h3><span class="badge">Transversal</span></div><p><span class="label">Propósito:</span> <span class="value">extraer resultados para análisis o distribución.</span></p><p><span class="label">Datos mostrados:</span> <span class="value">según la pantalla, tablas y gráficos exportables a Excel, CSV, PDF o imagen.</span></p></article>
+            </div>
+            <div class="note"><strong>Alcance:</strong> este documento resume el propósito funcional y los datos visibles. Los permisos de Jira, reglas de negocio específicas y procedimientos de soporte se gestionan de acuerdo con las políticas de cada equipo.</div>
+        </section>
+    </main>
+</div>
+
+<footer>Jira Assistant 3.0.7 · Manual funcional · NTT DATA · 03/12/2026</footer>
+
+<script>
+    const search = document.getElementById('search');
+    const searchable = [...document.querySelectorAll('[data-searchable]')];
+    search.addEventListener('input', () => {
+        const query = search.value.trim().toLocaleLowerCase('es');
+        searchable.forEach(section => {
+            if (!query) {
+                section.classList.remove('hidden-by-search');
+                section.querySelectorAll('.card, tbody tr').forEach(item => item.classList.remove('hidden-by-search'));
+                return;
+            }
+            const items = [...section.querySelectorAll('.card, tbody tr')];
+            if (!items.length) {
+                section.classList.toggle('hidden-by-search', !section.textContent.toLocaleLowerCase('es').includes(query));
+                return;
+            }
+            let visible = false;
+            items.forEach(item => {
+                const match = item.textContent.toLocaleLowerCase('es').includes(query);
+                item.classList.toggle('hidden-by-search', !match);
+                visible ||= match;
+            });
+            section.classList.toggle('hidden-by-search', !visible && !section.querySelector('h2').textContent.toLocaleLowerCase('es').includes(query));
+        });
+    });
+</script>
+</body>
+</html>

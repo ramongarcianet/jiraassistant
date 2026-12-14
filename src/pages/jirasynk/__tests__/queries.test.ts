@@ -19,9 +19,9 @@ describe('JiraSynk JQL', () => {
         expect(buildRangeJql(filters, user)).toContain(
             'worklogAuthor in ("abc\\"\\\\123") AND worklogDate >= "2026-11-01" AND worklogDate <= "2026-11-30"',
         ));
-    it('agrega el tipo no operativo sin omitir proyecto, usuarios ni fechas', () =>
+    it('consulta el rango sin depender de un nombre de tipo no operativo', () =>
         expect(buildNonOperationalJql(filters, [user, { name: 'user2' }])).toBe(
-            'project = "PRO_1" AND issuetype = "No Operativa" AND worklogAuthor in ("abc\\"\\\\123", "user2") AND worklogDate >= "2026-11-01" AND worklogDate <= "2026-11-30"',
+            'project = "PRO_1" AND worklogAuthor in ("abc\\"\\\\123", "user2") AND worklogDate >= "2026-11-01" AND worklogDate <= "2026-11-30"',
         ));
     it('genera el JQL de cargabilidad con todos los asignados y la fecha mínima configurada', () => {
         const users = [user, { name: 'user2' }];

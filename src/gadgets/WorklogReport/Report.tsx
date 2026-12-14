@@ -90,28 +90,40 @@ function ReportData({ boardId, onSettingsChanged }: ReportDataProps) {
     return (
         <TabView className="no-padding">
             <TabPage header="Grouped - [User daywise]" className="no-padding">
-                <GroupedDataGrid exportSheetName="Grouped - [User daywise]" boardId={boardId} />
+                <div data-no-auto-translate>
+                    <GroupedDataGrid exportSheetName="Grouped - [User daywise]" boardId={boardId} />
+                </div>
             </TabPage>
             {showCostReport && (
                 <TabPage header="Cost Report" className="no-padding">
-                    <GroupedDataGrid exportSheetName="Cost Report" boardId={boardId} costView={true} />
+                    <div data-no-auto-translate>
+                        <GroupedDataGrid exportSheetName="Cost Report" boardId={boardId} costView={true} />
+                    </div>
                 </TabPage>
             )}
             {!isSprint && (
                 <TabPage header="Flat - [Issue daywise]" className="no-padding">
-                    <IssueDayWiseGrid exportSheetName="Flat - [Issue daywise]" boardId={boardId} />
+                    <div data-no-auto-translate>
+                        <IssueDayWiseGrid exportSheetName="Flat - [Issue daywise]" boardId={boardId} />
+                    </div>
                 </TabPage>
             )}
             <TabPage header="Flat (Groupable)" className="no-padding">
-                <FlatGroupableWorklog exportSheetName="Flat (Groupable)" boardId={boardId} onSettingsChanged={onSettingsChanged} />
+                <div data-no-auto-translate>
+                    <FlatGroupableWorklog exportSheetName="Flat (Groupable)" boardId={boardId} onSettingsChanged={onSettingsChanged} />
+                </div>
             </TabPage>
             {showSummaryReport && (
                 <TabPage header="Summary - (User project wise)" className="no-padding">
-                    <UserProjectWiseSummary exportSheetName="Summary (User project wise)" boardId={boardId} />
+                    <div data-no-auto-translate>
+                        <UserProjectWiseSummary exportSheetName="Summary (User project wise)" boardId={boardId} />
+                    </div>
                 </TabPage>
             )}
             <TabPage header="Visualization" className="no-padding">
-                <Visualization exportSheetName="Visualization" boardId={boardId} />
+                <div data-no-auto-translate>
+                    <Visualization exportSheetName="Visualization" boardId={boardId} />
+                </div>
             </TabPage>
         </TabView>
     );

@@ -172,6 +172,11 @@ export async function validateIfWebApp(state: WebAppState): Promise<WebAppState 
                 throw err;
             }
             if (isExtnAccessDenied(err)) {
+                // A structured access-denied response proves that the extension is installed
+                // and reachable. Keep it out of the "Install extension" state so the UI can
+                // show the actual permission problem and its remediation.
+                state.extnUnavailable = false;
+                state.isExtnValid = true;
                 state.extnAccessDeniedReason = err.message;
                 state.authReady = false;
             }
