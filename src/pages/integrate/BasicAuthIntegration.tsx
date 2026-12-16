@@ -94,7 +94,7 @@ function BasicAuthIntegration({ setAuthType }: BasicAuthIntegrationProps) {
 
     return (
         <>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mb-2">Jira Assistant</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mb-2">JiraSynk</h1>
             <p className="text-(--text-secondary) mb-4 sm:mb-6">
                 <strong>{t('common.integrate')}</strong> {t('integrate.subtitle')}
             </p>

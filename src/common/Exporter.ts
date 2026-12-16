@@ -29,8 +29,8 @@ export default class Exporter {
     constructor() {
         const doc = new Excel.Workbook();
         doc.created = new Date();
-        doc.creator = 'Jira Assistant';
-        doc.lastModifiedBy = 'Jira Assistant';
+        doc.creator = 'JiraSynk';
+        doc.lastModifiedBy = 'JiraSynk';
         this.document = doc;
         this.worksheet = null;
         this.sheetOptions = null;

@@ -63,7 +63,7 @@ export default function TimerControl({ curIssueKey }: TimerControlProps) {
                     <span className="fa fa-info-circle mt-0.5 shrink-0 text-(--text-tertiary)" />
                     <span>
                         {isForCurKey
-                            ? 'Once you stop the timer, a worklog is created and shown in the pending upload gadget of Jira Assistant. You can review, edit and upload it to Jira as you wish.'
+                            ? 'Once you stop the timer, a worklog is created and shown in the pending upload gadget of JiraSynk. You can review, edit and upload it to Jira as you wish.'
                             : `Use the timer above to start tracking the time you spend on ${curIssueKey}.`}
                     </span>
                 </p>

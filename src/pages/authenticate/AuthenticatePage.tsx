@@ -152,7 +152,7 @@ export default function AuthenticatePage({
                                 <i className="fa fa-bolt text-white text-xl" />
                             </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-[var(--text-primary)] leading-tight">Jira Assistant</h1>
+                                <h1 className="text-2xl font-bold text-[var(--text-primary)] leading-tight">JiraSynk</h1>
                                 <p className="text-sm text-[var(--text-secondary)]">{t('auth.chooseMethod')}</p>
                             </div>
                         </div>

@@ -1,7 +1,7 @@
 ﻿[CmdletBinding()]
 param(
     [string]$TemplatePath = 'docs\Procedimiento_Instalacion_Jira_Assistant_NTT_DATA.docx',
-    [string]$OutputPath = 'docs\Procedimiento_Instalacion_Jira_Assistant_NTT_DATA_Chrome_Edge_Opera.docx'
+    [string]$OutputPath = 'docs\Procedimiento_Instalacion_JiraSynk_NTT_DATA_Chrome_Edge_Opera.docx'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -94,13 +94,13 @@ try {
     $doc = $word.Documents.Open($output, $false, $false)
 
     Set-ParagraphText 1 'Instalación local de JiraSynk'
-    Set-ParagraphText 2 'Google Chrome  ·  Microsoft Edge  ·  Opera  ·  Versión 3.0.8'
+    Set-ParagraphText 2 'Google Chrome  ·  Microsoft Edge  ·  Opera  ·  Versión 3.0.9'
 
     $metadata = $doc.Tables.Item(1)
     $metadata.Cell(1, 1).Range.Text = 'Tipo de documento'
     $metadata.Cell(1, 2).Range.Text = 'Procedimiento técnico de instalación'
     $metadata.Cell(2, 1).Range.Text = 'Herramienta'
-    $metadata.Cell(2, 2).Range.Text = 'JiraSynk 3.0.8'
+    $metadata.Cell(2, 2).Range.Text = 'JiraSynk 3.0.9'
     $metadata.Cell(3, 1).Range.Text = 'Desarrollador'
     $metadata.Cell(3, 2).Range.Text = 'Ramón García'
     $metadata.Cell(4, 1).Range.Text = 'Plataformas'
@@ -108,7 +108,13 @@ try {
     $metadata.Cell(5, 1).Range.Text = 'Navegadores'
     $metadata.Cell(5, 2).Range.Text = 'Google Chrome, Microsoft Edge y Opera'
     $metadata.Cell(6, 1).Range.Text = 'Versión del documento'
-    $metadata.Cell(6, 2).Range.Text = '2.1  |  16/12/2026'
+    $metadata.Cell(6, 2).Range.Text = '2.2  |  16/12/2026'
+
+    $footer = $doc.Sections.Item(1).Footers.Item(1).Range
+    $footer.Text = 'NTT DATA  •  Uso interno  |  JiraSynk 3.0.9'
+    $footer.Font.Name = 'Aptos'
+    $footer.Font.Size = 8
+    $footer.ParagraphFormat.Alignment = 1
 
     $bodyStart = $doc.Paragraphs.Item(21).Range.Start
     $bodyEnd = $doc.Content.End - 1
@@ -118,7 +124,7 @@ try {
     $selection.SetRange($doc.Content.End - 1, $doc.Content.End - 1)
 
     Add-Paragraph '1. Objetivo' 'Título 1'
-    Add-Paragraph 'Establecer los pasos para descargar, instalar manualmente, actualizar y verificar JiraSynk 3.0.8 en Google Chrome, Microsoft Edge y Opera sobre Windows y macOS.'
+    Add-Paragraph 'Establecer los pasos para descargar, instalar manualmente, actualizar y verificar JiraSynk 3.0.9 en Google Chrome, Microsoft Edge y Opera sobre Windows y macOS.'
 
     Add-Paragraph '2. Alcance' 'Título 1'
     Add-Paragraph 'Este procedimiento cubre la instalación local mediante paquetes ZIP alojados en Google Cloud Storage. También incluye las referencias necesarias para una distribución corporativa administrada.'
@@ -134,8 +140,8 @@ try {
     Add-PageBreak
     Add-Paragraph '4. Google Chrome' 'Título 1'
     Add-Paragraph '4.1 Descarga' 'Título 2'
-    Add-Paragraph 'Descargar JiraSynk 3.0.8 para Google Chrome desde el repositorio corporativo:'
-    Add-HyperlinkParagraph 'Descargar JiraSynk 3.0.8 para Chrome' 'https://storage.googleapis.com/jirasynk-browser-extension/JiraSynk/chrome/jira-assistant-chrome-3.0.8.zip'
+    Add-Paragraph 'Descargar JiraSynk 3.0.9 para Google Chrome desde el repositorio corporativo:'
+    Add-HyperlinkParagraph 'Descargar JiraSynk 3.0.9 para Chrome' 'https://storage.googleapis.com/jirasynk-browser-extension/JiraSynk/chrome/jirasynk-chrome-3.0.9.zip'
 
     Add-Paragraph '4.2 Carpetas recomendadas' 'Título 2'
     Add-Paragraph 'Windows:'
@@ -151,18 +157,18 @@ try {
     Add-Step 5 'Activar el modo de desarrollador' 'Habilitar «Modo de desarrollador».'
     Add-Step 6 'Cargar la extensión' 'Seleccionar «Cargar descomprimida».'
     Add-Step 7 'Seleccionar la carpeta' 'Elegir la carpeta permanente JiraSynk-Chrome.'
-    Add-Step 8 'Verificar' 'Confirmar que JiraSynk aparezca como instalada y muestre la versión 3.0.8.'
+    Add-Step 8 'Verificar' 'Confirmar que JiraSynk aparezca como instalada y muestre la versión 3.0.9.'
 
     Add-Paragraph '4.4 Criterios de aceptación' 'Título 2'
     Add-Bullet 'JiraSynk aparece en chrome://extensions.'
-    Add-Bullet 'La versión indicada es 3.0.8.'
+    Add-Bullet 'La versión indicada es 3.0.9.'
     Add-Bullet 'Chrome no muestra errores asociados a manifest.json.'
 
     Add-PageBreak
     Add-Paragraph '5. Microsoft Edge' 'Título 1'
     Add-Paragraph '5.1 Descarga' 'Título 2'
-    Add-Paragraph 'Descargar JiraSynk 3.0.8 para Microsoft Edge desde el repositorio corporativo:'
-    Add-HyperlinkParagraph 'Descargar JiraSynk 3.0.8 para Edge' 'https://storage.googleapis.com/jirasynk-browser-extension/JiraSynk/edge/jira-assistant-edge-3.0.8.zip'
+    Add-Paragraph 'Descargar JiraSynk 3.0.9 para Microsoft Edge desde el repositorio corporativo:'
+    Add-HyperlinkParagraph 'Descargar JiraSynk 3.0.9 para Edge' 'https://storage.googleapis.com/jirasynk-browser-extension/JiraSynk/edge/jirasynk-edge-3.0.9.zip'
 
     Add-Paragraph '5.2 Carpetas recomendadas' 'Título 2'
     Add-Paragraph 'Windows:'
@@ -178,18 +184,18 @@ try {
     Add-Step 5 'Activar el modo de desarrollador' 'Habilitar «Modo de desarrollador».'
     Add-Step 6 'Cargar la extensión' 'Seleccionar «Cargar desempaquetada».'
     Add-Step 7 'Seleccionar la carpeta' 'Elegir la carpeta permanente JiraSynk-Edge.'
-    Add-Step 8 'Verificar' 'Confirmar que JiraSynk aparezca como instalada y muestre la versión 3.0.8.'
+    Add-Step 8 'Verificar' 'Confirmar que JiraSynk aparezca como instalada y muestre la versión 3.0.9.'
 
     Add-Paragraph '5.4 Criterios de aceptación' 'Título 2'
     Add-Bullet 'JiraSynk aparece en edge://extensions.'
-    Add-Bullet 'La versión indicada es 3.0.8.'
+    Add-Bullet 'La versión indicada es 3.0.9.'
     Add-Bullet 'Edge no muestra errores asociados a manifest.json.'
 
     Add-PageBreak
     Add-Paragraph '6. Opera' 'Título 1'
     Add-Paragraph '6.1 Descarga' 'Título 2'
-    Add-Paragraph 'Descargar JiraSynk 3.0.8 para Opera desde el repositorio corporativo:'
-    Add-HyperlinkParagraph 'Descargar JiraSynk 3.0.8 para Opera' 'https://storage.googleapis.com/jirasynk-browser-extension/JiraSynk/opera/jira-assistant-opera-3.0.8.zip'
+    Add-Paragraph 'Descargar JiraSynk 3.0.9 para Opera desde el repositorio corporativo:'
+    Add-HyperlinkParagraph 'Descargar JiraSynk 3.0.9 para Opera' 'https://storage.googleapis.com/jirasynk-browser-extension/JiraSynk/opera/jirasynk-opera-3.0.9.zip'
 
     Add-Paragraph '6.2 Carpetas recomendadas' 'Título 2'
     Add-Paragraph 'Windows:'
@@ -205,11 +211,11 @@ try {
     Add-Step 5 'Activar el modo de desarrollador' 'Habilitar «Developer mode / Modo de desarrollador».'
     Add-Step 6 'Cargar la extensión' 'Seleccionar «Load unpacked / Cargar descomprimida».'
     Add-Step 7 'Seleccionar la carpeta' 'Elegir la carpeta permanente JiraSynk-Opera.'
-    Add-Step 8 'Verificar' 'Confirmar que JiraSynk aparezca como instalada y muestre la versión 3.0.8.'
+    Add-Step 8 'Verificar' 'Confirmar que JiraSynk aparezca como instalada y muestre la versión 3.0.9.'
 
     Add-Paragraph '6.4 Criterios de aceptación' 'Título 2'
     Add-Bullet 'JiraSynk aparece en opera://extensions.'
-    Add-Bullet 'La versión indicada es 3.0.8.'
+    Add-Bullet 'La versión indicada es 3.0.9.'
     Add-Bullet 'Opera no muestra errores asociados a manifest.json.'
 
     Add-PageBreak

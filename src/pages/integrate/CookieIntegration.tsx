@@ -243,7 +243,7 @@ function CookieIntegration({ setAuthType }: CookieIntegrationProps) {
     return (
         <>
             <div className="flex items-center justify-between mb-1 sm:mb-2">
-                <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">Jira Assistant</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">JiraSynk</h1>
                 <div className="flex items-center gap-2">
                     {showOpenInNewTab && (
                         <button

@@ -40,7 +40,7 @@ async function invokeOnce<T>(functionKey: string, payload: unknown): Promise<T> 
         response = (await invoke(functionKey, payload as Record<string, unknown>)) as PokerResponse<T>;
     } catch (error) {
         if (isRateLimitError(error)) {
-            throw new PokerClientError('BUSY', 'Atlassian is rate limiting Jira Assistant right now.');
+            throw new PokerClientError('BUSY', 'Atlassian is rate limiting JiraSynk right now.');
         }
         throw error;
     }

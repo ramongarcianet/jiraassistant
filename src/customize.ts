@@ -40,8 +40,8 @@ const config = {
             manageGadgets: true,
         },
         integrations: {
-            googleCalendar: !isPluginBuild,
-            outlookCalendar: true,
+            googleCalendar: false,
+            outlookCalendar: false,
         },
         common: {
             analytics: !isPluginBuild,

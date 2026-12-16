@@ -97,7 +97,7 @@ export default function PiPlannerInfo({ terms }: PiPlannerInfoProps) {
             <ReportInfoSection title={`${terms.objectives}, ${lowerTerm(terms.risks)} and ${lowerTerm(terms.confidence)}`} icon="fa-bullseye" items={objectives} />
             <ReportInfoSection title="Summary and export" icon="fa-file-lines" items={summary} />
             <ReportInfoNote title="Where the data is kept:">
-                {terms.programs}, {lowerTerm(terms.plans)}, {lowerTerm(terms.objectives)}, {lowerTerm(terms.risks)}, team dependencies and votes are stored in the Jira Assistant app on this site. Story moves and dependencies
+                {terms.programs}, {lowerTerm(terms.plans)}, {lowerTerm(terms.objectives)}, {lowerTerm(terms.risks)}, team dependencies and votes are stored in the JiraSynk app on this site. Story moves and dependencies
                 are written to Jira.
             </ReportInfoNote>
         </div>

@@ -15,7 +15,7 @@ function IntegrateFooter() {
         <div className="px-4 py-2.5 sm:px-8 sm:py-4 border-t border-(--border-primary) bg-(--bg-secondary)">
             <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-[var(--text-secondary)]">
                 <span>
-                    &copy; 2016-{currentYear} <Link href={showSupport ? WebSiteUrl : '#'}>Jira Assistant</Link> v{appVersionNo}
+                    &copy; 2016-{currentYear} <Link href={showSupport ? WebSiteUrl : '#'}>JiraSynk</Link> v{appVersionNo}
                 </span>
                 {showSupport && (
                     <div className="flex items-center gap-4">

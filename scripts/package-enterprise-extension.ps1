@@ -116,7 +116,7 @@ foreach ($browser in $browsers) {
 "@
     Set-Content -LiteralPath (Join-Path $browserReleaseRoot 'update.xml') -Value $updateXml -Encoding UTF8
 
-    $zipPath = Join-Path $browserReleaseRoot "jira-assistant-$browser-$version.zip"
+    $zipPath = Join-Path $browserReleaseRoot "jirasynk-$browser-$version.zip"
     if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
     Compress-Archive -Path (Join-Path $distRoot "$browser\*") -DestinationPath $zipPath -CompressionLevel Optimal
 }

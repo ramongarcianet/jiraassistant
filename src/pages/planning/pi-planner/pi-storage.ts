@@ -1,6 +1,6 @@
 import type { PiArt, PiDocument, PiIncomingResult, PiItemResponse, PiListResult, PiProgramSettings, PiSaveResult } from './pi-types';
 
-const unavailableMessage = 'Program planning is available only in the Jira Assistant Forge app.';
+const unavailableMessage = 'Program planning is available only in the JiraSynk Forge app.';
 
 function unavailable<T>(): Promise<T> {
     return Promise.reject(new Error(unavailableMessage));

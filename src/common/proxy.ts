@@ -32,9 +32,9 @@ export function onExtnAccessDenied(listener: ExtnAccessDeniedListener): () => vo
 }
 const validationTimeoutMs = 20000;
 const extnNoResponseMessage =
-    'Jira Assistant extension did not respond. Restart the browser or disable and re-enable the extension, and then try again.';
+    'JiraSynk extension did not respond. Restart the browser or disable and re-enable the extension, and then try again.';
 
-const extnUnavailableMessage = 'Unable to connect to extension. Ensure if Jira Assistant extension is installed and not disabled!';
+const extnUnavailableMessage = 'Unable to connect to extension. Ensure if JiraSynk extension is installed and not disabled!';
 
 // Opera users may have installed the extension either from Opera add-ons or from Chrome web store.
 const operaExtnIdCandidates = [extensionId.opera, extensionId.chrome];

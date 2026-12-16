@@ -208,7 +208,7 @@ export default class NotificationService {
 
             if (versionToNumber(lastReadVersion.version) < versionNo || (lastReadVersion.timestamp || 0) < (timestamp || 0)) {
                 let message = `You have ${whatsnew.length} new updates added in this version. Click to know what is new...`;
-                let title = `Whats new in Jira Assistant v${version}`;
+                let title = `Whats new in JiraSynk v${version}`;
 
                 if (versionNo > this.version) {
                     let publishMessage = 'is available now to update';
@@ -223,7 +223,7 @@ export default class NotificationService {
                     }
 
                     message = `You have ${whatsnew.length} new updates added in this version and ${publishMessage}. Click to know what is new...`;
-                    title = `Upcoming in Jira Assistant v${version}`;
+                    title = `Upcoming in JiraSynk v${version}`;
                 }
 
                 return { id: `v${version}`, type: 'versionInfo', version, timestamp, title, message };

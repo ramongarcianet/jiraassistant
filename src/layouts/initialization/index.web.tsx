@@ -20,7 +20,7 @@ import type { InitValue } from '../renderer/types';
 
 import InitializationError from './InitializationError';
 
-const unknownInitErrorMessage = 'An unknown error occurred while initializing Jira Assistant. Look at the browser console for more details.';
+const unknownInitErrorMessage = 'An unknown error occurred while initializing JiraSynk. Look at the browser console for more details.';
 
 interface WebInitProps {
     initValue?: InitValue;
@@ -130,7 +130,7 @@ async function processOutlookOAuth(code: string, state: any): Promise<void> {
     if (window.opener) {
         window.opener.postMessage({ type: 'mso_auth', result: !!token }, '*');
     } else {
-        console.error('Unable to pass back success response. Close this window and refresh Jira Assistant to load settings.');
+        console.error('Unable to pass back success response. Close this window and refresh JiraSynk to load settings.');
     }
 
     window.close();

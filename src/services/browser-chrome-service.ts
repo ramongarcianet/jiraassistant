@@ -21,7 +21,7 @@ export default class ChromeBrowserService extends BrowserBase {
             permissions: ['activeTab'],
         });
         if (!hasPermission) {
-            console.log('Jira Assistant do not have access to retrieve the current url');
+            console.log('JiraSynk does not have access to retrieve the current URL');
             return '';
         }
 
@@ -41,7 +41,7 @@ export default class ChromeBrowserService extends BrowserBase {
             permissions: ['activeTab'],
         });
         if (!hasPermission) {
-            console.log('Jira Assistant do not have access to retrieve current tab');
+            console.log('JiraSynk does not have access to retrieve the current tab');
             return null;
         }
 

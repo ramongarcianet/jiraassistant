@@ -15,7 +15,7 @@ const borderColor = 'FFEDF1F5';
 
 export async function exportJiraSynkWorkbook(fileName: string, sheets: JiraSynkSheet[]): Promise<void> {
     const workbook = new Excel.Workbook();
-    workbook.creator = 'JiraSynk para Jira Assistant';
+    workbook.creator = 'JiraSynk';
     workbook.created = new Date();
 
     for (const definition of sheets) {

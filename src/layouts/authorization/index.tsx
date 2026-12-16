@@ -60,7 +60,7 @@ export function withAuthInfo<P extends WithAuthInfoProps>(Component: ComponentTy
 
         const userId = getUserIdFromPathOrSession(pathname);
         const shouldAuth = webAuthTypeReady() && (!!userId || needsAuth(pathname));
-        // A shared poker link opens as a guest when Jira Assistant is not integrated, unless the extension launched it.
+        // A shared poker link opens as a guest when JiraSynk is not integrated, unless the extension launched it.
         const allowsGuest = isWebBuild && !isExtnLaunch && isPokerPath(pathname);
 
         const tryAuthorize = useCallback(() => {

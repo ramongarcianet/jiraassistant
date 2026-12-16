@@ -13,5 +13,4 @@ export { default as BuildDate } from './BuildDate';
 export { default as ShareWithOthers } from './ShareWithOthers';
 export { default as UserBox } from './UserBox';
 export { default as ExportSettings } from './ExportSettings';
-export { default as LaunchWeb } from './LaunchWeb';
 export { default as SkinPicker } from './SkinPicker';

@@ -1,16 +1,14 @@
 import { memo } from 'react';
 
-import { isAppBuild, isPluginBuild } from '@/constants/build-info';
+import { isPluginBuild } from '@/constants/build-info';
 import config from '@/customize';
 
 import JiraUpdates from './JiraUpdates';
 import LanguagePicker from './LanguagePicker';
-import LaunchWeb from './LaunchWeb';
 import Notifications from './Notifications';
 import SkinPicker from './SkinPicker';
 import UserBox from './UserBox';
 
-const allowWebVersion = config.features.common.allowWebVersion !== false;
 const showThemePicker = config.features.header.themes !== false;
 
 interface HeaderRightProps {
@@ -36,12 +34,11 @@ function HeaderRight(props: HeaderRightProps) {
                     <LanguagePicker />
                 </li>
             )}
-            {allowWebVersion && !isAppBuild && !isQuickView && <LaunchWeb />}
             {!!version && (
                 <li className="list-none mr-1">
                     <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-full cursor-pointer transition-all shadow-sm hover:shadow ${isBeta ? 'bg-amber-400 text-amber-900 hover:bg-amber-500' : 'bg-emerald-600 text-white hover:bg-emerald-700'}`}
-                        title={`Jira Assist ${isBeta ? 'BETA ' : ''}v${version} is now available. Click to know more.`}
+                        title={`JiraSynk ${isBeta ? 'BETA ' : ''}v${version} is now available. Click to know more.`}
                         onClick={showVersionInfo}
                     >
                         <i className="fa fa-download text-[10px]" /> Updates available

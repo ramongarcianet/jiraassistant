@@ -21,7 +21,7 @@ function AuthFooter() {
                         href={showSupport ? WebSiteUrl : '#'}
                         className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                     >
-                        Jira Assistant
+                        JiraSynk
                     </Link>{' '}
                     v{appVersionNo}
                 </span>

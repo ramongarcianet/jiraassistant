@@ -71,7 +71,7 @@ function HeaderMenu({ menus }: HeaderMenuProps) {
             size="sm"
             selectedId={active?.menu.id || ''}
             onSelect={selectMenu}
-            ariaLabel="Jira Assistant menu"
+            ariaLabel="JiraSynk menu"
             className="h-12 min-w-0 flex-1 border-b-0! bg-transparent! [&_.eui-menu-nav-item-depth-0]:h-12"
         />
     );

@@ -70,7 +70,7 @@ async function initializeApp(jiraContext?: { siteUrl?: string }): Promise<true |
 
         return true;
     } catch (err) {
-        console.error('Error setting up Jira Assistant:', err);
+        console.error('Error setting up JiraSynk:', err);
         return String(err);
     }
 }

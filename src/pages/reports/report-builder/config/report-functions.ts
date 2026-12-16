@@ -150,7 +150,7 @@ export const reportFunctions: CustomFunction[] = [
     {
         name: 'GroupUsers',
         category: 'Jira',
-        description: 'The members of the user groups you created in Jira Assistant.',
+        description: 'The members of the user groups you created in JiraSynk.',
         params: [{ name: 'groupNames', type: 'any', description: 'A group name or a list of them, such as the value of a User groups parameter.' }],
         returnType: 'any',
         returns: { type: 'array', description: 'The users of every group named.' },

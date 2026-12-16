@@ -15,7 +15,7 @@ export default class MessageService {
 
         showFlag({
             id: `ja-msg_${++this.idNum}`,
-            title: title || 'Jira Assistant',
+            title: title || 'JiraSynk',
             appearance: type as FlagAppearance,
             description,
             actions: [],

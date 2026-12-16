@@ -52,7 +52,7 @@ export const directoryLimit = 100;
 export const degradedResyncMs = 15_000;
 export const recoveryMaxDelayMs = 60_000;
 export const seenEventLimit = 500;
-export const rateLimitedActionMessage = 'Atlassian is rate limiting Jira Assistant, so that action did not go through. Please try again in a moment.';
+export const rateLimitedActionMessage = 'Atlassian is rate limiting JiraSynk, so that action did not go through. Please try again in a moment.';
 export const bulkJoinBatchSize = 25;
 export const transactionOperationLimit = 25;
 export const batchGetChunkSize = 25;
@@ -79,7 +79,7 @@ export const casRetry = {
 export const realtimeTokenRefreshMarginSeconds = 120;
 export const fallbackTokenLifetimeSeconds = 300;
 
-export const busyMessage = 'Atlassian is rate limiting Jira Assistant right now. Please try again in a moment.';
+export const busyMessage = 'Atlassian is rate limiting JiraSynk right now. Please try again in a moment.';
 
 export function pokerChannelOf(roomId: string): string {
     return `${pokerChannelPrefix}${roomId}`;

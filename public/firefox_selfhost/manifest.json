@@ -1,7 +1,7 @@
 {
     "manifest_version": 2,
     "name": "JiraSynk",
-    "short_name": "Jira Assist",
+    "short_name": "JiraSynk",
     "version": "3.0.6",
     "updateURL": "https://raw.githubusercontent.com/shridhar-tl/jira-assistant/master/release/firefox/update_manifest.json",
     "updateLink": "https://github.com/shridhar-tl/jira-assistant/raw/master/release/firefox/JiraAssist_Latest.xpi",

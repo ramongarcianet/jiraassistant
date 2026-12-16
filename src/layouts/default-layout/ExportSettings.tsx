@@ -107,7 +107,7 @@ export default function ExportSettings({ onHide }: ExportSettingsProps) {
         <Modal isOpen={showDialog} onClose={handleClose} title="Export Settings" size="xl" footer={footer}>
             <div className="flex flex-col gap-4">
                 <p className="text-[13px] text-(--text-secondary) m-0">
-                    Download a backup of your Jira Assistant data. You can restore it later from any device using <span className="font-medium text-(--text-primary)">Import Settings</span>.
+                    Download a backup of your JiraSynk data. You can restore it later from any device using <span className="font-medium text-(--text-primary)">Import Settings</span>.
                 </p>
 
                 <div className="flex items-start gap-3 p-3 rounded-lg bg-(--primary-light) border border-(--border-primary)">

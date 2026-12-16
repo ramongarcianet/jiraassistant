@@ -212,7 +212,7 @@ export default function MyReports(props: BaseGadgetProps) {
         const { $message } = inject('MessageService');
 
         if (!file.name.endsWith('.jrd')) {
-            $message.warning('Unknown file selected to import. Select a valid Jira Assist Report definition (*.jrd) file');
+            $message.warning('Unknown file selected to import. Select a valid JiraSynk Report definition (*.jrd) file');
             selector.value = '';
             return;
         }

@@ -1,7 +1,7 @@
 {
     "manifest_version": 2,
     "name": "JiraSynk",
-    "short_name": "Jira Assist",
+    "short_name": "JiraSynk",
     "version": "3.0.6",
     "description": "Gestiona worklogs y genera reportes de Jira con JiraSynk.",
     "icons": {

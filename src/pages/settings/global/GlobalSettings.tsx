@@ -156,7 +156,7 @@ export default function GlobalSettings() {
                                     onward.
                                 </li>
                                 <li>Changes may affect application stability or data integrity. Proceed with caution.</li>
-                                <li>Some settings require a page refresh or reopening Jira Assistant to take effect.</li>
+                                <li>Some settings require a page refresh or reopening JiraSynk to take effect.</li>
                             </ul>
                         </div>
                         <Button variant="primary" onClick={saveSettings} leftIcon={<span className="fa fa-save" />}>

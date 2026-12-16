@@ -47,7 +47,7 @@ export const gadgetList: GadgetInfo[] = [
         icon: 'fa-clock',
         name: 'Worklog - [Pending Upload]',
         details:
-            'Worklogs added by you in Jira Assistant that are awaiting upload to Jira are listed in this gadget. You can review, edit, or choose to upload them to Jira directly from this gadget.',
+            'Worklogs added by you in JiraSynk that are awaiting upload to Jira are listed in this gadget. You can review, edit, or choose to upload them to Jira directly from this gadget.',
     },
     {
         id: 'ticketWiseWorklog',

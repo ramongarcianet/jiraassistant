@@ -26,7 +26,7 @@ const cadenceItems = [
     { label: 'Each team\'s sprints', value: 'teamSprints' },
 ];
 const storageItems = [
-    { label: 'Jira Assistant', value: 'ja' },
+    { label: 'JiraSynk', value: 'ja' },
     { label: 'Jira issues', value: 'jira' },
 ];
 const noField = '';

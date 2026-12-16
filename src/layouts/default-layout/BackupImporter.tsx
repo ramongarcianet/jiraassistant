@@ -29,7 +29,7 @@ export default function BackupImporter({ cleanImport, onImport, children }: Back
 
         if (file) {
             if (!file.name.endsWith('.jab')) {
-                $message.warning('Unknown file selected to import. Select a valid Jira Assist Backup (*.jab) file');
+                $message.warning('Unknown file selected to import. Select a valid JiraSynk Backup (*.jab) file');
                 selector.value = '';
                 return;
             }

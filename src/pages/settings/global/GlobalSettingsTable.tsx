@@ -11,7 +11,6 @@ import { getHostFromUrl } from '@utils/helpers';
 import { defaultSettings } from '@constants/settings';
 
 const allowJiraUpdates = config.features?.header?.jiraUpdates !== false;
-const allowWebVersion = config.features.common.allowWebVersion !== false;
 const allowAnalytics = config.features.common.analytics !== false;
 const showDevUpdates = config.features.header.devUpdates !== false;
 
@@ -195,18 +194,6 @@ export default function GlobalSettingsTable({ users, intgUsers, formatDate, setV
                             </SettingsRow>
                         )}
 
-                        {allowWebVersion && !!users[0] && (
-                            <SettingsRow label="Use Jira Assistant Web version">
-                                <td colSpan={intgUsers.length + 1} className="p-3">
-                                    <Checkbox
-                                        checked={users[0].useWebVersion}
-                                        onChange={(e) => setValue(e.value, 'useWebVersion', users[0])}
-                                        label="Always use web build with latest updates and fixes"
-                                    />
-                                </td>
-                            </SettingsRow>
-                        )}
-
                         {allowAnalytics && !!users[0] && (
                             <SettingsRow label="Enable usage tracking">
                                 <td colSpan={intgUsers.length + 1} className="p-3">
@@ -249,10 +236,10 @@ export default function GlobalSettingsTable({ users, intgUsers, formatDate, setV
                                     <Checkbox
                                         checked={users[0].allowLocalJAOrigin === true}
                                         onChange={(e) => setValue(e.value, 'allowLocalJAOrigin', users[0])}
-                                        label="Allow local Jira Assistant development sites to use this extension"
+                                        label="Allow local JiraSynk development sites to use this extension"
                                     />
                                     <p className="text-xs text-(--text-secondary) mt-1 ml-6">
-                                        Only for developers running Jira Assistant locally. Keep this turned off otherwise.
+                                        Only for developers running JiraSynk locally. Keep this turned off otherwise.
                                     </p>
                                 </td>
                             </SettingsRow>

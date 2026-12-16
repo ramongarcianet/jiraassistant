@@ -436,7 +436,7 @@ export async function resolveValue(
             return {
                 display: [{ text: input }],
                 payload: input,
-                warning: 'Values of this field type are not verified by Jira Assistant. Value is sent to Jira as entered.',
+                warning: 'Values of this field type are not verified by JiraSynk. Value is sent to Jira as entered.',
             };
     }
 }
