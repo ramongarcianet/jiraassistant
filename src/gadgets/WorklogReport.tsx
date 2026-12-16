@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { GadgetActionType } from '@/constants';
 
 import { Button } from '@components';
+import ReportAi from '@components/report-ai/ReportAi';
 
 import AddWorklog from '../dialogs/AddWorklog';
 import GroupEditor from '../dialogs/GroupEditor';
@@ -53,6 +54,7 @@ function WorklogReportInner(props: BaseGadgetProps) {
 
     const selSprintsRef = useRef<any>(state.selSprints);
     const dateRangeRef = useRef<any>(state.dateRange);
+    const reportRef = useRef<HTMLDivElement>(null);
 
     const saveSettings = useCallback(
         async (opts?: { incUserGroups?: boolean }, overrideState?: any) => {
@@ -144,6 +146,7 @@ function WorklogReportInner(props: BaseGadgetProps) {
     const renderCustomActions = () => (
         <>
             {!showSettings && <CustomActions onInputChanged={inputChanged} onUsersChanged={handleUsersChanged} showGroupsPopup={() => setShowGroupsPopup(true)} />}
+            {!props.isGadget && <ReportAi reportId="reports/worklog" title="Análisis IA · Reporte de worklogs" data={() => getState()} captureRef={reportRef} disabled={!reportLoaded || loadingData} compact />}
             <Button
                 layout="plain"
                 leftIcon={<i className="fa fa-cogs" />}
@@ -161,7 +164,7 @@ function WorklogReportInner(props: BaseGadgetProps) {
             customActions={renderCustomActions()}
             refreshData={refreshData}
         >
-            <div className="worklog-report-container">
+            <div className="worklog-report-container" ref={reportRef}>
                 {showSettings && <SettingsDialog onHide={handleSettingsHide} />}
                 {showGroupsPopup && <GroupEditor groups={userGroups} onHide={handleGroupsHide} />}
                 {!!errorMessage && !loadingData && (

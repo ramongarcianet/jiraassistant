@@ -4,7 +4,6 @@ import { Icons } from '@/constants/icons';
 import type { MenuItem, MenuSection } from '@/constants/navigation';
 
 import NavItem from './NavItem';
-import SidebarFooter from './SidebarFooter';
 
 interface NavMenuProps {
     menus: MenuSection[];
@@ -15,22 +14,13 @@ interface NavMenuProps {
     onDialogOpen: () => void;
 }
 
-function NavMenu({ menus, userId, pathname, isExpanded, onPanelToggle, onDialogOpen }: NavMenuProps) {
+function NavMenu({ menus, pathname, isExpanded }: NavMenuProps) {
     return (
-        <>
-            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-3 px-2">
-                {menus.map((section, i) => (
-                    <NavSection key={i} section={section} pathname={pathname} isExpanded={isExpanded} />
-                ))}
-            </div>
-            <SidebarFooter
-                userId={userId}
-                pathname={pathname}
-                isExpanded={isExpanded}
-                onPanelToggle={onPanelToggle}
-                onDialogOpen={onDialogOpen}
-            />
-        </>
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-3 px-2">
+            {menus.map((section, i) => (
+                <NavSection key={i} section={section} pathname={pathname} isExpanded={isExpanded} />
+            ))}
+        </div>
     );
 }
 

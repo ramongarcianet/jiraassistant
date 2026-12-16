@@ -1,21 +1,23 @@
 {
     "manifest_version": 2,
-    "name": "Jira Assistant: Worklog, Sprint report, etc",
+    "name": "JiraSynk",
     "short_name": "Jira Assist",
     "version": "3.0.6",
-    "description": "Help to track & upload work done on a Jira Ticket on timely basis and generate Worklog, Sprint and other custom reports.",
+    "description": "Gestiona worklogs y genera reportes de Jira con JiraSynk.",
     "icons": {
         "24": "/assets/icon_24.png",
         "32": "/assets/icon_32.png",
-        "48": "/assets/icon_48.png"
+        "48": "/assets/icon_48.png",
+        "128": "/assets/icon_128.png"
     },
     "browser_action": {
         "default_icon": {
             "24": "/assets/icon_24.png",
             "32": "/assets/icon_32.png",
-            "48": "/assets/icon_48.png"
+            "48": "/assets/icon_48.png",
+            "128": "/assets/icon_128.png"
         },
-        "default_title": "Jira Assistant",
+        "default_title": "JiraSynk",
         "default_popup": "/menu.html"
     },
     "commands": {
@@ -50,6 +52,8 @@
         "identity",
         "https://*.atlassian.net/",
         "https://umane.emeal.nttdata.com/*",
+        "http://127.0.0.1/*",
+        "http://localhost/*",
         "idle",
         "scripting"
     ],

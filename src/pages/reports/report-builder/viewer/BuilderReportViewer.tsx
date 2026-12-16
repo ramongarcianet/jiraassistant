@@ -1,6 +1,7 @@
-import { useMemo, type Ref } from 'react';
+import { useMemo, useRef, type Ref } from 'react';
 
 import { ReportViewer, type ReportDefinition, type ReportViewerHandle } from '@components/report-viewer';
+import ReportAi from '@components/report-ai/ReportAi';
 
 import { datasourcePlugins, parameterPlugins } from '../config/runtime';
 import { resolveSubReportDefinition } from '../report-store';
@@ -27,19 +28,24 @@ export default function BuilderReportViewer({
     className,
 }: BuilderReportViewerProps) {
     const revived = useMemo(() => reviveParameterValues(definition, parameterValues), [definition, parameterValues]);
+    const reportRef = useRef<HTMLDivElement>(null);
+    const title = definition.metadata?.title || 'Report Builder';
 
     return (
-        <ReportViewer
-            definition={definition}
-            datasourcePlugins={datasourcePlugins}
-            parameterPlugins={parameterPlugins}
-            resolveSubReport={resolveSubReportDefinition}
-            parameterValues={revived}
-            onParameterChange={onParameterChange}
-            parameterPanel={parameterPanel}
-            viewerRef={viewerRef}
-            hideToolbar={hideToolbar}
-            className={className}
-        />
+        <div className="report-ai-host" ref={reportRef}>
+            <ReportAi reportId="reports/builder" title={`Análisis IA · ${title}`} data={() => ({ definition, parameterValues: revived })} captureRef={reportRef} compact />
+            <ReportViewer
+                definition={definition}
+                datasourcePlugins={datasourcePlugins}
+                parameterPlugins={parameterPlugins}
+                resolveSubReport={resolveSubReportDefinition}
+                parameterValues={revived}
+                onParameterChange={onParameterChange}
+                parameterPanel={parameterPanel}
+                viewerRef={viewerRef}
+                hideToolbar={hideToolbar}
+                className={className}
+            />
+        </div>
     );
 }

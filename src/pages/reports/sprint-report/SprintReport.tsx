@@ -7,6 +7,7 @@ import { useLanguage } from '@/i18n';
 import { inject } from '@services';
 
 import { Button, Checkbox, RapidViewList, SprintList, TabPage, TabView } from '@components';
+import ReportAi from '@components/report-ai/ReportAi';
 
 import { distinct, getErrorMessage, isValidDate, parseISOString, union } from '@utils';
 
@@ -272,6 +273,7 @@ function SprintReport(props: BaseGadgetProps) {
             isGadget={false}
             gadgetHook={gadgetHook}
             refreshData={refreshData}
+            customActions={<ReportAi reportId="reports/sprint" title="Análisis IA · Reporte de sprint" data={() => ({ selectedSprints, sprintDetails, worklogDetails })} disabled={!isReportDataReady} compact />}
         >
             <div className="flex flex-col h-full">
                 <TabView activeIndex={selectedTab} onTabChange={(e) => setSelectedTab(e.index)} preMount>

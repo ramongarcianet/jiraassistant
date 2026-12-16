@@ -5,9 +5,11 @@ import { useParams } from 'react-router';
 import { inject } from '@services';
 
 import { Multiselect } from '@components';
+import ReportAi from '@components/report-ai/ReportAi';
 
 import { downloadXlsx } from '../bulk-import/xlsx';
 import { getWorklogTemplateRows } from '../bulk-import/worklog/template';
+import CapacityAiPanel from './CapacityAiPanel';
 import { filterVacationRows, groupRangeRows } from './jirasynk-calculations';
 import { downloadEml, exportJiraSynkWorkbook, renderDailyMail } from './jirasynk-export';
 import {
@@ -133,6 +135,7 @@ export default function JiraSynkPage() {
     const [vacationRows, setVacationRows] = useState<VacationRow[]>([]);
     const [vacationResultFilters, setVacationResultFilters] = useState({ typology: '', month: '', userId: '' });
     const [showMailPopup, setShowMailPopup] = useState(false);
+    const [showCapacityAi, setShowCapacityAi] = useState(false);
     const [reportDate, setReportDate] = useState(todayText());
     const [draftRows, setDraftRows] = useState<WorklogDraftRow[]>([]);
     const [deleteMatches, setDeleteMatches] = useState<WorklogDeleteMatch[]>([]);
@@ -205,6 +208,7 @@ export default function JiraSynkPage() {
         setVacationResultFilters({ typology: '', month: '', userId: '' });
         setMailPreview('');
         setShowMailPopup(false);
+        setShowCapacityAi(false);
         setReportGenerated(false);
         setError(''); setMessage('');
     }, [module]);
@@ -227,7 +231,7 @@ export default function JiraSynkPage() {
     const generateReport = async () => {
         setLoading(true); setReportGenerated(false); setError(''); setMessage(''); setReportRows([]); setCapacityRows([]); setVacationRows([]);
         setVacationResultFilters({ typology: '', month: '', userId: '' });
-        setMailPreview(''); setShowMailPopup(false);
+        setMailPreview(''); setShowMailPopup(false); setShowCapacityAi(false);
         try {
             const activeFilters = resolvedFilters();
             setReportDate(activeFilters.startDate);
@@ -355,6 +359,10 @@ export default function JiraSynkPage() {
     };
 
     const reportCount = reportRows.length || capacityRows.length || filteredVacationRows.length;
+    const genericAiModules: JiraSynkModule[] = ['daily-report', 'range-report', 'vacation-report', 'non-operational-report'];
+    const genericAiData = module === 'vacation-report'
+        ? { filters, rows: filteredVacationRows }
+        : { filters, rows: reportRows };
 
     return (
         <div className="jirasynk-module">
@@ -376,7 +384,7 @@ export default function JiraSynkPage() {
                                     : <label className="js-field">Fecha inicial<input type="date" value={filters.startDate} onChange={(event) => setFilters({ ...filters, startDate: event.target.value, endDate: module === 'daily-report' ? event.target.value : filters.endDate })} /></label>}
                                 {module !== 'daily-report' && module !== 'capacity-report' && <label className="js-field">Fecha final<input type="date" value={filters.endDate} onChange={(event) => setFilters({ ...filters, endDate: event.target.value })} /></label>}
                             </div>
-                            <div className="js-actions"><button className="js-button" disabled={loading} onClick={generateReport}><i className={`fa ${loading ? 'fa-spinner fa-spin' : 'fa-play'}`} /> {loading ? 'Generando…' : 'Generar'}</button><button className="js-button secondary" disabled={!reportCount} onClick={exportCurrent}><i className="fa fa-file-excel" /> Exportar Excel</button>{module === 'daily-report' && <button className="js-button secondary" disabled={!reportRows.length} onClick={() => setShowMailPopup(true)}><i className="fa fa-envelope" /> Vista del correo</button>}</div>
+                            <div className="js-actions"><button className="js-button" disabled={loading} onClick={generateReport}><i className={`fa ${loading ? 'fa-spinner fa-spin' : 'fa-play'}`} /> {loading ? 'Generando…' : 'Generar'}</button><button className="js-button secondary" disabled={!reportCount} onClick={exportCurrent}><i className="fa fa-file-excel" /> Exportar Excel</button>{module === 'capacity-report' && <button className="js-button ai" disabled={!capacityRows.length || loading} onClick={() => setShowCapacityAi(true)}><i className="fa fa-wand-magic-sparkles" /> Analizar con IA</button>}{genericAiModules.includes(module) && <ReportAi reportId={`jirasynk/${module}`} title={`Análisis IA · ${info.title}`} data={genericAiData} disabled={!reportCount || loading} compact />}{module === 'daily-report' && <button className="js-button secondary" disabled={!reportRows.length} onClick={() => setShowMailPopup(true)}><i className="fa fa-envelope" /> Vista del correo</button>}</div>
                         </section>
                         {module === 'vacation-report' && vacationRows.length > 0 && (
                             <section className="js-panel" aria-label="Filtros de resultados">
@@ -435,6 +443,9 @@ export default function JiraSynkPage() {
                         />
                     </section>
                 </div>
+            )}
+            {showCapacityAi && module === 'capacity-report' && capacityRows.length > 0 && (
+                <CapacityAiPanel rows={capacityRows} filters={filters} onClose={() => setShowCapacityAi(false)} />
             )}
         </div>
     );

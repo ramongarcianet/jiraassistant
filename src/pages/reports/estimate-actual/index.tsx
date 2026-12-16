@@ -7,6 +7,7 @@ import { useLanguage } from '@/i18n';
 import { inject } from '@services';
 
 import { TabView, TabPage } from '@components';
+import ReportAi from '@components/report-ai/ReportAi';
 
 import { getErrorMessage } from '@utils';
 
@@ -100,6 +101,7 @@ export default function EstimateActualReport() {
                     isGadget={false}
                     gadgetHook={gadgetHook}
                     refreshData={refreshData}
+                    customActions={<ReportAi reportId="reports/estimateactual" title="Análisis IA · Estimado vs. real" data={() => ({ dateRange, projects, ticketsList, estimationField, storyPointHour, chartData })} disabled={!chartData.datasets?.length} compact />}
                 >
                     <TabView activeIndex={selectedTab} onTabChange={handleTabChange}>
                         <TabPage header={t('estimateActual.tab.settings')}>
