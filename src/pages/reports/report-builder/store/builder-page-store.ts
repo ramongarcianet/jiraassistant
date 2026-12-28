@@ -128,6 +128,23 @@ export async function loadPageReport(reportId: number | undefined, keepMode?: bo
     await refreshSubReports();
 }
 
+export async function loadImportedPageReport(imported: SavedBuilderReport): Promise<void> {
+    latestLoad++;
+    const queryName = imported.queryName.trim() || imported.definition.metadata.title?.trim() || 'Reporte importado';
+    const definition = structuredClone({
+        ...imported.definition,
+        metadata: { ...imported.definition.metadata, title: queryName, updatedAt: new Date().toISOString() },
+    });
+    savedSnapshot = '';
+    useBuilderPage.setState(({ loadToken }) => ({
+        report: { queryName, reportType: builderReportType, definition },
+        isDirty: true,
+        isLoading: false,
+        mode: 'design',
+        loadToken: loadToken + 1,
+    }));
+    await refreshSubReports();
+}
 export function updateDefinition(definition: ReportDefinition): void {
     useBuilderPage.setState(({ report }) =>
         report.definition === definition ? {} : { report: { ...report, definition }, isDirty: snapshotOf(definition) !== savedSnapshot },
@@ -140,7 +157,11 @@ export function setPageMode(mode: BuilderPageMode): void {
 
 export async function savePageReport(queryName?: string, asCopy?: boolean): Promise<number> {
     const { report } = useBuilderPage.getState();
-    const toSave: SavedBuilderReport = { ...report, queryName: queryName ?? report.queryName, definition: await saveSampleSubReports(report.definition) };
+    const toSave: SavedBuilderReport = {
+        ...report,
+        queryName: queryName ?? report.queryName,
+        definition: await saveSampleSubReports(report.definition),
+    };
     if (asCopy) delete toSave.id;
     const id = await saveBuilderReport(toSave);
     useBuilderPage.setState({

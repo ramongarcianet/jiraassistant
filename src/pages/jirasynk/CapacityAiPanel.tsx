@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import MarkdownMessage, { normalizeAiMarkdown } from '@components/report-ai/MarkdownMessage';
+
 import { analyzeWithAxetCode, AxetCodeError, launchAxetSetup, type AxetSetupAction } from './axet-code-service';
 import { serializeCapacityAiContext } from './capacity-ai-context';
 import type { CapacityRow, JiraSynkFilters } from './types';
@@ -17,11 +19,31 @@ interface ConversationMessage {
 }
 
 const quickActions = [
-    { label: 'Informe ejecutivo', icon: 'fa-briefcase', prompt: 'Genera un informe ejecutivo del reporte de capacidad. Incluye situación general, principales hallazgos, riesgos y decisiones sugeridas. Distingue hechos de inferencias.' },
-    { label: 'Identificar riesgos', icon: 'fa-triangle-exclamation', prompt: 'Identifica y prioriza los riesgos de capacidad, concentración de carga, fechas previstas vencidas o ausentes y posibles cuellos de botella. Sustenta cada riesgo con datos del reporte.' },
-    { label: 'Explicar tendencias', icon: 'fa-chart-line', prompt: 'Explica los patrones visibles en la distribución de capacidad y fechas. Este reporte es una fotografía actual: no afirmes tendencias temporales si no hay datos históricos.' },
-    { label: 'Recomendaciones', icon: 'fa-lightbulb', prompt: 'Propón recomendaciones concretas y priorizadas para equilibrar la carga y reducir riesgos. Relaciona cada recomendación con datos del reporte.' },
-    { label: 'Resumir para gerencia', icon: 'fa-user-tie', prompt: 'Resume el reporte para gerencia en lenguaje no técnico, con máximo 8 puntos, destacando impacto, riesgos, decisiones requeridas y próximos pasos.' },
+    {
+        label: 'Informe ejecutivo',
+        icon: 'fa-briefcase',
+        prompt: 'Genera un informe ejecutivo del reporte de capacidad. Incluye situación general, principales hallazgos, riesgos y decisiones sugeridas. Distingue hechos de inferencias.',
+    },
+    {
+        label: 'Identificar riesgos',
+        icon: 'fa-triangle-exclamation',
+        prompt: 'Identifica y prioriza los riesgos de capacidad, concentración de carga, fechas previstas vencidas o ausentes y posibles cuellos de botella. Sustenta cada riesgo con datos del reporte.',
+    },
+    {
+        label: 'Explicar tendencias',
+        icon: 'fa-chart-line',
+        prompt: 'Explica los patrones visibles en la distribución de capacidad y fechas. Este reporte es una fotografía actual: no afirmes tendencias temporales si no hay datos históricos.',
+    },
+    {
+        label: 'Recomendaciones',
+        icon: 'fa-lightbulb',
+        prompt: 'Propón recomendaciones concretas y priorizadas para equilibrar la carga y reducir riesgos. Relaciona cada recomendación con datos del reporte.',
+    },
+    {
+        label: 'Resumir para gerencia',
+        icon: 'fa-user-tie',
+        prompt: 'Resume el reporte para gerencia en lenguaje no técnico, con máximo 8 puntos, destacando impacto, riesgos, decisiones requeridas y próximos pasos.',
+    },
 ] as const;
 
 const setupStorageKey = 'jiraSynkAxetSetupComplete';
@@ -87,7 +109,7 @@ export default function CapacityAiPanel({ rows, filters, onClose }: CapacityAiPa
                 sessionId,
                 signal: controller.signal,
             });
-            setMessages((current) => [...current, { id: nextId.current++, role: 'assistant', text: result.output }]);
+            setMessages((current) => [...current, { id: nextId.current++, role: 'assistant', text: normalizeAiMarkdown(result.output) }]);
             if (result.sessionId) setSessionId(result.sessionId);
         } catch (err) {
             if (err instanceof AxetCodeError && ['AUTH_REQUIRED', 'PROJECT_REQUIRED', 'MODEL_REQUIRED'].includes(err.code || '')) {
@@ -136,10 +158,23 @@ export default function CapacityAiPanel({ rows, filters, onClose }: CapacityAiPa
                 <header className="js-ai-header">
                     <div>
                         <span className="js-ai-eyebrow">Axet Code</span>
-                        <h2 id="js-ai-title"><i className="fa fa-wand-magic-sparkles" /> Análisis de capacidad con IA</h2>
+                        <h2 id="js-ai-title">
+                            <i className="fa fa-wand-magic-sparkles" /> Análisis de capacidad con IA
+                        </h2>
                         <p>{rows.length} colaborador(es) · El contexto se envía únicamente en la primera pregunta.</p>
                     </div>
-                    <button className="js-ai-icon-button" onClick={onClose} disabled={loading} aria-label="Cerrar análisis"><i className="fa fa-times" /></button>
+                    <div className="js-ai-header-actions">
+                        <button
+                            className="js-ai-config-button"
+                            disabled={loading || !!setupLaunching}
+                            onClick={() => void openSetup('configure')}
+                        >
+                            <i className={`fa ${setupLaunching === 'configure' ? 'fa-spinner fa-spin' : 'fa-gear'}`} /> Configurar AXET
+                        </button>
+                        <button className="js-ai-icon-button" onClick={onClose} disabled={loading} aria-label="Cerrar análisis">
+                            <i className="fa fa-times" />
+                        </button>
+                    </div>
                 </header>
 
                 {showSetup && (
@@ -151,11 +186,21 @@ export default function CapacityAiPanel({ rows, filters, onClose }: CapacityAiPa
                         </div>
                         <div className="js-ai-setup-steps">
                             <button disabled={!!setupLaunching} onClick={() => void openSetup('login')}>
-                                <span>1</span><div><strong>Autenticar Axet Code</strong><small>Inicia el acceso corporativo en el navegador.</small></div>
-                                <i className={`fa ${setupLaunching === 'login' ? 'fa-spinner fa-spin' : 'fa-arrow-up-right-from-square'}`} />
+                                <span>1</span>
+                                <div>
+                                    <strong>Autenticar Axet Code</strong>
+                                    <small>Inicia el acceso corporativo en el navegador.</small>
+                                </div>
+                                <i
+                                    className={`fa ${setupLaunching === 'login' ? 'fa-spinner fa-spin' : 'fa-arrow-up-right-from-square'}`}
+                                />
                             </button>
                             <button disabled={!!setupLaunching} onClick={() => void openSetup('configure')}>
-                                <span>2</span><div><strong>Seleccionar proyecto y modelo</strong><small>Elige el proyecto AXET y el modelo autorizado.</small></div>
+                                <span>2</span>
+                                <div>
+                                    <strong>Seleccionar proyecto y modelo</strong>
+                                    <small>Elige el proyecto AXET y el modelo autorizado.</small>
+                                </div>
                                 <i className={`fa ${setupLaunching === 'configure' ? 'fa-spinner fa-spin' : 'fa-terminal'}`} />
                             </button>
                         </div>
@@ -184,19 +229,32 @@ export default function CapacityAiPanel({ rows, filters, onClose }: CapacityAiPa
                     {messages.map((message) => (
                         <article key={message.id} className={`js-ai-message ${message.role}`}>
                             <div className="js-ai-message-label">{message.role === 'user' ? 'Tú' : 'Axet Code'}</div>
-                            <div className="js-ai-message-text">{message.text}</div>
+                            {message.role === 'assistant' ? (
+                                <MarkdownMessage text={message.text} className="js-ai-message-text" />
+                            ) : (
+                                <div className="js-ai-message-text">{message.text}</div>
+                            )}
                             {message.role === 'assistant' && (
                                 <button className="js-ai-copy" onClick={() => void copy(message)}>
-                                    <i className={`fa ${copiedId === message.id ? 'fa-check' : 'fa-copy'}`} /> {copiedId === message.id ? 'Copiado' : 'Copiar'}
+                                    <i className={`fa ${copiedId === message.id ? 'fa-check' : 'fa-copy'}`} />{' '}
+                                    {copiedId === message.id ? 'Copiado' : 'Copiar'}
                                 </button>
                             )}
                         </article>
                     ))}
-                    {loading && <div className="js-ai-thinking"><i className="fa fa-spinner fa-spin" /> Axet Code está analizando el reporte…</div>}
+                    {loading && (
+                        <div className="js-ai-thinking">
+                            <i className="fa fa-spinner fa-spin" /> Axet Code está analizando el reporte…
+                        </div>
+                    )}
                     <div ref={conversationEnd} />
                 </div>
 
-                {error && <div className="js-ai-error"><i className="fa fa-circle-exclamation" /> {error}</div>}
+                {error && (
+                    <div className="js-ai-error">
+                        <i className="fa fa-circle-exclamation" /> {error}
+                    </div>
+                )}
 
                 <footer className="js-ai-footer">
                     <label htmlFor="js-ai-question">¿Qué quieres saber sobre este reporte?</label>
@@ -213,11 +271,31 @@ export default function CapacityAiPanel({ rows, filters, onClose }: CapacityAiPa
                         placeholder="Ejemplo: ¿Quiénes concentran más carga y qué acciones debemos tomar?"
                     />
                     <div className="js-ai-footer-actions">
-                        <div className="js-ai-session">{sessionId ? <><i className="fa fa-link" /> Conversación activa</> : 'Ctrl + Enter para enviar'}</div>
-                        <button className="js-button secondary" disabled={!messages.some((item) => item.role === 'assistant')} onClick={() => exportConversation(messages)}><i className="fa fa-download" /> Exportar</button>
-                        {loading
-                            ? <button className="js-button danger" onClick={() => abortRef.current?.abort()}><i className="fa fa-stop" /> Cancelar</button>
-                            : <button className="js-button" disabled={!question.trim() || showSetup} onClick={() => void submit(question)}><i className="fa fa-paper-plane" /> Enviar</button>}
+                        <div className="js-ai-session">
+                            {sessionId ? (
+                                <>
+                                    <i className="fa fa-link" /> Conversación activa
+                                </>
+                            ) : (
+                                'Ctrl + Enter para enviar'
+                            )}
+                        </div>
+                        <button
+                            className="js-button secondary"
+                            disabled={!messages.some((item) => item.role === 'assistant')}
+                            onClick={() => exportConversation(messages)}
+                        >
+                            <i className="fa fa-download" /> Exportar
+                        </button>
+                        {loading ? (
+                            <button className="js-button danger" onClick={() => abortRef.current?.abort()}>
+                                <i className="fa fa-stop" /> Cancelar
+                            </button>
+                        ) : (
+                            <button className="js-button" disabled={!question.trim() || showSetup} onClick={() => void submit(question)}>
+                                <i className="fa fa-paper-plane" /> Enviar
+                            </button>
+                        )}
                     </div>
                 </footer>
             </aside>

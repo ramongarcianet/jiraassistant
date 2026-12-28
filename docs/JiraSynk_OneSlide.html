@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JiraSynk · One-slide ejecutivo</title>
+  <style>
+    :root {
+      --ink: #1e293b;
+      --muted: #64748b;
+      --blue: #3b82f6;
+      --blue-dark: #1d4ed8;
+      --cyan: #22d3ee;
+      --ice: #eff6ff;
+      --line: #dbeafe;
+      --white: #ffffff;
+      --navy: #071a35;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: #dce8f7;
+      color: var(--ink);
+    }
+
+    body { display: grid; place-items: center; }
+
+    .slide {
+      position: relative;
+      width: min(100vw, 177.778vh);
+      height: min(100vh, 56.25vw);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 88% 10%, rgba(34, 211, 238, .18), transparent 23%),
+        linear-gradient(135deg, #ffffff 0 63%, #f2f7ff 100%);
+      padding: 4.4% 5.2% 3.2%;
+      box-shadow: 0 22px 65px rgba(15, 23, 42, .18);
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 1.15%;
+      background: linear-gradient(90deg, var(--blue-dark), var(--blue), var(--cyan));
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      width: 28%;
+      aspect-ratio: 1;
+      right: -13%;
+      bottom: -33%;
+      border: 2.6vw solid rgba(59, 130, 246, .06);
+      border-radius: 50%;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand { display: flex; align-items: center; gap: 1vw; }
+    .brand img { width: 4.5vw; height: 4.5vw; object-fit: contain; }
+    .wordmark { font-size: 2.15vw; line-height: 1; font-weight: 900; letter-spacing: -.045em; }
+    .wordmark .jira { color: var(--ink); }
+    .wordmark .synk { color: var(--blue); }
+    .brand-note { margin-top: .42vw; color: var(--muted); font-size: .68vw; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: .7vw;
+      padding: .62vw 1.05vw;
+      border: 1px solid #bfdbfe;
+      border-radius: 99px;
+      background: rgba(255,255,255,.84);
+      color: var(--blue-dark);
+      font-size: .72vw;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(59, 130, 246, .10);
+    }
+
+    .spark { width: .62vw; height: .62vw; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 0 .26vw rgba(34, 211, 238, .16); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 4.2vw;
+      align-items: end;
+      margin-top: 2.55%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .eyebrow { color: var(--blue-dark); font-size: .72vw; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: .55vw 0 0; font-size: 3.18vw; line-height: 1.04; letter-spacing: -.052em; max-width: 56vw; }
+    h1 span { color: var(--blue); }
+    .intro { margin: .82vw 0 0; max-width: 54vw; color: var(--muted); font-size: 1.03vw; line-height: 1.45; }
+
+    .promise {
+      padding: 1.15vw 1.3vw;
+      border-radius: 1.1vw;
+      background: var(--navy);
+      color: white;
+      box-shadow: 0 15px 35px rgba(7, 26, 53, .18);
+    }
+
+    .promise small { display: block; color: #7dd3fc; font-size: .62vw; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+    .promise strong { display: block; margin-top: .45vw; font-size: 1.06vw; line-height: 1.35; }
+
+    .journey {
+      display: grid;
+      grid-template-columns: 1fr .92fr 1fr;
+      gap: 1.15vw;
+      margin-top: 2.15%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      position: relative;
+      min-height: 14.3vw;
+      padding: 1.35vw 1.45vw 1.2vw;
+      border: 1px solid var(--line);
+      border-radius: 1.2vw;
+      background: rgba(255,255,255,.90);
+      box-shadow: 0 11px 29px rgba(30, 64, 175, .07);
+    }
+
+    .card.middle {
+      border: 0;
+      background: linear-gradient(145deg, #1d4ed8, #2563eb 52%, #0891b2);
+      color: white;
+      box-shadow: 0 18px 40px rgba(37, 99, 235, .23);
+    }
+
+    .card-tag { display: flex; align-items: center; gap: .55vw; color: var(--blue-dark); font-size: .7vw; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    .middle .card-tag { color: #bae6fd; }
+
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 1.65vw;
+      height: 1.65vw;
+      border-radius: .48vw;
+      background: var(--ice);
+      color: var(--blue-dark);
+      font-size: .95vw;
+      font-weight: 900;
+    }
+
+    .middle .icon { background: rgba(255,255,255,.16); color: white; }
+    .card h2 { margin: .8vw 0 .67vw; font-size: 1.35vw; line-height: 1.1; }
+    .card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .46vw; }
+    .card li { position: relative; padding-left: 1.05vw; color: #475569; font-size: .76vw; line-height: 1.32; }
+    .card li::before { content: ""; position: absolute; left: 0; top: .38vw; width: .38vw; height: .38vw; border-radius: 50%; background: var(--blue); }
+    .middle li { color: #e0f2fe; }
+    .middle li::before { background: var(--cyan); }
+
+    .connector {
+      position: absolute;
+      top: 48%;
+      right: -.86vw;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: 1.7vw;
+      height: 1.7vw;
+      border-radius: 50%;
+      background: white;
+      border: 1px solid #bfdbfe;
+      color: var(--blue);
+      font-size: 1vw;
+      font-weight: 900;
+      box-shadow: 0 5px 14px rgba(59,130,246,.17);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.7fr;
+      gap: 1.1vw;
+      margin-top: 1.45%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .metric {
+      display: flex;
+      align-items: center;
+      gap: .85vw;
+      padding: .72vw 1vw;
+      border-radius: .82vw;
+      background: #f8fbff;
+      border: 1px solid #e2e8f0;
+    }
+
+    .metric strong { color: var(--blue-dark); font-size: 1.25vw; white-space: nowrap; }
+    .metric span { color: var(--muted); font-size: .67vw; line-height: 1.25; font-weight: 700; }
+
+    .metric.final { background: #eff6ff; border-color: #bfdbfe; }
+    .metric.final strong { font-size: .82vw; line-height: 1.25; color: var(--ink); }
+
+    footer {
+      position: absolute;
+      left: 5.2%;
+      right: 5.2%;
+      bottom: 1.5%;
+      display: flex;
+      justify-content: space-between;
+      color: #94a3b8;
+      font-size: .52vw;
+      font-weight: 650;
+      z-index: 2;
+    }
+
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      html, body { background: white; }
+      .slide { width: 13.333in; height: 7.5in; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="slide" aria-label="One-slide ejecutivo de JiraSynk">
+    <header>
+      <div class="brand">
+        <img src="../public/assets/jirasynk-logo.png" alt="Logo de JiraSynk">
+        <div>
+          <div class="wordmark"><span class="jira">Jira</span><span class="synk">Synk</span></div>
+          <div class="brand-note">Trabajo visible · decisiones inteligentes</div>
+        </div>
+      </div>
+      <div class="badge"><span class="spark"></span> IA corporativa integrada con AXET Code</div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Una experiencia para todo el equipo</div>
+        <h1>Del registro diario a <span>decisiones inteligentes</span></h1>
+        <p class="intro">JiraSynk simplifica la operación de los colaboradores y convierte los datos de Jira en información clara y accionable para los líderes.</p>
+      </div>
+      <aside class="promise">
+        <small>Propuesta de valor</small>
+        <strong>Menos trabajo administrativo. Más calidad del dato. Mejor capacidad de decisión.</strong>
+      </aside>
+    </section>
+
+    <section class="journey">
+      <article class="card">
+        <div class="card-tag"><span class="icon">01</span> Colaboradores</div>
+        <h2>Gestionan su día con facilidad</h2>
+        <ul>
+          <li>Seguimiento de imputaciones diarias</li>
+          <li>Registro individual y carga masiva de trabajo</li>
+          <li>Creación de tareas y actividades</li>
+          <li>Generación del reporte diario para analistas</li>
+        </ul>
+        <span class="connector">›</span>
+      </article>
+
+      <article class="card middle">
+        <div class="card-tag"><span class="icon">02</span> JiraSynk + IA</div>
+        <h2>Consolida, interpreta y explica</h2>
+        <ul>
+          <li>Reportes de worklogs, capacidad y sprints</li>
+          <li>Estimado vs. real, vacaciones y ausencias</li>
+          <li>Preguntas en lenguaje natural con contexto</li>
+          <li>Análisis seguro mediante AXET Code</li>
+        </ul>
+        <span class="connector">›</span>
+      </article>
+
+      <article class="card">
+        <div class="card-tag"><span class="icon">03</span> Líderes y gerencia</div>
+        <h2>Deciden con información accionable</h2>
+        <ul>
+          <li>Seguimiento de avance y capacidad del equipo</li>
+          <li>Informes ejecutivos listos para compartir</li>
+          <li>Identificación temprana de riesgos y tendencias</li>
+          <li>Recomendaciones basadas en los datos del reporte</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="metrics">
+      <div class="metric"><strong>&lt; 5 min</strong><span>para obtener un primer análisis ejecutivo</span></div>
+      <div class="metric"><strong>−80 %</strong><span>de tiempo de análisis esperado*</span></div>
+      <div class="metric final"><strong>Una misma fuente de información, desde la imputación diaria hasta la decisión gerencial.</strong></div>
+    </section>
+
+    <footer>
+      <span>*Estimación inicial sujeta a validación durante el piloto.</span>
+      <span>JiraSynk · Categoría B1 · Mejorar una oferta existente con IA</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -32,8 +32,14 @@ export default function BuilderReportViewer({
     const title = definition.metadata?.title || 'Report Builder';
 
     return (
-        <div className="report-ai-host" ref={reportRef}>
-            <ReportAi reportId="reports/builder" title={`Análisis IA · ${title}`} data={() => ({ definition, parameterValues: revived })} captureRef={reportRef} compact />
+        <div className="report-ai-host h-full min-h-0 overflow-auto overscroll-contain" ref={reportRef}>
+            <ReportAi
+                reportId="reports/builder"
+                title={`Análisis IA · ${title}`}
+                data={() => ({ definition, parameterValues: revived })}
+                captureRef={reportRef}
+                compact
+            />
             <ReportViewer
                 definition={definition}
                 datasourcePlugins={datasourcePlugins}

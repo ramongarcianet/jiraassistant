@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 
 import { useLocation, useNavigate, useParams } from 'react-router';
 
@@ -14,14 +14,24 @@ import { Dialog } from '@dialogs/CommonDialog';
 import SaveReportDialog from '@dialogs/SaveReportDialog';
 
 import DatasourceDialogHost from './datasources/DatasourceDialogHost';
-import { builderReportType } from './report-store';
+import { builderReportType, type SavedBuilderReport } from './report-store';
+import { builderTransferExtension, downloadBuilderTransfer, maxBuilderTransferBytes, parseBuilderTransfer } from './report-transfer';
 import ReportDesigner from './ReportDesigner';
 import SpanishReportBuilderScope from './spanish-localization';
-import { deletePageReport, loadPageReport, loadPageSample, savePageReport, setPageMode, useBuilderPage } from './store/builder-page-store';
+import {
+    deletePageReport,
+    loadImportedPageReport,
+    loadPageReport,
+    loadPageSample,
+    savePageReport,
+    setPageMode,
+    useBuilderPage,
+} from './store/builder-page-store';
 import BuilderReportViewer from './viewer/BuilderReportViewer';
 
 interface BuilderNavigationState {
     keepEditing?: boolean;
+    importedReport?: SavedBuilderReport;
 }
 
 const pageTitle = 'Report Builder';
@@ -29,7 +39,7 @@ const unsavedChangesMessage = 'You have unsaved changes in this report. Do you w
 
 export default function ReportBuilderPage() {
     const { reportId, sampleId, userId } = useParams<{ reportId?: string; sampleId?: string; userId?: string }>();
-    const { state: navigationState } = useLocation();
+    const { state: navigationState, key: navigationKey } = useLocation();
     const navigate = useNavigate();
     const report = useBuilderPage((s) => s.report);
     const mode = useBuilderPage((s) => s.mode);
@@ -37,12 +47,15 @@ export default function ReportBuilderPage() {
     const isLoading = useBuilderPage((s) => s.isLoading);
     const isSample = useBuilderPage((s) => !s.report.id && !!s.report.sampleId);
     const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+    const importInputRef = useRef<HTMLInputElement>(null);
     const reportPath = `/${userId}/reports/builder`;
 
     useEffect(() => {
-        if (sampleId) loadPageSample(sampleId);
-        else loadPageReport(reportId ? parseInt(reportId) : undefined, (navigationState as BuilderNavigationState | null)?.keepEditing);
-    }, [reportId, sampleId]); // eslint-disable-line react-hooks/exhaustive-deps
+        const state = navigationState as BuilderNavigationState | null;
+        if (state?.importedReport) loadImportedPageReport(state.importedReport);
+        else if (sampleId) loadPageSample(sampleId);
+        else loadPageReport(reportId ? parseInt(reportId) : undefined, state?.keepEditing);
+    }, [reportId, sampleId, navigationKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const gadgetHook = useBaseGadget(
         { isGadget: false },
@@ -101,11 +114,70 @@ export default function ReportBuilderPage() {
         });
     }, [report.queryName, navigate, reportPath]);
 
+    const handleExport = useCallback(() => {
+        const { $message } = inject('MessageService');
+        try {
+            downloadBuilderTransfer(report);
+            $message.success('La configuración se exportó correctamente.', 'Configuración exportada');
+        } catch (err) {
+            $message.error((err as Error).message || 'No se pudo exportar la configuración.', 'Error al exportar');
+        }
+    }, [report]);
+
+    const handleImportFile = useCallback(
+        async (event: ChangeEvent<HTMLInputElement>) => {
+            const input = event.currentTarget;
+            const file = input.files?.[0];
+            input.value = '';
+            if (!file) return;
+
+            const { $message } = inject('MessageService');
+            if (file.size > maxBuilderTransferBytes) {
+                $message.error('El archivo supera el límite permitido de 2 MB.', 'Archivo demasiado grande');
+                return;
+            }
+
+            try {
+                const importedReport = parseBuilderTransfer(await file.text());
+                confirmDiscard(() => {
+                    navigate(`${reportPath}/new`, { state: { importedReport } satisfies BuilderNavigationState });
+                    $message.success('La configuración se cargó como un reporte nuevo.', 'Configuración importada');
+                });
+            } catch (err) {
+                $message.error((err as Error).message || 'No se pudo importar la configuración.', 'Archivo no válido');
+            }
+        },
+        [confirmDiscard, navigate, reportPath],
+    );
     const hasComponents = report.definition.components.length > 0;
 
     const customActions = (
         <>
-            <Button layout="plain" size="sm" leftIcon={<i className="fa fa-th-large" />} onClick={goToReportsHome} title="All report builder reports" />
+            <input ref={importInputRef} type="file" className="hidden" accept=".json,.jrd" onChange={handleImportFile} />
+            <Button
+                layout="plain"
+                size="sm"
+                label="Importar"
+                leftIcon={<i className="fa fa-file-import" />}
+                onClick={() => importInputRef.current?.click()}
+                title={`Importar configuración compartida (${builderTransferExtension})`}
+            />
+            <Button
+                layout="plain"
+                size="sm"
+                label="Exportar"
+                leftIcon={<i className="fa fa-file-export" />}
+                onClick={handleExport}
+                disabled={isLoading}
+                title="Exportar la configuración actual para compartirla"
+            />
+            <Button
+                layout="plain"
+                size="sm"
+                leftIcon={<i className="fa fa-th-large" />}
+                onClick={goToReportsHome}
+                title="All report builder reports"
+            />
             <ReportSelectList reportType={builderReportType} reportId={reportId} reportPath={reportPath} />
             {isDirty && <span className="hidden px-2 text-xs text-(--text-secondary) sm:inline">Unsaved changes</span>}
             <Button layout="plain" size="sm" leftIcon={<i className="fa fa-plus" />} onClick={handleNew} title="Create a new report" />
@@ -158,33 +230,41 @@ export default function ReportBuilderPage() {
 
     return (
         <SpanishReportBuilderScope>
-        <div className="flex h-[calc(100vh-60px)]">
-            <div className="min-w-0 flex-1">
-                <GadgetContainer isGadget={false} gadgetHook={gadgetHook} customActions={customActions} config={{ hideRefresh: true }}>
-                    <div className="flex h-full min-h-0 flex-col">
-                        {isSample && !isLoading && <SampleReportBanner title={report.queryName} onSave={() => setSaveDialogOpen(true)} onBack={goToReportsHome} />}
-                        <div className="min-h-0 flex-1">
-                            {isLoading ? (
-                                <div className="flex items-center justify-center p-8 text-sm text-(--text-secondary)">Loading report…</div>
-                            ) : mode === 'design' ? (
-                                <ReportDesigner />
-                            ) : (
-                                <BuilderReportViewer key={report.id ?? report.sampleId ?? 'new'} definition={report.definition} />
+            <div className="flex h-[calc(100vh-60px)] min-h-0 overflow-hidden">
+                <div className="min-w-0 flex-1 overflow-hidden">
+                    <GadgetContainer isGadget={false} gadgetHook={gadgetHook} customActions={customActions} config={{ hideRefresh: true }}>
+                        <div className="flex h-full min-h-0 flex-col">
+                            {isSample && !isLoading && (
+                                <SampleReportBanner
+                                    title={report.queryName}
+                                    onSave={() => setSaveDialogOpen(true)}
+                                    onBack={goToReportsHome}
+                                />
                             )}
+                            <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
+                                {isLoading ? (
+                                    <div className="flex items-center justify-center p-8 text-sm text-(--text-secondary)">
+                                        Loading report…
+                                    </div>
+                                ) : mode === 'design' ? (
+                                    <ReportDesigner />
+                                ) : (
+                                    <BuilderReportViewer key={report.id ?? report.sampleId ?? 'new'} definition={report.definition} />
+                                )}
+                            </div>
                         </div>
-                    </div>
-                </GadgetContainer>
+                    </GadgetContainer>
+                </div>
+                <DatasourceDialogHost />
+                {saveDialogOpen && (
+                    <SaveReportDialog
+                        queryName={report.queryName || report.definition.metadata.title}
+                        allowCopy={!!report.id}
+                        onHide={() => setSaveDialogOpen(false)}
+                        onChange={(name, copy) => persist(name, copy)}
+                    />
+                )}
             </div>
-            <DatasourceDialogHost />
-            {saveDialogOpen && (
-                <SaveReportDialog
-                    queryName={report.queryName || report.definition.metadata.title}
-                    allowCopy={!!report.id}
-                    onHide={() => setSaveDialogOpen(false)}
-                    onChange={(name, copy) => persist(name, copy)}
-                />
-            )}
-        </div>
         </SpanishReportBuilderScope>
     );
 }
